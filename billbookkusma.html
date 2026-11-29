@@ -416,70 +416,82 @@
         updateHistoryUI();
     }
 
-    async function saveOnly() {
-        let items = [];
-        document.querySelectorAll("#itemsTable tr").forEach(row => {
-            let cells = row.querySelectorAll("td");
-            let desc = cells[1].querySelector(".particulars-cell").innerText;
-            let qty = cells[2].querySelector("input").value;
-            let unit = cells[2].querySelector("select").value;
-            let rate = cells[3].querySelector("input").value;
-            let amt = cells[4].querySelector("input").value;
-            if(desc) items.push({ desc: toTitleCase(desc), qty, unit, rate, amt });
+        async function saveOnly() {
+    let items = [];
+    document.querySelectorAll("#itemsTable tr").forEach(row => {
+        let cells = row.querySelectorAll("td");
+        let desc = cells[1].querySelector(".particulars-cell").innerText.trim();
+        let qty = cells[2].querySelector("input").value;
+        let unit = cells[2].querySelector("select").value;
+        let rate = cells[3].querySelector("input").value;
+        let amt = cells[4].querySelector("input").value;
+        if (desc) items.push({ desc: toTitleCase(desc), qty, unit, rate, amt });
+    });
+
+    if (items.length === 0) return alert("Add items first");
+
+    let currentBillNo = document.getElementById('billNo').value.trim();
+    if (!currentBillNo) return alert("Enter Bill No.");
+
+    let existsInTrash = trashData.some(b => String(b.no).trim() === currentBillNo);
+    if (existsInTrash) {
+        alert("⚠️ Bill No. " + currentBillNo + " already exists in TRASH!\nPlease restore or delete it from Trash first.");
+        return;
+    }
+
+    let existingIndex = masterData.findIndex(b => String(b.no).trim() === currentBillNo);
+
+    if (existingIndex !== -1) {
+        let ok = confirm("Bill No. " + currentBillNo + " already exists in History. Do you want to UPDATE it?");
+        if (!ok) return;
+    }
+
+    let billObj = {
+        id: existingIndex !== -1 ? masterData[existingIndex].id : Date.now(),
+        no: currentBillNo,
+        date: formatDateStandard(document.getElementById('billDate').value),
+        name: toTitleCase(document.getElementById('custName').value || "Cash"),
+        shopName: toTitleCase(document.querySelector('.shop-name').innerText),
+        items,
+        total: document.getElementById('grandTotal').innerText
+    };
+
+    if (existingIndex !== -1) {
+        masterData[existingIndex] = billObj;
+    } else {
+        masterData.push(billObj);
+    }
+
+    deletedNos = deletedNos.filter(no => String(no).trim() !== currentBillNo);
+
+    sortMasterData();
+    saveAll();
+    resetForm();
+
+    let syncBtn = document.querySelector('.btn-sync');
+    if (syncBtn) syncBtn.innerText = "🔄 Syncing...";
+
+    try {
+        await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "save", bill: billObj, deletedNos: deletedNos })
         });
 
-        if(items.length === 0) return alert("Add items first");
-
-        let currentBillNo = document.getElementById('billNo').value.trim();
-        
-        let existsInTrash = trashData.some(b => String(b.no).trim() === currentBillNo);
-        if (existsInTrash) {
-            alert("⚠️ Bill No. " + currentBillNo + " already exists in TRASH!\nPlease restore it or use a different Bill No.");
-            return; 
+        if (syncBtn) {
+            syncBtn.innerText = "✅ Synced";
+            setTimeout(() => { syncBtn.innerText = "🔄 Sync"; }, 2500);
         }
-
-        let existingIndex = masterData.findIndex(b => String(b.no).trim() === currentBillNo);
-        
-        let billObj = { 
-            id: Date.now(), 
-            no: currentBillNo, 
-            date: formatDateStandard(document.getElementById('billDate').value), 
-            name: toTitleCase(document.getElementById('custName').value || "Cash"), 
-            shopName: toTitleCase(document.querySelector('.shop-name').innerText), 
-            items, 
-            total: document.getElementById('grandTotal').innerText 
-        };
-
-        if (existingIndex !== -1) { 
-            if(confirm("Bill No. " + currentBillNo + " already exists in History. Do you want to UPDATE it?")) {
-                masterData[existingIndex] = billObj;
-            } else {
-                return; 
-            }
-        } else { 
-            masterData.push(billObj); 
+    } catch (e) {
+        console.log("Sheet Sync Error:", e);
+        if (syncBtn) {
+            syncBtn.innerText = "⚠️ Sync Failed";
+            setTimeout(() => { syncBtn.innerText = "🔄 Sync"; }, 3000);
         }
-
-        if (deletedNos.includes(currentBillNo)) {
-            deletedNos = deletedNos.filter(no => no !== currentBillNo);
-        }
-
-        sortMasterData();
-        saveAll();
-
-        try {
-            fetch(SCRIPT_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action: "save", bill: billObj, deletedNos: deletedNos })
-            });
-        } catch(e) {
-            console.log("Sheet Sync Error:", e);
-        }
-
-        alert("Saved Successfully!");
-        resetForm();
     }
+}
+
+
 
     async function syncWithSheet() {
         let syncBtn = document.querySelector('.btn-sync');
