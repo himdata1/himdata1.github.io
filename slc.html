@@ -85,21 +85,21 @@ body {
 }
 
 /* Individual Editable Field Widths (Max-width set only where present) */
-.w-school-name { min-width: 100px; } /* School Name (Top) | max-width: none */
-.w-edu-block { min-width: 101px; } /* Education Block | max-width: none */
-.w-district { min-width: 45px; } /* District | max-width: none */
-.w-udise { min-width: 88px; } /* UDISE+ Code | max-width: none */
-.w-file-no { min-width: 20px; max-width: 100px; text-align: center; } /* File No. | min-width: 25px, max-width: 100px */
-.w-slc-no { min-width: 20px; } /* SLC No. | max-width: none */
-.w-pupil-name { min-width: 100px; } /* Pupil's Name | max-width: none */
-.w-dob-words { min-width: 100px; } /* Date of Birth (in words) | max-width: none */
-.w-student-pen { min-width: 92px; } /* Student PEN (UDISE+) | max-width: none */
-.w-apaar-id { min-width: 95px; } /* APAAR ID | max-width: none */
-.w-admission-no { min-width: 30px; } /* Admission no. | max-width: none */
-.w-father-name { min-width: 100px; } /* Name of Father | max-width: none */
-.w-mother-name { min-width: 100px; } /* Name of Mother | max-width: none */
-.w-cert-pupil { min-width: 100px; } /* Certified Pupil Name (in certification paragraph) | max-width: none */
-.w-opt1-class { min-width: 25px; } /* Mid-session withdrawal class | max-width: none */
+.w-school-name { min-width: 100px; }
+.w-edu-block { min-width: 101px; }
+.w-district { min-width: 45px; }
+.w-udise { min-width: 88px; }
+.w-file-no { min-width: 20px; max-width: 100px; text-align: center; }
+.w-slc-no { min-width: 20px; }
+.w-pupil-name { min-width: 100px; }
+.w-dob-words { min-width: 100px; }
+.w-student-pen { min-width: 92px; }
+.w-apaar-id { min-width: 95px; }
+.w-admission-no { min-width: 30px; }
+.w-father-name { min-width: 100px; }
+.w-mother-name { min-width: 100px; }
+.w-cert-pupil { min-width: 100px; }
+.w-opt1-class { min-width: 25px; }
 
 /* Select dropdown */
 
@@ -425,7 +425,6 @@ table.records-table td {
   border-bottom: 1px solid #000;
 }
 
-/* Only the School Name input box in the table */
 .table-school-cell {
   text-align: left !important;
   cursor: default;
@@ -566,7 +565,7 @@ table.records-table td.attendance-exceeded {
   display: none;
 }
 
-/* Date Picker (Change only transform: scale(...) here to resize overall) */
+/* Date Picker */
 
 .date-picker-backdrop {
   display: none;
@@ -871,8 +870,18 @@ body.pdf-export-mode .app-wrapper {
       <!-- Header -->
 
       <div class="header-center">
-        <div class="dept">
-          Department of School Education (Elementary), Himachal Pradesh
+        <div class="dept" style="display: inline-flex; align-items: baseline; flex-wrap: wrap;">
+          Department of School Education (
+          <span style="position: relative; display: inline-block;">
+            <select id="edu-level" name="edu-level" class="dept-dropdown" aria-label="Education Level"
+              onchange="syncEduLevel(this)"
+              style="width: auto; font-family: inherit; font-size: inherit; font-weight: inherit; color: inherit; background: transparent; border: none; outline: none; padding: 0; margin: 0; cursor: pointer; appearance: none; -webkit-appearance: none; -moz-appearance: none;">
+              <option value="Elementary" selected>Elementary</option>
+              <option value="Secondary">Secondary</option>
+            </select>
+            <span id="edu-width-mirror" style="position: absolute; visibility: hidden; white-space: pre; font-family: inherit; font-size: inherit; font-weight: inherit; pointer-events: none;">Elementary</span>
+          </span>
+          ), Himachal Pradesh
         </div>
       </div>
 
@@ -1342,8 +1351,8 @@ body.pdf-export-mode .app-wrapper {
 </div>
 
 <script>
-
 const STORAGE_KEY = 'slc_nursery_to_5th_draft_v1';
+const EDU_LEVEL_STORAGE_KEY = 'hp_school_edu_level';
 
 const editables = Array.from(
   document.querySelectorAll('#sourcePage [contenteditable="true"]')
@@ -1351,6 +1360,8 @@ const editables = Array.from(
 
 const sourcePage = document.getElementById('sourcePage');
 const printPagesContainer = document.getElementById('printPagesContainer');
+const eduLevelSelect = document.getElementById('edu-level');
+const eduWidthMirror = document.getElementById('edu-width-mirror');
 const sessionSelect = document.getElementById('sessionSelect');
 const genderSelect = document.getElementById('genderSelect');
 const attendedUptoDate = document.getElementById('attendedUptoDate');
@@ -1361,7 +1372,6 @@ const opt2Checkbox = document.getElementById('opt2');
 const opt1Checkbox = document.getElementById('opt1');
 const opt1ClassField = document.getElementById('opt1ClassField');
 
-/* Note: sessionSelect, examMonthSelect, examYearSelect, and opt1ClassField are intentionally excluded from localStorage persistence */
 const selects = [genderSelect].filter(Boolean);
 
 const singleChoices = Array.from(
@@ -1401,8 +1411,6 @@ const attendanceDaysCell = document.getElementById('attendanceDaysCell');
 const leavesTakenCell = document.getElementById('leavesTakenCell');
 const floatingWarningBox = document.getElementById('floatingWarningBox');
 
-/* Date Picker Elements */
-
 const dpModal = document.getElementById('datePickerModal');
 const dpCard = document.getElementById('datePickerCard');
 const dpMonthSelect = document.getElementById('dpMonthSelect');
@@ -1415,19 +1423,37 @@ let prevDocumentTitle = document.title;
 let isPreparingDualPrint = false;
 
 const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
 ];
+
+/* Education Level Dropdown + LocalStorage + Tight Width */
+
+function updateEduLevelWidth() {
+  if (!eduLevelSelect || !eduWidthMirror) return;
+  const selectedText = eduLevelSelect.options[eduLevelSelect.selectedIndex]?.text || eduLevelSelect.value;
+  eduWidthMirror.textContent = selectedText;
+  eduLevelSelect.style.width = `${Math.ceil(eduWidthMirror.getBoundingClientRect().width)}px`;
+}
+
+window.syncEduLevel = function (el) {
+  if (!el) return;
+  try {
+    localStorage.setItem(EDU_LEVEL_STORAGE_KEY, el.value);
+  } catch (e) {}
+  updateEduLevelWidth();
+};
+
+function initEduLevel() {
+  if (!eduLevelSelect) return;
+  try {
+    const saved = localStorage.getItem(EDU_LEVEL_STORAGE_KEY);
+    if (saved && Array.from(eduLevelSelect.options).some(opt => opt.value === saved)) {
+      eduLevelSelect.value = saved;
+    }
+  } catch (e) {}
+  updateEduLevelWidth();
+}
 
 /* Current Date Helper (YYYY-MM-DD in local timezone) */
 
@@ -1439,8 +1465,6 @@ function getTodayIso() {
   return `${y}-${m}-${d}`;
 }
 
-/* First Date (01/04/YYYY) of the Session Containing Current Date */
-
 function getCurrentSessionFirstDateIso(isoDateStr) {
   let refDate = new Date();
   if (isoDateStr && /^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) {
@@ -1448,12 +1472,10 @@ function getCurrentSessionFirstDateIso(isoDateStr) {
     refDate = new Date(y, m - 1, d);
   }
   const year = refDate.getFullYear();
-  const month = refDate.getMonth(); // 0 = Jan, 2 = Mar, 3 = Apr
+  const month = refDate.getMonth();
   const sessionStartYear = month >= 3 ? year : year - 1;
   return `${sessionStartYear}-04-01`;
 }
-
-/* Parse Start and End Year from Session String (e.g., "2040-41" -> { startYear: 2040, endYear: 2041 }) */
 
 function getSessionYears(sessionVal) {
   const fallbackStart = new Date().getFullYear() - 1;
@@ -1464,12 +1486,8 @@ function getSessionYears(sessionVal) {
   return { startYear, endYear: startYear + 1 };
 }
 
-/* Match Select Value by Value or Option Text */
-
 function setSelectValueByText(selectEl, targetVal) {
-  if (!selectEl) {
-    return false;
-  }
+  if (!selectEl) return false;
   const strVal = String(targetVal);
   const matchedOption = Array.from(selectEl.options).find(
     opt => opt.value === strVal || opt.textContent.trim() === strVal
@@ -1481,48 +1499,30 @@ function setSelectValueByText(selectEl, targetVal) {
   return false;
 }
 
-/* Academic Session Helper:
-   - If issue month is April (month === 3): previous session (e.g., April 2027 -> 2026-27)
-   - For any other month: current session (Apr-Dec -> year-(year+1), Jan-Mar -> (year-1)-year) */
-
 function getDefaultSessionValue(isoDateStr) {
   let refDate = new Date();
   if (isoDateStr && /^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) {
     const [y, m, d] = isoDateStr.split('-').map(Number);
     refDate = new Date(y, m - 1, d);
   }
-
   const year = refDate.getFullYear();
-  const month = refDate.getMonth(); // 0 = Jan, 2 = Mar, 3 = Apr
-
-  const sessionStartYear =
-    month === 3
-      ? year - 1
-      : (month > 3 ? year : year - 1);
-
+  const month = refDate.getMonth();
+  const sessionStartYear = month === 3 ? year - 1 : (month > 3 ? year : year - 1);
   const sessionEndTwoDigit = String((sessionStartYear + 1) % 100).padStart(2, '0');
-
   return `${sessionStartYear}-${sessionEndTwoDigit}`;
 }
 
 function applyDefaultAcademicSession(isoDateStr) {
-  if (!sessionSelect) {
-    return;
-  }
-
-  const effectiveIso =
-    isoDateStr || (bottomIssueDate ? bottomIssueDate.dataset.date : '') || getTodayIso();
+  if (!sessionSelect) return;
+  const effectiveIso = isoDateStr || (bottomIssueDate ? bottomIssueDate.dataset.date : '') || getTodayIso();
   const targetVal = getDefaultSessionValue(effectiveIso);
   const hasOption = Array.from(sessionSelect.options).some(opt => opt.value === targetVal);
-
   if (hasOption) {
     sessionSelect.value = targetVal;
   } else if (sessionSelect.options.length > 0) {
     sessionSelect.selectedIndex = 0;
   }
 }
-
-/* Measure Exact Text Width of Selected Option */
 
 function measureOptionTextWidth(selectEl) {
   const selectedOption = selectEl.options[selectEl.selectedIndex];
@@ -1547,19 +1547,13 @@ function measureOptionTextWidth(selectEl) {
   return textWidth;
 }
 
-/* Auto-Fit Select Width Tightly to Selected Option Text */
-
 function resizeSelectToContent(selectEl, exactToText = false) {
-  if (!selectEl) {
-    return;
-  }
-
+  if (!selectEl) return;
   const textWidth = measureOptionTextWidth(selectEl);
   if (exactToText) {
     selectEl.style.width = `${Math.ceil(textWidth)}px`;
     return;
   }
-
   selectEl.style.width = `${Math.max(24, Math.ceil(textWidth) + 8)}px`;
 }
 
@@ -1576,27 +1570,17 @@ function syncExamDropdownWidths() {
   }
 }
 
-/* Sync Examination Month & Year Dropdowns Default from Session End Year ("March" + endYear) */
-
 function syncExamMonthYearFromSession() {
   const { endYear } = getSessionYears(sessionSelect ? sessionSelect.value : '');
-
   setSelectValueByText(examMonthSelect, 'March');
   setSelectValueByText(examYearSelect, endYear);
-
   syncExamDropdownWidths();
 }
 
-/* Sync Date of Withdrawal from Attended Up-To Date */
-
 function syncWithdrawalDateFromAttendedUpto(shouldSave = false) {
-  if (!attendedUptoDate || !withdrawalDate) {
-    return;
-  }
+  if (!attendedUptoDate || !withdrawalDate) return;
   setFieldDate(withdrawalDate, attendedUptoDate.dataset.date || '', shouldSave);
 }
-
-/* Apply Attended Up-To ("31/03/<endYear>"), Withdrawal Date, Exam Month/Year, and Attendance Period ("01/04/<startYear>" to "31/03/<endYear>") from Session */
 
 function applySessionBasedDates(shouldSave = false) {
   const { startYear, endYear } = getSessionYears(sessionSelect ? sessionSelect.value : '');
@@ -1604,57 +1588,36 @@ function applySessionBasedDates(shouldSave = false) {
   if (attendedUptoDate) {
     setFieldDate(attendedUptoDate, `${endYear}-03-31`, false);
   }
-
   syncWithdrawalDateFromAttendedUpto(false);
   syncExamMonthYearFromSession();
 
   if (periodFromDate) {
     setFieldDate(periodFromDate, `${startYear}-04-01`, false);
   }
-
   if (periodLastDate) {
     setFieldDate(periodLastDate, `${endYear}-03-31`, false);
   }
-
   if (shouldSave) {
     saveDraft();
   }
 }
 
-/* When Mid-Session Withdrawal (2nd checkbox, #opt1) Is Selected */
-
 function applyMidSessionWithdrawalDates() {
-  if (!opt1Checkbox || !opt1Checkbox.checked) {
-    return;
-  }
-
+  if (!opt1Checkbox || !opt1Checkbox.checked) return;
   const todayIso = getTodayIso();
   const sessionFirstIso = getCurrentSessionFirstDateIso(todayIso);
 
-  if (attendedUptoDate) {
-    setFieldDate(attendedUptoDate, todayIso, false);
-  }
-
-  if (periodFromDate) {
-    setFieldDate(periodFromDate, sessionFirstIso, false);
-  }
-
-  if (periodLastDate) {
-    setFieldDate(periodLastDate, todayIso, false);
-  }
+  if (attendedUptoDate) setFieldDate(attendedUptoDate, todayIso, false);
+  if (periodFromDate) setFieldDate(periodFromDate, sessionFirstIso, false);
+  if (periodLastDate) setFieldDate(periodLastDate, todayIso, false);
 }
 
 function isAttendancePeriodField(field) {
   return field === periodFromDate || field === periodLastDate;
 }
 
-/* Toggle Class Field Editability & Clear When 1st Checkbox Is Selected */
-
 function syncOpt1ClassEditableState() {
-  if (!opt1ClassField) {
-    return;
-  }
-
+  if (!opt1ClassField) return;
   const isFirstChecked = Boolean(opt2Checkbox && opt2Checkbox.checked);
 
   if (isFirstChecked) {
@@ -1670,13 +1633,8 @@ function syncOpt1ClassEditableState() {
   }
 }
 
-/* Hide Month & Year When 2nd Checkbox Is Selected, Leaving Only Dotted Underline */
-
 function syncExamMonthYearVisibility() {
-  if (!examPeriodGroup) {
-    return;
-  }
-
+  if (!examPeriodGroup) return;
   const hideForSecondOption = Boolean(opt1Checkbox && opt1Checkbox.checked);
 
   if (!hideForSecondOption) {
@@ -1684,12 +1642,9 @@ function syncExamMonthYearVisibility() {
     syncExamDropdownWidths();
     return;
   }
-
   syncExamDropdownWidths();
   examPeriodGroup.classList.add('hidden-period');
 }
-
-/* Populate Month & Year Dropdowns for Exam Period */
 
 function populateMonthYearSelects(monthEl, yearEl, defaultMonth, defaultYear) {
   if (monthEl) {
@@ -1717,22 +1672,16 @@ function populateMonthYearSelects(monthEl, yearEl, defaultMonth, defaultYear) {
 
 function initMonthYearDropdowns() {
   const { endYear } = getSessionYears(sessionSelect ? sessionSelect.value : '');
-
   populateMonthYearSelects(examMonthSelect, examYearSelect, 'March', endYear);
-
   syncExamMonthYearVisibility();
 }
 
 if (examMonthSelect) {
-  examMonthSelect.addEventListener('change', () => {
-    syncExamDropdownWidths();
-  });
+  examMonthSelect.addEventListener('change', () => syncExamDropdownWidths());
 }
 
 if (examYearSelect) {
-  examYearSelect.addEventListener('change', () => {
-    syncExamDropdownWidths();
-  });
+  examYearSelect.addEventListener('change', () => syncExamDropdownWidths());
 }
 
 if (sessionSelect) {
@@ -1745,9 +1694,10 @@ if (sessionSelect) {
 /* Build Two Certificate Pages (Office Copy & Student Copy) for Print / PDF */
 
 function buildDualPrintPages() {
-  if (!sourcePage || !printPagesContainer) {
-    return;
-  }
+  if (!sourcePage || !printPagesContainer) return;
+
+  updateEduLevelWidth();
+  syncExamDropdownWidths();
 
   const origSelects = Array.from(sourcePage.querySelectorAll('select'));
   const origCheckboxes = Array.from(sourcePage.querySelectorAll('input[type="checkbox"]'));
@@ -1760,15 +1710,9 @@ function buildDualPrintPages() {
     clonePage.id = `printCopyPage_${pageIdx + 1}`;
     clonePage.classList.add('print-page');
 
-    clonePage.querySelectorAll('[id]').forEach((el) => {
-      el.removeAttribute('id');
-    });
-    clonePage.querySelectorAll('[contenteditable]').forEach((el) => {
-      el.setAttribute('contenteditable', 'false');
-    });
-    clonePage.querySelectorAll('.bottom-action').forEach((el) => {
-      el.remove();
-    });
+    clonePage.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+    clonePage.querySelectorAll('[contenteditable]').forEach((el) => el.setAttribute('contenteditable', 'false'));
+    clonePage.querySelectorAll('.bottom-action').forEach((el) => el.remove());
 
     const cloneSelects = Array.from(clonePage.querySelectorAll('select'));
     cloneSelects.forEach((cSel, idx) => {
@@ -1815,8 +1759,6 @@ window.addEventListener('beforeprint', () => {
 window.addEventListener('afterprint', () => {
   cleanupDualPrintPages();
 });
-
-/* Android App PDF / Print Bridge */
 
 function triggerPrintOrPdf() {
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -1867,15 +1809,9 @@ window.finishAndroidPdfExport = function () {
   isPreparingDualPrint = false;
 };
 
-/* Sync Pronouns, Possessive & Relation (son of / daughter of) from Gender */
-
 function applyGenderToPronouns() {
-  if (!genderSelect) {
-    return;
-  }
-
+  if (!genderSelect) return;
   const isFemale = genderSelect.value === 'Female';
-
   const capPronoun = isFemale ? 'She' : 'He';
   const possPronoun = isFemale ? 'her' : 'his';
   const relationPhrase = isFemale ? 'daughter of' : 'son of';
@@ -1895,162 +1831,63 @@ if (genderSelect) {
   });
 }
 
-/* Year Dropdown */
-
 for (let y = 1995; y <= 2045; y++) {
   const opt = document.createElement('option');
-
   opt.value = String(y);
   opt.textContent = String(y);
-
   dpYearSelect.appendChild(opt);
 }
-
-/* Format Date as DD/MM/YYYY */
 
 function formatDisplayDate(isoStr) {
   if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
     return '';
   }
-
   const [y, m, d] = isoStr.split('-');
-
   return `${d}/${m}/${y}`;
 }
 
-/* Number to English Words */
-
 function numberToWords(num) {
   const ones = [
-    '',
-    'One',
-    'Two',
-    'Three',
-    'Four',
-    'Five',
-    'Six',
-    'Seven',
-    'Eight',
-    'Nine',
-    'Ten',
-    'Eleven',
-    'Twelve',
-    'Thirteen',
-    'Fourteen',
-    'Fifteen',
-    'Sixteen',
-    'Seventeen',
-    'Eighteen',
-    'Nineteen'
+    '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+    'Seventeen', 'Eighteen', 'Nineteen'
   ];
-
   const tens = [
-    '',
-    '',
-    'Twenty',
-    'Thirty',
-    'Forty',
-    'Fifty',
-    'Sixty',
-    'Seventy',
-    'Eighty',
-    'Ninety'
+    '', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'
   ];
 
-  if (num === 0) {
-    return 'Zero';
-  }
-
-  if (num < 20) {
-    return ones[num];
-  }
-
-  if (num < 100) {
-    return tens[Math.floor(num / 10)] +
-      (num % 10 ? ' ' + ones[num % 10] : '');
-  }
-
-  if (num < 1000) {
-    return ones[Math.floor(num / 100)] + ' Hundred' +
-      (num % 100 ? ' ' + numberToWords(num % 100) : '');
-  }
-
-  if (num < 10000) {
-    return numberToWords(Math.floor(num / 1000)) +
-      ' Thousand' +
-      (num % 1000 ? ' ' + numberToWords(num % 1000) : '');
-  }
-
+  if (num === 0) return 'Zero';
+  if (num < 20) return ones[num];
+  if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 ? ' ' + ones[num % 10] : '');
+  if (num < 1000) return ones[Math.floor(num / 100)] + ' Hundred' + (num % 100 ? ' ' + numberToWords(num % 100) : '');
+  if (num < 10000) return numberToWords(Math.floor(num / 1000)) + ' Thousand' + (num % 1000 ? ' ' + numberToWords(num % 1000) : '');
   return String(num);
 }
 
-/* Convert Date of Birth into Words */
-
 function convertDateToWords(isoDate) {
-  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
-    return '';
-  }
-
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
   const [year, month, day] = isoDate.split('-').map(Number);
 
   const dayWords = {
-    1: 'First',
-    2: 'Second',
-    3: 'Third',
-    4: 'Fourth',
-    5: 'Fifth',
-    6: 'Sixth',
-    7: 'Seventh',
-    8: 'Eighth',
-    9: 'Ninth',
-    10: 'Tenth',
-    11: 'Eleventh',
-    12: 'Twelfth',
-    13: 'Thirteenth',
-    14: 'Fourteenth',
-    15: 'Fifteenth',
-    16: 'Sixteenth',
-    17: 'Seventeenth',
-    18: 'Eighteenth',
-    19: 'Nineteenth',
-    20: 'Twentieth',
-    21: 'Twenty First',
-    22: 'Twenty Second',
-    23: 'Twenty Third',
-    24: 'Twenty Fourth',
-    25: 'Twenty Fifth',
-    26: 'Twenty Sixth',
-    27: 'Twenty Seventh',
-    28: 'Twenty Eighth',
-    29: 'Twenty Ninth',
-    30: 'Thirtieth',
+    1: 'First', 2: 'Second', 3: 'Third', 4: 'Fourth', 5: 'Fifth',
+    6: 'Sixth', 7: 'Seventh', 8: 'Eighth', 9: 'Ninth', 10: 'Tenth',
+    11: 'Eleventh', 12: 'Twelfth', 13: 'Thirteenth', 14: 'Fourteenth', 15: 'Fifteenth',
+    16: 'Sixteenth', 17: 'Seventeenth', 18: 'Eighteenth', 19: 'Nineteenth', 20: 'Twentieth',
+    21: 'Twenty First', 22: 'Twenty Second', 23: 'Twenty Third', 24: 'Twenty Fourth', 25: 'Twenty Fifth',
+    26: 'Twenty Sixth', 27: 'Twenty Seventh', 28: 'Twenty Eighth', 29: 'Twenty Ninth', 30: 'Thirtieth',
     31: 'Thirty First'
   };
 
-  const dayInWords = dayWords[day];
-  const monthInWords = MONTH_NAMES[month - 1];
-  const yearInWords = numberToWords(year);
-
-  return `${dayInWords} ${monthInWords} ${yearInWords}`;
+  return `${dayWords[day]} ${MONTH_NAMES[month - 1]} ${numberToWords(year)}`;
 }
-
-/* Automatically Update DOB in Words */
 
 function updateDobWords() {
-  if (!dobDate || !dobWordsField) {
-    return;
-  }
-
-  const selectedDate = dobDate.dataset.date || '';
-
-  dobWordsField.textContent = convertDateToWords(selectedDate);
+  if (!dobDate || !dobWordsField) return;
+  dobWordsField.textContent = convertDateToWords(dobDate.dataset.date || '');
 }
-
-/* Set Date */
 
 function setFieldDate(field, isoStr, shouldSave = true) {
   const cleanIso = isoStr || '';
-
   field.dataset.date = cleanIso;
   field.textContent = formatDisplayDate(cleanIso);
 
@@ -2084,43 +1921,28 @@ function setFieldDate(field, isoStr, shouldSave = true) {
   }
 }
 
-/* Read CSS Transform Scale Automatically from .date-picker-card */
-
 function getDatePickerScale() {
-  if (!dpCard) {
-    return 1;
-  }
-
+  if (!dpCard) return 1;
   const transformVal = window.getComputedStyle(dpCard).transform;
-  if (!transformVal || transformVal === 'none') {
-    return 1;
-  }
+  if (!transformVal || transformVal === 'none') return 1;
 
   const matrixMatch = transformVal.match(/^matrix\(([^)]+)\)$/);
   if (matrixMatch) {
     const firstVal = parseFloat(matrixMatch[1].split(',')[0]);
-    if (!Number.isNaN(firstVal) && firstVal > 0) {
-      return firstVal;
-    }
+    if (!Number.isNaN(firstVal) && firstVal > 0) return firstVal;
   }
 
   const scaleMatch = transformVal.match(/scale\(([^)]+)\)/);
   if (scaleMatch) {
     const parsed = parseFloat(scaleMatch[1]);
-    if (!Number.isNaN(parsed) && parsed > 0) {
-      return parsed;
-    }
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
   }
 
   return 1;
 }
 
-/* Position Date Picker Directly Below Clicked Date Field (Accounts for CSS Scale Automatically) */
-
 function positionDatePicker(field) {
-  if (!field || !dpCard || !dpModal.classList.contains('open')) {
-    return;
-  }
+  if (!field || !dpCard || !dpModal.classList.contains('open')) return;
 
   const scale = getDatePickerScale();
   const gap = 4;
@@ -2133,25 +1955,17 @@ function positionDatePicker(field) {
   if (left + cardWidth > window.innerWidth - margin) {
     left = window.innerWidth - cardWidth - margin;
   }
-  if (left < margin) {
-    left = margin;
-  }
+  if (left < margin) left = margin;
 
   let top = rect.bottom + gap;
   if (top + cardHeight > window.innerHeight - margin) {
     const aboveTop = rect.top - cardHeight - gap;
-    if (aboveTop >= margin) {
-      top = aboveTop;
-    } else {
-      top = Math.max(margin, window.innerHeight - cardHeight - margin);
-    }
+    top = aboveTop >= margin ? aboveTop : Math.max(margin, window.innerHeight - cardHeight - margin);
   }
 
   dpCard.style.left = `${Math.round(left)}px`;
   dpCard.style.top = `${Math.round(top)}px`;
 }
-
-/* Render Calendar */
 
 function renderDaysGrid() {
   dpDaysGrid.innerHTML = '';
@@ -2160,10 +1974,7 @@ function renderDaysGrid() {
   const month = parseInt(dpMonthSelect.value, 10);
   const firstDay = new Date(year, month, 1).getDay();
   const totalDays = new Date(year, month + 1, 0).getDate();
-
-  const selectedIso = activeDateField
-    ? activeDateField.dataset.date
-    : '';
+  const selectedIso = activeDateField ? activeDateField.dataset.date : '';
 
   for (let i = 0; i < firstDay; i++) {
     const blank = document.createElement('div');
@@ -2178,18 +1989,14 @@ function renderDaysGrid() {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className =
-      'dp-day-btn' +
-      (selectedIso === iso ? ' selected' : '');
+    btn.className = 'dp-day-btn' + (selectedIso === iso ? ' selected' : '');
     btn.textContent = String(day);
 
     btn.addEventListener('click', (ev) => {
       ev.stopPropagation();
-
       if (activeDateField) {
         setFieldDate(activeDateField, iso);
       }
-
       closeDatePicker();
     });
 
@@ -2201,25 +2008,14 @@ function renderDaysGrid() {
   }
 }
 
-/* Open Date Picker */
-
 function openDatePicker(field) {
-  if (!field) {
-    return;
-  }
-
+  if (!field) return;
   activeDateField = field;
-
-  dateFields.forEach(f => {
-    f.classList.remove('active-date');
-  });
-
+  dateFields.forEach(f => f.classList.remove('active-date'));
   field.classList.add('active-date');
 
   let baseDate = new Date();
-
-  if (field.dataset.date &&
-      /^\d{4}-\d{2}-\d{2}$/.test(field.dataset.date)) {
+  if (field.dataset.date && /^\d{4}-\d{2}-\d{2}$/.test(field.dataset.date)) {
     const [y, m, d] = field.dataset.date.split('-').map(Number);
     baseDate = new Date(y, m - 1, d);
   }
@@ -2229,24 +2025,15 @@ function openDatePicker(field) {
 
   dpModal.classList.add('open');
   dpModal.setAttribute('aria-hidden', 'false');
-
   renderDaysGrid();
 }
-
-/* Close Date Picker */
 
 function closeDatePicker() {
   dpModal.classList.remove('open');
   dpModal.setAttribute('aria-hidden', 'true');
-
-  dateFields.forEach(f => {
-    f.classList.remove('active-date');
-  });
-
+  dateFields.forEach(f => f.classList.remove('active-date'));
   activeDateField = null;
 }
-
-/* Date Picker Events */
 
 dpMonthSelect.addEventListener('change', renderDaysGrid);
 dpYearSelect.addEventListener('change', renderDaysGrid);
@@ -2257,24 +2044,19 @@ dpCloseBtn.addEventListener('click', (ev) => {
 });
 
 dpModal.addEventListener('click', (e) => {
-  if (e.target === dpModal) {
-    closeDatePicker();
-  }
+  if (e.target === dpModal) closeDatePicker();
 });
 
 window.addEventListener('resize', () => {
-  if (activeDateField) {
-    positionDatePicker(activeDateField);
-  }
+  updateEduLevelWidth();
+  if (activeDateField) positionDatePicker(activeDateField);
   if (floatingWarningBox && floatingWarningBox.classList.contains('visible')) {
     positionFloatingWarning();
   }
 });
 
 window.addEventListener('scroll', () => {
-  if (activeDateField) {
-    positionDatePicker(activeDateField);
-  }
+  if (activeDateField) positionDatePicker(activeDateField);
   if (floatingWarningBox && floatingWarningBox.classList.contains('visible')) {
     positionFloatingWarning();
   }
@@ -2294,35 +2076,22 @@ dateFields.forEach(field => {
   });
 });
 
-/* Select All Text Helper */
-
 function selectAllContent(el) {
-  if (!el || document.activeElement !== el) {
-    return;
-  }
-
+  if (!el || document.activeElement !== el) return;
   const text = el.textContent.replace(/\u00a0/g, ' ').trim();
-
-  if (!text) {
-    return;
-  }
+  if (!text) return;
 
   const range = document.createRange();
   range.selectNodeContents(el);
-
   const sel = window.getSelection();
   sel.removeAllRanges();
   sel.addRange(range);
 }
 
-/* Clear Active Selection on 2nd Tap Without Opening Cut/Copy Menu */
-
 function clearSelectionOnSecondTap(el) {
   const sel = window.getSelection();
-
   if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
     sel.removeAllRanges();
-
     const range = document.createRange();
     const lastNode = el.lastChild;
 
@@ -2341,29 +2110,19 @@ function clearSelectionOnSecondTap(el) {
   }
 }
 
-/* GPS Trailing Space */
-
 function ensureGpsTrailingSpace(el) {
   const normalized = el.textContent.replace(/\u00a0/g, ' ');
-
   if (normalized === 'GPS') {
     el.innerHTML = 'GPS&nbsp;';
   }
 }
 
-/* Select Entire Existing Text Only on 1st Focus; Clear Selection on 2nd Tap */
-
 editables.forEach(el => {
   let wasAlreadyFocusedOnDown = false;
 
   el.addEventListener('focus', () => {
-    if (el.getAttribute('contenteditable') !== 'true') {
-      return;
-    }
-
-    if (el === schoolNameField) {
-      ensureGpsTrailingSpace(el);
-    }
+    if (el.getAttribute('contenteditable') !== 'true') return;
+    if (el === schoolNameField) ensureGpsTrailingSpace(el);
 
     if (!wasAlreadyFocusedOnDown) {
       setTimeout(() => {
@@ -2376,10 +2135,7 @@ editables.forEach(el => {
 
   el.addEventListener('pointerdown', () => {
     wasAlreadyFocusedOnDown = (document.activeElement === el);
-
-    if (wasAlreadyFocusedOnDown) {
-      clearSelectionOnSecondTap(el);
-    }
+    if (wasAlreadyFocusedOnDown) clearSelectionOnSecondTap(el);
   });
 
   el.addEventListener('click', () => {
@@ -2396,7 +2152,6 @@ editables.forEach(el => {
     wasAlreadyFocusedOnDown = false;
   });
 
-  /* Prevent accidental line breaks on Enter in single-line fields */
   el.addEventListener('keydown', (e) => {
     if (e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') {
       wasAlreadyFocusedOnDown = false;
@@ -2404,9 +2159,7 @@ editables.forEach(el => {
 
     if (e.key === 'Enter') {
       e.preventDefault();
-
       const idx = editables.indexOf(el);
-
       if (idx !== -1 && editables[idx + 1]) {
         editables[idx + 1].focus();
       } else {
@@ -2416,15 +2169,11 @@ editables.forEach(el => {
   });
 });
 
-/* Parse Numeric Value from Cell */
-
 function parseCellNumber(cell) {
   if (!cell) return 0;
   const raw = parseFloat(cell.textContent.replace(/[^\d.-]/g, ''));
   return Number.isNaN(raw) ? 0 : raw;
 }
-
-/* Position Floating Wrapped Warning Box Near Attendance Cell */
 
 function positionFloatingWarning() {
   if (!floatingWarningBox || !attendanceDaysCell || !floatingWarningBox.classList.contains('visible')) {
@@ -2441,9 +2190,7 @@ function positionFloatingWarning() {
   if (left + boxWidth > window.innerWidth - margin) {
     left = window.innerWidth - boxWidth - margin;
   }
-  if (left < margin) {
-    left = margin;
-  }
+  if (left < margin) left = margin;
 
   let top = rect.bottom + gap;
   if (top + boxHeight > window.innerHeight - margin) {
@@ -2454,8 +2201,6 @@ function positionFloatingWarning() {
   floatingWarningBox.style.left = `${Math.round(left)}px`;
   floatingWarningBox.style.top = `${Math.round(top)}px`;
 }
-
-/* Live Floating Wrapped Warning When Attendance > Working Days (Pupil's Attendance Figure Only) */
 
 function syncAttendanceWarning() {
   const working = Math.max(0, parseCellNumber(workingDaysCell));
@@ -2479,8 +2224,6 @@ function syncAttendanceWarning() {
   }
 }
 
-/* Update leaves and warning on input and restore '0' on blur if empty */
-
 [workingDaysCell, attendanceDaysCell].forEach(cell => {
   cell.addEventListener('input', () => {
     syncAttendanceWarning();
@@ -2490,37 +2233,27 @@ function syncAttendanceWarning() {
 
   cell.addEventListener('blur', () => {
     const cleaned = cell.textContent.replace(/\u00a0/g, ' ').trim();
-
     if (cleaned === '') {
       cell.textContent = '0';
     }
-
     syncAttendanceWarning();
     updateLeavesTaken();
     saveDraft();
   });
 });
 
-/* Calculate Leaves */
-
 function updateLeavesTaken() {
   const working = parseCellNumber(workingDaysCell);
   const attended = parseCellNumber(attendanceDaysCell);
-
   const leaves = Math.max(0, Math.round(working - attended));
-
   leavesTakenCell.textContent = String(leaves).padStart(2, '0');
 }
-
-/* Single Choice Checkboxes (not persisted in localStorage) */
 
 singleChoices.forEach(cb => {
   cb.addEventListener('change', () => {
     if (cb.checked) {
       singleChoices.forEach(other => {
-        if (other !== cb) {
-          other.checked = false;
-        }
+        if (other !== cb) other.checked = false;
       });
     }
 
@@ -2534,8 +2267,6 @@ singleChoices.forEach(cb => {
     }
   });
 });
-
-/* Synchronize School Name from Top Field to Table Field */
 
 function syncSchoolNameToTable() {
   if (schoolNameField && tableSchoolField) {
@@ -2553,8 +2284,6 @@ schoolNameField.addEventListener('blur', () => {
   saveDraft();
 });
 
-/* Synchronize Pupil Name from Top Field to Certification Field */
-
 function syncPupilNameToCert() {
   if (pupilNameField && certPupilNameField) {
     certPupilNameField.innerHTML = pupilNameField.innerHTML;
@@ -2570,8 +2299,6 @@ pupilNameField.addEventListener('blur', () => {
   syncPupilNameToCert();
   saveDraft();
 });
-
-/* Synchronize Father Name from Top Field to Certification Field */
 
 function syncFatherNameToCert() {
   if (fatherNameField && certFatherNameField) {
@@ -2589,18 +2316,13 @@ fatherNameField.addEventListener('blur', () => {
   saveDraft();
 });
 
-/* Apply Default Issue Date and Session-Based Dates */
-
 function applyDefaultSystemDates() {
   if (bottomIssueDate) {
     setFieldDate(bottomIssueDate, getTodayIso(), false);
   }
-
   applySessionBasedDates(false);
   applyMidSessionWithdrawalDates();
 }
-
-/* Save Draft (excludes sessionSelect, checkboxes, opt1ClassField, bottomIssueDate, withdrawalDate, attendance period dates, attendedUptoDate, examMonthSelect, and examYearSelect) */
 
 function saveDraft() {
   updateLeavesTaken();
@@ -2626,7 +2348,23 @@ function saveDraft() {
   } catch (e) {}
 }
 
-/* Load Draft */
+function syncAllDerivedState() {
+  applyDefaultSystemDates();
+  applyDefaultAcademicSession();
+  applySessionBasedDates(false);
+  applyMidSessionWithdrawalDates();
+  syncPupilNameToCert();
+  syncFatherNameToCert();
+  ensureGpsTrailingSpace(schoolNameField);
+  syncSchoolNameToTable();
+  applyGenderToPronouns();
+  syncAttendanceWarning();
+  updateLeavesTaken();
+  updateDobWords();
+  syncOpt1ClassEditableState();
+  syncExamMonthYearVisibility();
+  updateEduLevelWidth();
+}
 
 function loadDraft() {
   initMonthYearDropdowns();
@@ -2634,115 +2372,58 @@ function loadDraft() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
 
-    if (!raw) {
-      if (opt1ClassField) {
-        opt1ClassField.innerHTML = '';
+    if (raw) {
+      const data = JSON.parse(raw);
+
+      if (data) {
+        delete data.examMonthYear;
+        delete data.examMonth;
+        delete data.examYear;
+        delete data.checkboxes;
       }
-      applyDefaultSystemDates();
-      applyDefaultAcademicSession();
-      applySessionBasedDates(false);
-      applyMidSessionWithdrawalDates();
-      syncPupilNameToCert();
-      syncFatherNameToCert();
-      syncSchoolNameToTable();
-      applyGenderToPronouns();
-      syncAttendanceWarning();
-      updateLeavesTaken();
-      updateDobWords();
-      syncOpt1ClassEditableState();
-      syncExamMonthYearVisibility();
-      return;
-    }
 
-    const data = JSON.parse(raw);
+      if (Array.isArray(data.editables)) {
+        data.editables.forEach((html, idx) => {
+          if (editables[idx] !== undefined) {
+            editables[idx].innerHTML = (editables[idx] === opt1ClassField) ? '' : html;
+          }
+        });
+      }
 
-    if (data && Object.prototype.hasOwnProperty.call(data, 'examMonthYear')) {
-      delete data.examMonthYear;
-    }
-    if (data && Object.prototype.hasOwnProperty.call(data, 'examMonth')) {
-      delete data.examMonth;
-    }
-    if (data && Object.prototype.hasOwnProperty.call(data, 'examYear')) {
-      delete data.examYear;
-    }
-    if (data && Object.prototype.hasOwnProperty.call(data, 'checkboxes')) {
-      delete data.checkboxes;
-    }
+      if (Array.isArray(data.selects)) {
+        data.selects.forEach((val, idx) => {
+          if (selects[idx] !== undefined && val !== undefined) {
+            selects[idx].value = val;
+          }
+        });
+      }
 
-    if (Array.isArray(data.editables)) {
-      data.editables.forEach((html, idx) => {
-        if (editables[idx] !== undefined) {
-          editables[idx].innerHTML = (editables[idx] === opt1ClassField) ? '' : html;
-        }
-      });
+      if (Array.isArray(data.dates)) {
+        data.dates.forEach((val, idx) => {
+          const targetField = dateFields[idx];
+          if (
+            targetField !== undefined &&
+            targetField !== bottomIssueDate &&
+            targetField !== withdrawalDate &&
+            targetField !== attendedUptoDate &&
+            !isAttendancePeriodField(targetField) &&
+            typeof val === 'string'
+          ) {
+            targetField.dataset.date = val;
+            targetField.textContent = formatDisplayDate(val);
+          }
+        });
+      }
     }
+  } catch (e) {}
 
-    if (opt1ClassField) {
-      opt1ClassField.innerHTML = '';
-    }
-
-    if (Array.isArray(data.selects)) {
-      data.selects.forEach((val, idx) => {
-        if (selects[idx] !== undefined && val !== undefined) {
-          selects[idx].value = val;
-        }
-      });
-    }
-
-    if (Array.isArray(data.dates)) {
-      data.dates.forEach((val, idx) => {
-        const targetField = dateFields[idx];
-        if (
-          targetField !== undefined &&
-          targetField !== bottomIssueDate &&
-          targetField !== withdrawalDate &&
-          targetField !== attendedUptoDate &&
-          !isAttendancePeriodField(targetField) &&
-          typeof val === 'string'
-        ) {
-          targetField.dataset.date = val;
-          targetField.textContent = formatDisplayDate(val);
-        }
-      });
-    }
-
-    applyDefaultSystemDates();
-    applyDefaultAcademicSession();
-    applySessionBasedDates(false);
-    applyMidSessionWithdrawalDates();
-    saveDraft();
-    syncPupilNameToCert();
-    syncFatherNameToCert();
-    ensureGpsTrailingSpace(schoolNameField);
-    syncSchoolNameToTable();
-    applyGenderToPronouns();
-    syncAttendanceWarning();
-    updateLeavesTaken();
-    updateDobWords();
-    syncOpt1ClassEditableState();
-    syncExamMonthYearVisibility();
-  } catch (e) {
-    if (opt1ClassField) {
-      opt1ClassField.innerHTML = '';
-    }
-    initMonthYearDropdowns();
-    applyDefaultSystemDates();
-    applyDefaultAcademicSession();
-    applySessionBasedDates(false);
-    applyMidSessionWithdrawalDates();
-    syncPupilNameToCert();
-    syncFatherNameToCert();
-    syncSchoolNameToTable();
-    applyGenderToPronouns();
-    syncAttendanceWarning();
-    updateLeavesTaken();
-    updateDobWords();
-    syncOpt1ClassEditableState();
-    syncExamMonthYearVisibility();
+  if (opt1ClassField) {
+    opt1ClassField.innerHTML = '';
   }
-}
 
-/* Editable Field Events */
+  syncAllDerivedState();
+  saveDraft();
+}
 
 editables.forEach(el => {
   if (
@@ -2761,18 +2442,21 @@ editables.forEach(el => {
   }
 });
 
-/* Select Events */
-
 selects.forEach(sel => {
   if (sel !== genderSelect) {
     sel.addEventListener('change', saveDraft);
   }
 });
 
-/* Load Saved Data */
-
+initEduLevel();
 loadDraft();
 
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    updateEduLevelWidth();
+    syncExamDropdownWidths();
+  });
+}
 </script>
 
 </body>
