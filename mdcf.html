@@ -586,13 +586,13 @@
                 <tbody>
                     <tr>
                         <td class="text-left">i) Number of School days during the month</td>
-                        <td><input type="number" id="days_pre" value="22" oninput="calcFoodGrains(); calcMaterialCost();" class="text-center"></td>
-                        <td><input type="number" id="days_pri" value="22" oninput="calcFoodGrains(); calcMaterialCost();" class="text-center"></td>
+                        <td><input type="number" id="days_pre" value="22" oninput="syncMealDays(this.value, true)" class="text-center"></td>
+                        <td><input type="number" id="days_pri" value="22" oninput="calcFoodGrains(); calcMaterialCost(); updateRegisterSummary(); saveFormData();" class="text-center"></td>
                     </tr>
                     <tr>
                         <td class="text-left">ii) Actual number of days Mid-Day Meal served</td>
-                        <td><input type="number" id="mdm_days_pre" value="22" class="text-center"></td>
-                        <td><input type="number" id="mdm_days_pri" value="22" class="text-center"></td>
+                        <td><input type="number" id="mdm_days_pre" value="22" oninput="updateRegisterSummary(); saveFormData();" class="text-center"></td>
+                        <td><input type="number" id="mdm_days_pri" value="22" oninput="saveFormData();" class="text-center"></td>
                     </tr>
                     <tr>
                         <td class="text-left">iii) Total Meals served during the month</td>
@@ -1333,6 +1333,21 @@
         });
     }
 
+    function syncMealDays(val, shouldSave = true) {
+        const daysPri = document.getElementById('days_pri');
+        const mdmDaysPre = document.getElementById('mdm_days_pre');
+        const mdmDaysPri = document.getElementById('mdm_days_pri');
+
+        if (daysPri) daysPri.value = val;
+        if (mdmDaysPre) mdmDaysPre.value = val;
+        if (mdmDaysPri) mdmDaysPri.value = val;
+
+        calcFoodGrains();
+        calcMaterialCost();
+        updateRegisterSummary();
+        if (shouldSave) saveFormData();
+    }
+
     function toggleCookRowDropdowns(rowNum) {
         const nameEl = document.getElementById(`cook_${rowNum}_name`);
         const genderEl = document.getElementById(`cook_${rowNum}_gender`);
@@ -1438,6 +1453,11 @@
 
         if (!hasSavedHcDate && hcDateField) {
             setFieldDate(hcDateField, getTodayIso(), false);
+        }
+
+        const daysPreEl = document.getElementById('days_pre');
+        if (daysPreEl) {
+            syncMealDays(daysPreEl.value, false);
         }
 
         updateAllCookDropdowns();
@@ -1591,7 +1611,7 @@
     function updateRegisterSummary() {
         document.getElementById('reg_month').innerText = document.getElementById('select_month').value;
         document.getElementById('reg_year').innerText = document.getElementById('select_year').value;
-        document.getElementById('reg_days').innerText = document.getElementById('days_pre').value || '22';
+        document.getElementById('reg_days').innerText = document.getElementById('mdm_days_pre').value || document.getElementById('days_pre').value || '22';
 
         const mealsPre = num('meals_pre');
         const mealsPri = num('meals_pri');
