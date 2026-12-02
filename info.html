@@ -10,7 +10,6 @@
       --total-color: #d9232e;
       --accent: #1a56db;
       --danger: #c81e1e;
-      --bright-red: #ff0000;
     }
 
     * {
@@ -79,20 +78,14 @@
     }
 
     button.undo-redo-btn {
-      background: #fff;
-      border-color: #cbd5e1;
-      color: var(--bright-red);
-      font-weight: 700;
+      color: #fff;
+      background: var(--danger);
+      border-color: var(--danger);
     }
 
     button.undo-redo-btn:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-      color: #e60000;
-    }
-
-    button.undo-redo-btn svg {
-      stroke-width: 2.8;
+      background: #a51616;
+      border-color: #a51616;
     }
 
     button.primary {
@@ -301,13 +294,13 @@
   <div class="toolbar no-print">
     <div class="toolbar-group">
       <button type="button" class="icon-btn undo-redo-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 14 4 9 9 4"></polyline>
           <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
         </svg>
       </button>
       <button type="button" class="icon-btn undo-redo-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 14 20 9 15 4"></polyline>
           <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
         </svg>
