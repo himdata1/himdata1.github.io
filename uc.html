@@ -13,19 +13,21 @@
       --accent: #1a56db;
       --danger: #c81e1e;
       --bright-red: #ff0000;
-      --inactive-grey: #94a3b8;
     }
 
     * {
       box-sizing: border-box;
     }
 
+    html,
     body {
       margin: 0;
-      padding: 20px 10px;
+      padding: 16px 4px;
       background: #eef1f5;
       font-family: Arial, Helvetica, sans-serif;
       color: #111;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     button {
@@ -46,22 +48,19 @@
     }
 
     button:disabled {
-      opacity: 0.45;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
-    /* Undo / Redo Active (Bright Red) & Inactive (Grey) States with Icon + Text */
     button.undo-redo-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      height: 30px;
-      padding: 0 9px;
+      padding: 6px 10px;
       background: #fff;
       border-color: #fca5a5;
       color: var(--bright-red);
-      font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
     }
@@ -69,37 +68,19 @@
     button.undo-redo-btn:hover:not(:disabled) {
       background: #fff5f5;
       border-color: var(--bright-red);
-      color: #e60000;
+      color: var(--bright-red);
     }
 
     button.undo-redo-btn:disabled {
       background: #f8fafc;
-      border-color: #cbd5e1;
-      color: var(--inactive-grey);
-      opacity: 0.7;
+      border-color: #e2e8f0;
+      color: #9ca3af;
+      opacity: 1;
     }
 
     button.undo-redo-btn svg {
       stroke-width: 2.8;
       flex-shrink: 0;
-    }
-
-    /* White background boxed action buttons */
-    button.box-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fff;
-      color: #111;
-      border: 1.5px solid #334155;
-      border-radius: 6px;
-      padding: 7px 14px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    }
-
-    button.box-btn:hover:not(:disabled) {
-      background: #f8fafc;
-      border-color: #0f172a;
     }
 
     button.danger-btn {
@@ -113,11 +94,11 @@
     }
 
     button.row-del-btn {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       padding: 0;
       line-height: 1;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 700;
       border-radius: 50%;
       display: inline-flex;
@@ -125,34 +106,32 @@
       justify-content: center;
     }
 
-    /* Compact Web View Container */
+    /* A4 Sheet Container */
     .a4-page {
-      width: 100%;
-      max-width: 680px;
-      min-height: auto;
+      width: fit-content;
+      min-width: 100%;
+      min-height: 297mm;
       margin: 0 auto;
       background: #fff;
-      padding: 20px 18px 24px 12px;
-      border-radius: 8px;
+      padding: 12mm 3mm;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
     }
 
     .doc-header {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       line-height: 1.3;
     }
 
     .title-row {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
     }
 
     .title-actions {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -162,28 +141,38 @@
       font-size: 18px;
       font-weight: 700;
       outline: none;
+      white-space: nowrap;
     }
 
     .doc-subtitle {
       text-align: center;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
-      margin-top: 3px;
+      margin-top: 2px;
       outline: none;
+      white-space: nowrap;
     }
 
-    /* Fit-to-text & auto-wrap table layout for Web View */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     table {
       width: 100%;
+      min-width: 500px;
       border-collapse: collapse;
-      table-layout: auto;
+      table-layout: fixed;
       font-size: 14px;
     }
 
     th, td {
       border: 1px solid var(--border-color);
-      padding: 8px 7px;
+      padding: 7px 4px;
       vertical-align: middle;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
       outline: none;
     }
 
@@ -191,19 +180,22 @@
       font-weight: 700;
       text-align: center;
       background: #fff;
-      line-height: 1.25;
+      line-height: 1.2;
     }
 
-    .fit-col {
-      width: 1%;
-      white-space: nowrap;
-    }
+    /* Compact pixel widths */
+    col.col-del { width: 24px; }
+    col.col-sr { width: 44px; }
+    col.col-grant { width: 150px; }
+    col.col-received { width: 70px; }
+    col.col-exp { width: 70px; }
+    col.col-balance { width: 70px; }
 
     th.del-col,
     td.del-cell {
       border: none !important;
       background: transparent !important;
-      padding: 4px 6px 4px 0;
+      padding: 2px 2px 2px 0;
       text-align: center;
     }
 
@@ -211,29 +203,19 @@
       text-align: center;
     }
 
-    th.grant-col,
-    td.grant-cell {
-      width: auto;
-      white-space: normal;
-      word-break: break-word;
-      overflow-wrap: break-word;
-      line-height: 1.3;
-    }
-
     td.grant-cell {
       text-align: left;
+      line-height: 1.25;
     }
 
     td.num-cell {
       text-align: center;
-      min-width: 54px;
     }
 
     /* Formula-calculated Balance cells */
     td.balance-cell {
       text-align: center;
       background: #fafafa;
-      min-width: 54px;
     }
 
     tr.total-row td {
@@ -245,7 +227,7 @@
 
     tr.total-row td.total-label {
       text-align: right;
-      padding-right: 12px;
+      padding-right: 8px;
     }
 
     tr.total-row td.total-val {
@@ -253,14 +235,14 @@
       background: #fffafa;
     }
 
-    /* Bottom row & print controls right next to each other */
+    /* Bottom row & print controls aligned with table */
     .bottom-controls {
-      margin-top: 14px;
-      padding-left: 28px;
+      margin-top: 12px;
+      padding-left: 24px;
       display: flex;
+      flex-wrap: nowrap;
       justify-content: flex-start;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -269,116 +251,65 @@
       box-shadow: inset 0 0 0 2px #93c5fd;
     }
 
-    /* Mobile adjustment */
-    @media (max-width: 540px) {
-      .a4-page {
-        padding: 14px 10px 18px 6px;
-      }
-      .doc-title {
-        font-size: 16px;
-        width: 100%;
-      }
-      .doc-subtitle {
-        font-size: 15px;
-      }
-      table {
-        font-size: 13px;
-      }
-      th, td {
-        padding: 6px 5px;
-      }
-    }
-
-    /* Original A4 Print / PDF Styles Restored */
+    /* A4 Print Styles (Unchanged) */
     @page {
       size: A4 portrait;
       margin: 12mm;
     }
 
     @media print {
+      html,
       body {
         background: #fff;
         padding: 0;
         margin: 0;
+        overflow: visible;
       }
 
       .title-actions,
       .bottom-controls,
       .no-print,
+      .col-del,
       th.del-col,
       td.del-cell {
         display: none !important;
       }
 
+      .table-wrap {
+        overflow: visible;
+      }
+
       .a4-page {
         width: 100%;
-        max-width: none;
-        min-height: 273mm;
+        min-height: auto;
         margin: 0;
-        padding: 2mm;
-        border-radius: 0;
+        padding: 0;
         box-shadow: none;
       }
 
-      .doc-header {
-        margin-bottom: 14px;
-        line-height: 1.3;
-      }
-
-      .doc-title {
-        font-size: 20px;
-      }
-
-      .doc-subtitle {
-        font-size: 19px;
-        margin-top: 2px;
-      }
-
       table {
-        width: 100%;
-        border-collapse: collapse;
-        table-layout: fixed;
+        min-width: 100%;
         font-size: 15px;
       }
 
-      th, td {
-        padding: 9px 7px;
-        word-wrap: break-word;
-      }
-
-      .fit-col,
-      th.grant-col,
-      td.grant-cell,
-      td.num-cell,
-      td.balance-cell {
-        width: auto !important;
-        white-space: normal !important;
-        min-width: 0 !important;
-      }
-
-      th:nth-child(2), td:nth-child(2) { width: 9% !important; }
-      th:nth-child(3), td:nth-child(3) { width: 32% !important; line-height: 1.25; }
-      th:nth-child(4), td:nth-child(4) { width: 18% !important; }
-      th:nth-child(5), td:nth-child(5) { width: 18% !important; }
-      th:nth-child(6), td:nth-child(6) { width: 17% !important; }
+      col.col-sr { width: 9%; }
+      col.col-grant { width: 32%; }
+      col.col-received { width: 18%; }
+      col.col-exp { width: 18%; }
+      col.col-balance { width: 17%; }
 
       td.balance-cell,
       tr.total-row td.total-val {
         background: transparent !important;
       }
 
-      tr.total-row td {
-        padding-top: 12px;
-        padding-bottom: 12px;
-      }
-
-      tr.total-row td.total-label {
-        padding-right: 14px;
-      }
-
       [contenteditable="true"]:focus {
         background: transparent;
         box-shadow: none;
+      }
+
+      th, td {
+        padding: 9px 7px;
       }
     }
   </style>
@@ -390,14 +321,14 @@
       <div class="title-row">
         <div class="title-actions no-print">
           <button type="button" class="undo-redo-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="9 14 4 9 9 4"></polyline>
               <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
             </svg>
             <span>Undo</span>
           </button>
           <button type="button" class="undo-redo-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 14 20 9 15 4"></polyline>
               <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
             </svg>
@@ -409,95 +340,105 @@
       <div class="doc-subtitle" id="docSubtitle" contenteditable="true">GPS Abc, Dated 02/12/2026</div>
     </div>
 
-    <table id="ucTable">
-      <thead id="tableHead">
-        <tr>
-          <th class="del-col fit-col no-print"></th>
-          <th class="fit-col" contenteditable="true">Sr. No.</th>
-          <th class="grant-col" contenteditable="true">Name of the grant</th>
-          <th class="fit-col" contenteditable="true">Received</th>
-          <th class="fit-col" contenteditable="true">Expenditure</th>
-          <th class="fit-col" contenteditable="true">Balance</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody">
-        <tr>
-          <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell fit-col" contenteditable="true">1</td>
-          <td class="grant-cell" contenteditable="true">Youth and Eco Club</td>
-          <td class="num-cell received-cell fit-col" contenteditable="true">2500</td>
-          <td class="num-cell exp-cell fit-col" contenteditable="true">2500</td>
-          <td class="balance-cell fit-col" title="Formula: Received - Expenditure">0</td>
-        </tr>
-        <tr>
-          <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell fit-col" contenteditable="true">2</td>
-          <td class="grant-cell" contenteditable="true">SMC Training</td>
-          <td class="num-cell received-cell fit-col" contenteditable="true">1500</td>
-          <td class="num-cell exp-cell fit-col" contenteditable="true"></td>
-          <td class="balance-cell fit-col" title="Formula: Received - Expenditure">1500</td>
-        </tr>
-        <tr>
-          <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell fit-col" contenteditable="true">3</td>
-          <td class="grant-cell" contenteditable="true">Community Mobilization</td>
-          <td class="num-cell received-cell fit-col" contenteditable="true">1500</td>
-          <td class="num-cell exp-cell fit-col" contenteditable="true"></td>
-          <td class="balance-cell fit-col" title="Formula: Received - Expenditure">1500</td>
-        </tr>
-        <tr>
-          <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell fit-col" contenteditable="true">4</td>
-          <td class="grant-cell" contenteditable="true">NIPUN Utsav</td>
-          <td class="num-cell received-cell fit-col" contenteditable="true">1250</td>
-          <td class="num-cell exp-cell fit-col" contenteditable="true">1250</td>
-          <td class="balance-cell fit-col" title="Formula: Received - Expenditure">0</td>
-        </tr>
-        <tr>
-          <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell fit-col" contenteditable="true">5</td>
-          <td class="grant-cell" contenteditable="true">Pre-Primary</td>
-          <td class="num-cell received-cell fit-col" contenteditable="true">6462</td>
-          <td class="num-cell exp-cell fit-col" contenteditable="true">1962</td>
-          <td class="balance-cell fit-col" title="Formula: Received - Expenditure">4500</td>
-        </tr>
-        <tr>
-          <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell fit-col" contenteditable="true">6</td>
-          <td class="grant-cell" contenteditable="true">Composite School Grant</td>
-          <td class="num-cell received-cell fit-col" contenteditable="true">10000</td>
-          <td class="num-cell exp-cell fit-col" contenteditable="true"></td>
-          <td class="balance-cell fit-col" title="Formula: Received - Expenditure">10000</td>
-        </tr>
-        <tr>
-          <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell fit-col" contenteditable="true">7</td>
-          <td class="grant-cell" contenteditable="true">Library Grant</td>
-          <td class="num-cell received-cell fit-col" contenteditable="true">500</td>
-          <td class="num-cell exp-cell fit-col" contenteditable="true"></td>
-          <td class="balance-cell fit-col" title="Formula: Received - Expenditure">500</td>
-        </tr>
-      </tbody>
-      <tfoot>
-        <tr class="total-row">
-          <td class="del-cell fit-col no-print"></td>
-          <td colspan="2" class="total-label" id="totalLabel" contenteditable="true">Total</td>
-          <td class="total-val fit-col" id="totalReceived" title="Formula: SUM(Received)">23712</td>
-          <td class="total-val fit-col" id="totalExpenditure" title="Formula: SUM(Expenditure)">5712</td>
-          <td class="total-val fit-col" id="totalBalance" title="Formula: SUM(Balance)">18000</td>
-        </tr>
-      </tfoot>
-    </table>
+    <div class="table-wrap">
+      <table id="ucTable">
+        <colgroup>
+          <col class="col-del" />
+          <col class="col-sr" />
+          <col class="col-grant" />
+          <col class="col-received" />
+          <col class="col-exp" />
+          <col class="col-balance" />
+        </colgroup>
+        <thead id="tableHead">
+          <tr>
+            <th class="del-col no-print"></th>
+            <th contenteditable="true">Sr. No.</th>
+            <th contenteditable="true">Name of the grant</th>
+            <th contenteditable="true">Received</th>
+            <th contenteditable="true">Expenditure</th>
+            <th contenteditable="true">Balance</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+            <td class="sr-cell" contenteditable="true">1</td>
+            <td class="grant-cell" contenteditable="true">Youth and Eco Club</td>
+            <td class="num-cell received-cell" contenteditable="true">2500</td>
+            <td class="num-cell exp-cell" contenteditable="true">2500</td>
+            <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
+          </tr>
+          <tr>
+            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+            <td class="sr-cell" contenteditable="true">2</td>
+            <td class="grant-cell" contenteditable="true">SMC Training</td>
+            <td class="num-cell received-cell" contenteditable="true">1500</td>
+            <td class="num-cell exp-cell" contenteditable="true"></td>
+            <td class="balance-cell" title="Formula: Received - Expenditure">1500</td>
+          </tr>
+          <tr>
+            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+            <td class="sr-cell" contenteditable="true">3</td>
+            <td class="grant-cell" contenteditable="true">Community Mobilization</td>
+            <td class="num-cell received-cell" contenteditable="true">1500</td>
+            <td class="num-cell exp-cell" contenteditable="true"></td>
+            <td class="balance-cell" title="Formula: Received - Expenditure">1500</td>
+          </tr>
+          <tr>
+            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+            <td class="sr-cell" contenteditable="true">4</td>
+            <td class="grant-cell" contenteditable="true">NIPUN Utsav</td>
+            <td class="num-cell received-cell" contenteditable="true">1250</td>
+            <td class="num-cell exp-cell" contenteditable="true">1250</td>
+            <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
+          </tr>
+          <tr>
+            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+            <td class="sr-cell" contenteditable="true">5</td>
+            <td class="grant-cell" contenteditable="true">Pre-Primary</td>
+            <td class="num-cell received-cell" contenteditable="true">6462</td>
+            <td class="num-cell exp-cell" contenteditable="true">1962</td>
+            <td class="balance-cell" title="Formula: Received - Expenditure">4500</td>
+          </tr>
+          <tr>
+            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+            <td class="sr-cell" contenteditable="true">6</td>
+            <td class="grant-cell" contenteditable="true">Composite School Grant</td>
+            <td class="num-cell received-cell" contenteditable="true">10000</td>
+            <td class="num-cell exp-cell" contenteditable="true"></td>
+            <td class="balance-cell" title="Formula: Received - Expenditure">10000</td>
+          </tr>
+          <tr>
+            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+            <td class="sr-cell" contenteditable="true">7</td>
+            <td class="grant-cell" contenteditable="true">Library Grant</td>
+            <td class="num-cell received-cell" contenteditable="true">500</td>
+            <td class="num-cell exp-cell" contenteditable="true"></td>
+            <td class="balance-cell" title="Formula: Received - Expenditure">500</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="total-row">
+            <td class="del-cell no-print"></td>
+            <td colspan="2" class="total-label" id="totalLabel" contenteditable="true">Total</td>
+            <td class="total-val" id="totalReceived" title="Formula: SUM(Received)">23712</td>
+            <td class="total-val" id="totalExpenditure" title="Formula: SUM(Expenditure)">5712</td>
+            <td class="total-val" id="totalBalance" title="Formula: SUM(Balance)">18000</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
 
     <!-- Bottom Add Row & Print controls -->
     <div class="bottom-controls no-print">
-      <button type="button" class="box-btn" id="addRowBtn">+ Add Row</button>
-      <button type="button" class="box-btn" id="printPdfBtn">🖨️ Print / Save PDF</button>
+      <button type="button" id="addRowBtn">+ Add Row</button>
+      <button type="button" id="printPdfBtn">Print / Save as PDF</button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "uc_gps_abc_2026_27_v3";
+    const STORAGE_KEY = "uc_gps_abc_2026_27_v1";
 
     const a4Sheet = document.getElementById("a4Sheet");
     const docTitle = document.getElementById("docTitle");
@@ -534,6 +475,12 @@
       });
     }
 
+    /* Core Formula Engine:
+       1. Row Balance = Received - Expenditure
+       2. Total Received = SUM(Received)
+       3. Total Expenditure = SUM(Expenditure)
+       4. Total Balance = SUM(Balance)
+    */
     function applyFormulas() {
       let sumReceived = 0;
       let sumExpenditure = 0;
@@ -632,12 +579,12 @@
       const nextSr = tbody.querySelectorAll("tr").length + 1;
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td class="del-cell fit-col no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-        <td class="sr-cell fit-col" contenteditable="true">${data.sr ?? nextSr}</td>
+        <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
+        <td class="sr-cell" contenteditable="true">${data.sr ?? nextSr}</td>
         <td class="grant-cell" contenteditable="true">${data.grant ?? ""}</td>
-        <td class="num-cell received-cell fit-col" contenteditable="true">${data.received ?? ""}</td>
-        <td class="num-cell exp-cell fit-col" contenteditable="true">${data.expenditure ?? ""}</td>
-        <td class="balance-cell fit-col" title="Formula: Received - Expenditure">0</td>
+        <td class="num-cell received-cell" contenteditable="true">${data.received ?? ""}</td>
+        <td class="num-cell exp-cell" contenteditable="true">${data.expenditure ?? ""}</td>
+        <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
       `;
       return tr;
     }
