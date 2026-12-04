@@ -13,6 +13,7 @@
       --accent: #1a56db;
       --danger: #c81e1e;
       --bright-red: #ff0000;
+      --inactive-grey: #94a3b8;
     }
 
     * {
@@ -36,7 +37,7 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
     }
 
     button:hover:not(:disabled) {
@@ -49,41 +50,56 @@
       cursor: not-allowed;
     }
 
-    button.icon-btn {
-      width: 34px;
-      height: 32px;
-      padding: 0;
+    /* Undo / Redo Active (Bright Red) & Inactive (Grey) States with Icon + Text */
+    button.undo-redo-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      background: #fff;
+      border-color: #fca5a5;
+      color: var(--bright-red);
+      font-size: 13px;
+      font-weight: 700;
       flex-shrink: 0;
     }
 
-    button.undo-redo-btn {
-      background: #fff;
-      border-color: #cbd5e1;
-      color: var(--bright-red);
-      font-weight: 700;
+    button.undo-redo-btn:hover:not(:disabled) {
+      background: #fff5f5;
+      border-color: var(--bright-red);
+      color: #e60000;
     }
 
-    button.undo-redo-btn:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-      color: #e60000;
+    button.undo-redo-btn:disabled {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: var(--inactive-grey);
+      opacity: 0.7;
     }
 
     button.undo-redo-btn svg {
       stroke-width: 2.8;
+      flex-shrink: 0;
     }
 
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+    /* White background boxed action buttons */
+    button.box-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #111;
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      padding: 7px 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
 
-    button.primary:hover:not(:disabled) {
-      background: #1444b0;
+    button.box-btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #0f172a;
     }
 
     button.danger-btn {
@@ -298,17 +314,19 @@
     <div class="doc-header">
       <div class="title-row">
         <div class="title-actions no-print">
-          <button type="button" class="icon-btn undo-redo-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="undo-redo-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="9 14 4 9 9 4"></polyline>
               <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
             </svg>
+            <span>Undo</span>
           </button>
-          <button type="button" class="icon-btn undo-redo-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="undo-redo-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="15 14 20 9 15 4"></polyline>
               <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
             </svg>
+            <span>Redo</span>
           </button>
         </div>
         <div class="doc-title" id="docTitle" contenteditable="true">Utilisation Certificate for the session 2026-27</div>
@@ -406,8 +424,8 @@
 
     <!-- Bottom Add Row & Print controls -->
     <div class="bottom-controls no-print">
-      <button type="button" id="addRowBtn">+ Add Row</button>
-      <button type="button" class="primary" id="printPdfBtn">Print / Save as PDF</button>
+      <button type="button" class="box-btn" id="addRowBtn">+ Add Row</button>
+      <button type="button" class="box-btn" id="printPdfBtn">🖨️ Print / Save PDF</button>
     </div>
   </div>
 
