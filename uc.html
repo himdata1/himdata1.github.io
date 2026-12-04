@@ -1,650 +1,262 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Utilisation Certificate</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007bff'/><text x='50' y='52' font-size='50' fill='white' font-family='Verdana, sans-serif' font-weight='900' text-anchor='middle' dominant-baseline='central'>UC</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007bff'/><text x='50' y='52' font-size='50' fill='white' font-family='Verdana, sans-serif' font-weight='900' text-anchor='middle' dominant-baseline='central'>UC</text></svg>">
-  <style>
-    :root {
-      --border-color: #222;
-      --total-color: #d9232e;
-      --accent: #1a56db;
-      --danger: #c81e1e;
-      --bright-red: #ff0000;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Utilisation Certificate 2026-27</title>
+<style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { background: #f2f2f2; margin: 0; padding: 20px; display: flex; justify-content: center; }
+  .page { background: #fff; width: 100%; max-width: 920px; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
 
-    * {
-      box-sizing: border-box;
-    }
+  /* Top Bar */
+  .top-bar { display: flex; gap: 8px; margin-bottom: 15px; align-items: center; }
+  .top-bar button { padding: 8px 14px; font-size: 14px; font-weight: bold; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 6px; }
+  .top-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .top-bar button:hover:not(:disabled) { background: #f0f0f0; }
+  #saveStatus { font-size: 13px; color: green; font-weight: bold; margin-left: auto; }
 
-    body {
-      margin: 0;
-      padding: 24px 12px;
-      background: #eef1f5;
-      font-family: Arial, Helvetica, sans-serif;
-      color: #111;
-    }
+  h1 { text-align: center; font-size: 22px; margin: 0 0 5px; outline: none; }
+  h2 { text-align: center; font-size: 19px; margin: 0 0 20px; outline: none; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #000; padding: 10px 8px; font-size: 16px; text-align: center; }
+  th { font-weight: bold; background: #fff; }
 
-    /* Top Toolbar (hidden when printing) */
-    .toolbar {
-      max-width: 210mm;
-      margin: 0 auto 16px auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: flex-start;
-      align-items: center;
-      background: #fff;
-      padding: 10px 14px;
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
+  /* Only Name of the grant = LEFT aligned */
+  th:nth-child(3), td:nth-child(3) { text-align: left; }
 
-    .toolbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+  td { outline: none; }
+  td:focus, h1:focus, h2:focus { background: #fffbe6; outline: 2px solid #ffcc00; }
+  .total-row td { font-weight: bold; color: #c00000; text-align: center; }
+  .total-row td:nth-child(3) { text-align: right; color: #c00000; }
 
-    button {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #111;
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
-    }
+  .controls { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+  .controls button { padding: 8px 14px; font-size: 14px; font-weight: bold; cursor: pointer; border: 1px solid #ccc; background: #fff; border-radius: 6px; }
+  .controls button:hover { background: #f0f0f0; }
 
-    button:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-    }
+  /* Delete Button - Left side of each row */
+  .del-col { width: 42px; padding: 5px !important; }
+  .del-btn { background: #ffe1e1; color: #c00000; border: 1px solid #f5c6c6; border-radius: 50%; width: 30px; height: 30px; padding: 0; font-size: 18px; line-height: 1; cursor: pointer; }
+  .del-btn:hover { background: #ffcccc; }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+  /* ===== SIRF PRINT / PDF KE LIYE ===== */
+  @media print {
+    @page { size: A4 portrait; margin: 15mm 10mm 10mm 10mm; }
+    html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+    .page { box-shadow: none !important; padding: 0 !important; width: 100% !important; max-width: none !important; }
+    .top-bar, .controls, .del-col { display: none !important; }
+    .table-wrap { overflow: visible !important; width: 100% !important; }
 
-    button.icon-btn {
-      width: 34px;
-      height: 32px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
+    /* SABHI BORDER BARABAR - pt ME, TA KI PDF ME PATLI-MOTI NA LAGE */
+    table { width: 99.9% !important; table-layout: fixed !important; border-collapse: collapse !important; border: none !important; }
+    th, td { padding: 6px 4px !important; font-size: 12pt !important; word-break: break-word !important; border: 1.2pt solid #000 !important; }
 
-    button.undo-redo-btn {
-      background: #fff;
-      border-color: #cbd5e1;
-      color: var(--bright-red);
-      font-weight: 700;
-    }
+    /* PDF ME - Grant bada, Amount chhote */
+    th:nth-child(2), td:nth-child(2) { width: 8% !important; }
+    th:nth-child(3), td:nth-child(3) { width: 38% !important; }
+    th:nth-child(4), td:nth-child(4) { width: 18% !important; }
+    th:nth-child(5), td:nth-child(5) { width: 18% !important; }
+    th:nth-child(6), td:nth-child(6) { width: 18% !important; }
 
-    button.undo-redo-btn:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-      color: #e60000;
-    }
-
-    button.undo-redo-btn svg {
-      stroke-width: 2.8;
-    }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    button.primary:hover:not(:disabled) {
-      background: #1444b0;
-    }
-
-    button.danger-btn {
-      color: var(--danger);
-      border-color: #fca5a5;
-      background: #fff5f5;
-    }
-
-    button.danger-btn:hover:not(:disabled) {
-      background: #fee2e2;
-    }
-
-    button.row-del-btn {
-      width: 24px;
-      height: 24px;
-      padding: 0;
-      line-height: 1;
-      font-size: 14px;
-      font-weight: 700;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* A4 Sheet Container */
-    .a4-page {
-      width: 210mm;
-      min-height: 297mm;
-      margin: 0 auto;
-      background: #fff;
-      padding: 14mm 14mm;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-    }
-
-    .doc-header {
-      text-align: center;
-      margin-bottom: 14px;
-      line-height: 1.3;
-    }
-
-    .doc-title {
-      font-size: 20px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .doc-subtitle {
-      font-size: 19px;
-      font-weight: 700;
-      margin-top: 2px;
-      outline: none;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 16px;
-    }
-
-    th, td {
-      border: 1px solid var(--border-color);
-      padding: 10px 8px;
-      vertical-align: middle;
-      word-wrap: break-word;
-      outline: none;
-    }
-
-    th {
-      font-weight: 700;
-      text-align: center;
-      background: #fff;
-      line-height: 1.25;
-    }
-
-    /* Left delete button column (screen only) */
-    col.col-del { width: 42px; }
-    col.col-sr { width: 9%; }
-    col.col-grant { width: 32%; }
-    col.col-received { width: 18%; }
-    col.col-exp { width: 18%; }
-    col.col-balance { width: 17%; }
-
-    th.del-col,
-    td.del-cell {
-      border: none !important;
-      background: transparent !important;
-      padding: 4px 6px 4px 0;
-      text-align: center;
-    }
-
-    td.sr-cell {
-      text-align: center;
-    }
-
-    td.grant-cell {
-      text-align: left;
-      line-height: 1.25;
-    }
-
-    td.num-cell {
-      text-align: center;
-    }
-
-    /* Formula-calculated Balance cells */
-    td.balance-cell {
-      text-align: center;
-      background: #fafafa;
-    }
-
-    tr.total-row td {
-      font-weight: 700;
-      color: var(--total-color);
-      padding-top: 12px;
-      padding-bottom: 12px;
-    }
-
-    tr.total-row td.total-label {
-      text-align: right;
-      padding-right: 14px;
-    }
-
-    tr.total-row td.total-val {
-      text-align: center;
-      background: #fffafa;
-    }
-
-    /* Bottom-left row controls */
-    .bottom-controls {
-      margin-top: 14px;
-      padding-left: 42px;
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 8px;
-    }
-
-    [contenteditable="true"]:focus {
-      background: #eff6ff;
-      box-shadow: inset 0 0 0 2px #93c5fd;
-    }
-
-    /* A4 Print Styles */
-    @page {
-      size: A4 portrait;
-      margin: 12mm;
-    }
-
-    @media print {
-      body {
-        background: #fff;
-        padding: 0;
-        margin: 0;
-      }
-
-      .toolbar,
-      .bottom-controls,
-      .no-print,
-      .col-del,
-      th.del-col,
-      td.del-cell {
-        display: none !important;
-      }
-
-      .a4-page {
-        width: 100%;
-        min-height: auto;
-        margin: 0;
-        padding: 0;
-        box-shadow: none;
-      }
-
-      td.balance-cell,
-      tr.total-row td.total-val {
-        background: transparent !important;
-      }
-
-      [contenteditable="true"]:focus {
-        background: transparent;
-        box-shadow: none;
-      }
-
-      table {
-        font-size: 15px;
-      }
-
-      th, td {
-        padding: 9px 7px;
-      }
-    }
-  </style>
+    h1 { font-size: 16pt !important; }
+    h2 { font-size: 13pt !important; margin-bottom: 10px !important; }
+  }
+</style>
 </head>
 <body>
+<div class="page">
 
-  <div class="toolbar no-print">
-    <div class="toolbar-group">
-      <button type="button" class="icon-btn undo-redo-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="9 14 4 9 9 4"></polyline>
-          <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
-        </svg>
-      </button>
-      <button type="button" class="icon-btn undo-redo-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 14 20 9 15 4"></polyline>
-          <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
-        </svg>
-      </button>
-      <button type="button" class="primary" id="printPdfBtn">Print / Save as PDF</button>
-    </div>
+  <!-- UNDO / REDO AT TOP LEFT -->
+  <div class="top-bar">
+    <button id="undoBtn" onclick="undo()" disabled>↩ Undo</button>
+    <button id="redoBtn" onclick="redo()" disabled>↪ Redo</button>
+    <span id="saveStatus">✓ Saved</span>
   </div>
 
-  <div class="a4-page" id="a4Sheet">
-    <div class="doc-header">
-      <div class="doc-title" id="docTitle" contenteditable="true">Utilisation Certificate for the session 2026-27</div>
-      <div class="doc-subtitle" id="docSubtitle" contenteditable="true">GPS Abc, Dated 02/12/2026</div>
-    </div>
+  <h1 id="titleH1" contenteditable="true">Utilisation Certificate for the session 2026-27</h1>
+  <h2 id="titleH2" contenteditable="true">GPS Abc, Dated 02/12/2026</h2>
 
-    <table id="ucTable">
-      <colgroup>
-        <col class="col-del" />
-        <col class="col-sr" />
-        <col class="col-grant" />
-        <col class="col-received" />
-        <col class="col-exp" />
-        <col class="col-balance" />
-      </colgroup>
-      <thead id="tableHead">
-        <tr>
-          <th class="del-col no-print"></th>
-          <th contenteditable="true">Sr. No.</th>
-          <th contenteditable="true">Name of the grant</th>
-          <th contenteditable="true">Received</th>
-          <th contenteditable="true">Expenditure</th>
-          <th contenteditable="true">Balance</th>
-        </tr>
-      </thead>
-      <tbody id="tableBody">
-        <tr>
-          <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell" contenteditable="true">1</td>
-          <td class="grant-cell" contenteditable="true">Youth and Eco Club</td>
-          <td class="num-cell received-cell" contenteditable="true">2500</td>
-          <td class="num-cell exp-cell" contenteditable="true">2500</td>
-          <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
-        </tr>
-        <tr>
-          <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell" contenteditable="true">2</td>
-          <td class="grant-cell" contenteditable="true">SMC Training</td>
-          <td class="num-cell received-cell" contenteditable="true">1500</td>
-          <td class="num-cell exp-cell" contenteditable="true"></td>
-          <td class="balance-cell" title="Formula: Received - Expenditure">1500</td>
-        </tr>
-        <tr>
-          <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell" contenteditable="true">3</td>
-          <td class="grant-cell" contenteditable="true">Community Mobilization</td>
-          <td class="num-cell received-cell" contenteditable="true">1500</td>
-          <td class="num-cell exp-cell" contenteditable="true"></td>
-          <td class="balance-cell" title="Formula: Received - Expenditure">1500</td>
-        </tr>
-        <tr>
-          <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell" contenteditable="true">4</td>
-          <td class="grant-cell" contenteditable="true">NIPUN Utsav</td>
-          <td class="num-cell received-cell" contenteditable="true">1250</td>
-          <td class="num-cell exp-cell" contenteditable="true">1250</td>
-          <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
-        </tr>
-        <tr>
-          <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell" contenteditable="true">5</td>
-          <td class="grant-cell" contenteditable="true">Pre-Primary</td>
-          <td class="num-cell received-cell" contenteditable="true">6462</td>
-          <td class="num-cell exp-cell" contenteditable="true">1962</td>
-          <td class="balance-cell" title="Formula: Received - Expenditure">4500</td>
-        </tr>
-        <tr>
-          <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell" contenteditable="true">6</td>
-          <td class="grant-cell" contenteditable="true">Composite School Grant</td>
-          <td class="num-cell received-cell" contenteditable="true">10000</td>
-          <td class="num-cell exp-cell" contenteditable="true"></td>
-          <td class="balance-cell" title="Formula: Received - Expenditure">10000</td>
-        </tr>
-        <tr>
-          <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-          <td class="sr-cell" contenteditable="true">7</td>
-          <td class="grant-cell" contenteditable="true">Library Grant</td>
-          <td class="num-cell received-cell" contenteditable="true">500</td>
-          <td class="num-cell exp-cell" contenteditable="true"></td>
-          <td class="balance-cell" title="Formula: Received - Expenditure">500</td>
-        </tr>
-      </tbody>
-      <tfoot>
-        <tr class="total-row">
-          <td class="del-cell no-print"></td>
-          <td colspan="2" class="total-label" id="totalLabel" contenteditable="true">Total</td>
-          <td class="total-val" id="totalReceived" title="Formula: SUM(Received)">23712</td>
-          <td class="total-val" id="totalExpenditure" title="Formula: SUM(Expenditure)">5712</td>
-          <td class="total-val" id="totalBalance" title="Formula: SUM(Balance)">18000</td>
-        </tr>
-      </tfoot>
-    </table>
-
-    <!-- Bottom-left Add Row button -->
-    <div class="bottom-controls no-print">
-      <button type="button" id="addRowBtn">+ Add Row</button>
-    </div>
+  <div class="table-wrap">
+  <table id="ucTable">
+    <thead>
+      <tr>
+        <th class="del-col"></th>
+        <th style="width:70px;">Sr. No.</th>
+        <th>Name of th grant</th>
+        <th>Received</th>
+        <th>Expenditure</th>
+        <th>Balance</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr><td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true">1</td><td contenteditable="true">Youth and Eco Club</td><td contenteditable="true" class="num">2500</td><td contenteditable="true" class="num">2500</td><td class="bal">0</td></tr>
+      <tr><td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true">2</td><td contenteditable="true">SMC Training</td><td contenteditable="true" class="num">1500</td><td contenteditable="true" class="num">0</td><td class="bal">1500</td></tr>
+      <tr><td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true">3</td><td contenteditable="true">Community Mobilization</td><td contenteditable="true" class="num">1500</td><td contenteditable="true" class="num">0</td><td class="bal">1500</td></tr>
+      <tr><td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true">4</td><td contenteditable="true">NIPUN Utsav</td><td contenteditable="true" class="num">1250</td><td contenteditable="true" class="num">1250</td><td class="bal">0</td></tr>
+      <tr><td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true">5</td><td contenteditable="true">Pre-Primary</td><td contenteditable="true" class="num">6462</td><td contenteditable="true" class="num">1962</td><td class="bal">4500</td></tr>
+      <tr><td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true">6</td><td contenteditable="true">Composite School Grant</td><td contenteditable="true" class="num">10000</td><td contenteditable="true" class="num">0</td><td class="bal">10000</td></tr>
+      <tr><td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true">7</td><td contenteditable="true">Library Grant</td><td contenteditable="true" class="num">500</td><td contenteditable="true" class="num">0</td><td class="bal">500</td></tr>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td class="del-col"></td>
+        <td colspan="2">Total</td>
+        <td id="totalReceived">23712</td>
+        <td id="totalExp">5712</td>
+        <td id="totalBal">18000</td>
+      </tr>
+    </tfoot>
+  </table>
   </div>
 
-  <script>
-    const STORAGE_KEY = "uc_gps_abc_2026_27_v1";
+  <div class="controls">
+    <button onclick="addRow()">+ Add Row</button>
+    <button onclick="window.print()">🖨️ Print / Save PDF</button>
+  </div>
 
-    const a4Sheet = document.getElementById("a4Sheet");
-    const docTitle = document.getElementById("docTitle");
-    const docSubtitle = document.getElementById("docSubtitle");
-    const thead = document.getElementById("tableHead");
-    const tbody = document.getElementById("tableBody");
-    const totalLabel = document.getElementById("totalLabel");
-    const addRowBtn = document.getElementById("addRowBtn");
-    const undoBtn = document.getElementById("undoBtn");
-    const redoBtn = document.getElementById("redoBtn");
-    const printPdfBtn = document.getElementById("printPdfBtn");
+</div>
 
-    let historyStack = [];
-    let historyIndex = -1;
-    let isRestoringHistory = false;
+<script>
+const STORAGE_KEY = 'uc_certificate_2026_27';
+let historyStack = [];
+let redoStack = [];
+let isRestoring = false;
 
-    function parseNum(val) {
-      const cleaned = (val || "").toString().replace(/,/g, "").replace(/[^0-9.-]/g, "").trim();
-      const num = parseFloat(cleaned);
-      return Number.isNaN(num) ? 0 : num;
-    }
+function getNum(el){ let v = parseFloat(el.textContent.replace(/[^0-9.-]/g,'')); return isNaN(v) ? 0 : v; }
 
-    function formatNum(num) {
-      const clean = Math.abs(num) < 1e-9 ? 0 : num;
-      return Number.isInteger(clean) ? String(clean) : String(Number(clean.toFixed(2)));
-    }
+/* ===== LOCAL STORAGE - AUTO SAVE ===== */
+function saveToStorage(){
+  try{
+    let data = { title: document.getElementById('titleH1').textContent, subtitle: document.getElementById('titleH2').textContent, tbody: document.getElementById('tbody').innerHTML };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    let s = document.getElementById('saveStatus'); s.textContent = '✓ Saved ' + new Date().toLocaleTimeString(); s.style.color = 'green';
+  }catch(e){}
+}
+function loadFromStorage(){
+  try{
+    let raw = localStorage.getItem(STORAGE_KEY); if(!raw) return false;
+    let data = JSON.parse(raw);
+    if(data.title) document.getElementById('titleH1').textContent = data.title;
+    if(data.subtitle) document.getElementById('titleH2').textContent = data.subtitle;
+    if(data.tbody) document.getElementById('tbody').innerHTML = data.tbody;
+    document.getElementById('saveStatus').textContent = '✓ Loaded saved data'; return true;
+  }catch(e){ return false; }
+}
+let saveTimer;
+function autoSave(){
+  document.getElementById('saveStatus').textContent = 'Saving...'; document.getElementById('saveStatus').style.color = '#e67e22';
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveToStorage, 500);
+}
 
-    function updateSerialNumbers() {
-      const rows = tbody.querySelectorAll("tr");
-      rows.forEach((row, idx) => {
-        if (row.cells[1]) {
-          row.cells[1].textContent = idx + 1;
-        }
-      });
-    }
+/* ===== CLICK PAR SELECT HAT JAYE, TAB PAR SELECT RAHE ===== */
+function selectAllText(el){ let sel = window.getSelection(); let range = document.createRange(); range.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(range); }
+let isMouseClick = false;
+document.addEventListener('mousedown', ()=>{ isMouseClick = true; });
+document.addEventListener('mouseup', ()=>{ setTimeout(()=>{ isMouseClick = false; }, 50); });
 
-    /* Core Formula Engine:
-       1. Row Balance = Received - Expenditure
-       2. Total Received = SUM(Received)
-       3. Total Expenditure = SUM(Expenditure)
-       4. Total Balance = SUM(Balance)
-    */
-    function applyFormulas() {
-      let sumReceived = 0;
-      let sumExpenditure = 0;
-      let sumBalance = 0;
+function saveState(){
+  if(isRestoring) return;
+  historyStack.push(document.getElementById('tbody').innerHTML);
+  if(historyStack.length > 50) historyStack.shift();
+  redoStack = [];
+  updateButtons();
+}
 
-      const rows = tbody.querySelectorAll("tr");
-      rows.forEach((row) => {
-        const recText = row.cells[3]?.textContent.trim() || "";
-        const expText = row.cells[4]?.textContent.trim() || "";
-        const balCell = row.cells[5];
+function updateButtons(){
+  document.getElementById('undoBtn').disabled = historyStack.length === 0;
+  document.getElementById('redoBtn').disabled = redoStack.length === 0;
+}
 
-        const received = parseNum(recText);
-        const expenditure = parseNum(expText);
-        const balance = received - expenditure;
+function undo(){
+  if(historyStack.length===0) return;
+  redoStack.push(document.getElementById('tbody').innerHTML);
+  let prev = historyStack.pop();
+  isRestoring = true;
+  document.getElementById('tbody').innerHTML = prev;
+  isRestoring = false;
+  recalc(false);
+  autoSave();
+  updateButtons();
+}
+function redo(){
+  if(redoStack.length===0) return;
+  historyStack.push(document.getElementById('tbody').innerHTML);
+  let next = redoStack.pop();
+  isRestoring = true;
+  document.getElementById('tbody').innerHTML = next;
+  isRestoring = false;
+  recalc(false);
+  autoSave();
+  updateButtons();
+}
 
-        if (recText === "" && expText === "") {
-          balCell.textContent = "0";
-        } else {
-          balCell.textContent = formatNum(balance);
-        }
+function recalc(save=true){
+  let tr=0, te=0, tb=0;
+  document.querySelectorAll('#tbody tr').forEach((row,i)=>{
+    let cells = row.querySelectorAll('td');
+    cells[1].textContent = i+1;
+    let rec = getNum(cells[3]);
+    let exp = getNum(cells[4]);
+    let bal = rec - exp;
+    cells[5].textContent = bal;
+    tr += rec; te += exp; tb += bal;
+  });
+  document.getElementById('totalReceived').textContent = tr;
+  document.getElementById('totalExp').textContent = te;
+  document.getElementById('totalBal').textContent = tb;
+}
 
-        sumReceived += received;
-        sumExpenditure += expenditure;
-        sumBalance += balance;
-      });
+function addRow(){
+  saveState();
+  let tbody = document.getElementById('tbody');
+  let tr = document.createElement('tr');
+  tr.innerHTML = `<td class="del-col"><button class="del-btn" onclick="deleteRow(this)" title="Delete Row">×</button></td><td contenteditable="true"></td><td contenteditable="true">New Grant</td><td contenteditable="true" class="num">0</td><td contenteditable="true" class="num">0</td><td class="bal">0</td>`;
+  tbody.appendChild(tr);
+  recalc();
+  autoSave();
+}
 
-      document.getElementById("totalReceived").textContent = formatNum(sumReceived);
-      document.getElementById("totalExpenditure").textContent = formatNum(sumExpenditure);
-      document.getElementById("totalBalance").textContent = formatNum(sumBalance);
-    }
+function deleteRow(btn){
+  if(confirm('Delete this row?')){
+    saveState();
+    btn.closest('tr').remove();
+    recalc();
+    autoSave();
+  }
+}
 
-    function captureState() {
-      const rowsData = Array.from(tbody.querySelectorAll("tr")).map((row) => ({
-        sr: row.cells[1]?.innerHTML || "",
-        grant: row.cells[2]?.innerHTML || "",
-        received: row.cells[3]?.innerHTML || "",
-        expenditure: row.cells[4]?.innerHTML || ""
-      }));
+// Track edits for Undo/Redo + Tab-select
+document.getElementById('tbody').addEventListener('focusin', function(e){
+  if(e.target.isContentEditable){
+    e.target.dataset.oldValue = e.target.textContent;
+    if(isMouseClick) return;
+    setTimeout(()=>{ if(document.activeElement===e.target) selectAllText(e.target); }, 0);
+  }
+});
+document.getElementById('tbody').addEventListener('focusout', function(e){
+  if(e.target.isContentEditable && e.target.dataset.oldValue !== e.target.textContent){
+    let current = e.target.textContent;
+    e.target.textContent = e.target.dataset.oldValue;
+    saveState();
+    e.target.textContent = current;
+    recalc();
+    autoSave();
+  }
+});
+document.getElementById('tbody').addEventListener('input', function(){ recalc(); autoSave(); });
+document.getElementById('titleH1').addEventListener('input', autoSave);
+document.getElementById('titleH2').addEventListener('input', autoSave);
 
-      return {
-        title: docTitle.innerHTML,
-        subtitle: docSubtitle.innerHTML,
-        theadHTML: thead.innerHTML,
-        totalLabelHTML: totalLabel.innerHTML,
-        rows: rowsData
-      };
-    }
+// Keyboard shortcuts Ctrl+Z / Ctrl+Y
+document.addEventListener('keydown', function(e){
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey){ e.preventDefault(); undo(); }
+  if((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))){ e.preventDefault(); redo(); }
+});
 
-    function syncUndoRedoButtons() {
-      undoBtn.disabled = historyIndex <= 0;
-      redoBtn.disabled = historyIndex >= historyStack.length - 1;
-    }
-
-    function recordHistory() {
-      if (isRestoringHistory) return;
-      const snapshot = JSON.stringify(captureState());
-      if (historyIndex >= 0 && JSON.stringify(historyStack[historyIndex]) === snapshot) {
-        syncUndoRedoButtons();
-        return;
-      }
-      historyStack = historyStack.slice(0, historyIndex + 1);
-      historyStack.push(JSON.parse(snapshot));
-      historyIndex = historyStack.length - 1;
-      syncUndoRedoButtons();
-    }
-
-    function applyState(state, shouldSave = true) {
-      isRestoringHistory = true;
-      if (typeof state.title === "string") docTitle.innerHTML = state.title;
-      if (typeof state.subtitle === "string") docSubtitle.innerHTML = state.subtitle;
-      if (typeof state.theadHTML === "string") thead.innerHTML = state.theadHTML;
-      if (typeof state.totalLabelHTML === "string") totalLabel.innerHTML = state.totalLabelHTML;
-
-      if (Array.isArray(state.rows) && state.rows.length > 0) {
-        tbody.innerHTML = "";
-        state.rows.forEach((rowData) => {
-          tbody.appendChild(createRow(rowData));
-        });
-      }
-
-      applyFormulas();
-      isRestoringHistory = false;
-      syncUndoRedoButtons();
-      if (shouldSave) saveToLocalStorage();
-    }
-
-    function saveToLocalStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(captureState()));
-      } catch (err) {
-        console.warn("Unable to save to localStorage:", err);
-      }
-    }
-
-    function createRow(data = {}) {
-      const nextSr = tbody.querySelectorAll("tr").length + 1;
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-        <td class="sr-cell" contenteditable="true">${data.sr ?? nextSr}</td>
-        <td class="grant-cell" contenteditable="true">${data.grant ?? ""}</td>
-        <td class="num-cell received-cell" contenteditable="true">${data.received ?? ""}</td>
-        <td class="num-cell exp-cell" contenteditable="true">${data.expenditure ?? ""}</td>
-        <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
-      `;
-      return tr;
-    }
-
-    function loadFromLocalStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        applyState(saved, false);
-      } catch (err) {
-        console.warn("Unable to load from localStorage:", err);
-      }
-    }
-
-    undoBtn.addEventListener("click", () => {
-      if (historyIndex > 0) {
-        historyIndex -= 1;
-        applyState(historyStack[historyIndex], true);
-      }
-    });
-
-    redoBtn.addEventListener("click", () => {
-      if (historyIndex < historyStack.length - 1) {
-        historyIndex += 1;
-        applyState(historyStack[historyIndex], true);
-      }
-    });
-
-    tbody.addEventListener("click", (e) => {
-      const delBtn = e.target.closest(".row-del-btn");
-      if (!delBtn) return;
-
-      if (tbody.querySelectorAll("tr").length <= 1) {
-        alert("At least one row must remain in the table.");
-        return;
-      }
-
-      const row = delBtn.closest("tr");
-      row.remove();
-      updateSerialNumbers();
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-    });
-
-    a4Sheet.addEventListener("input", () => {
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-    });
-
-    a4Sheet.addEventListener("paste", (e) => {
-      e.preventDefault();
-      const text = (e.clipboardData || window.clipboardData).getData("text/plain");
-      document.execCommand("insertText", false, text);
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-    });
-
-    addRowBtn.addEventListener("click", () => {
-      const newRow = createRow();
-      tbody.appendChild(newRow);
-      updateSerialNumbers();
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-      newRow.cells[2].focus();
-    });
-
-    printPdfBtn.addEventListener("click", () => {
-      applyFormulas();
-      window.print();
-    });
-
-    loadFromLocalStorage();
-    applyFormulas();
-    recordHistory();
-  </script>
+loadFromStorage();
+recalc();
+updateButtons();
+</script>
 </body>
 </html>
