@@ -1,669 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Utilisation Certificate</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007bff'/><text x='50' y='52' font-size='50' fill='white' font-family='Verdana, sans-serif' font-weight='900' text-anchor='middle' dominant-baseline='central'>UC</text></svg>">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007bff'/><text x='50' y='52' font-size='50' fill='white' font-family='Verdana, sans-serif' font-weight='900' text-anchor='middle' dominant-baseline='central'>UC</text></svg>">
-  <style>
-    :root {
-      --border-color: #222;
-      --total-color: #d9232e;
-      --accent: #1a56db;
-      --danger: #c81e1e;
-      --bright-red: #ff0000;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 16px 4px;
-      background: #eef1f5;
-      font-family: Arial, Helvetica, sans-serif;
-      color: #111;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    button {
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: #111;
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
-    }
-
-    button:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-    }
-
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    button.undo-redo-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 6px 10px;
-      background: #fff;
-      border-color: #fca5a5;
-      color: var(--bright-red);
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    button.undo-redo-btn:hover:not(:disabled) {
-      background: #fff5f5;
-      border-color: var(--bright-red);
-      color: var(--bright-red);
-    }
-
-    button.undo-redo-btn:disabled {
-      background: #f8fafc;
-      border-color: #e2e8f0;
-      color: #9ca3af;
-      opacity: 1;
-    }
-
-    button.undo-redo-btn svg {
-      stroke-width: 2.8;
-      flex-shrink: 0;
-    }
-
-    button.danger-btn {
-      color: var(--danger);
-      border-color: #fca5a5;
-      background: #fff5f5;
-    }
-
-    button.danger-btn:hover:not(:disabled) {
-      background: #fee2e2;
-    }
-
-    button.row-del-btn {
-      width: 20px;
-      height: 20px;
-      padding: 0;
-      line-height: 1;
-      font-size: 12px;
-      font-weight: 700;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* A4 Sheet Container */
-    .a4-page {
-      width: fit-content;
-      min-width: 100%;
-      min-height: 297mm;
-      margin: 0 auto;
-      background: #fff;
-      padding: 12mm 3mm;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-    }
-
-    .doc-header {
-      margin-bottom: 12px;
-      line-height: 1.3;
-    }
-
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .title-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .doc-title {
-      flex: 1;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 700;
-      outline: none;
-      white-space: nowrap;
-    }
-
-    .doc-subtitle {
-      text-align: center;
-      font-size: 17px;
-      font-weight: 700;
-      margin-top: 2px;
-      outline: none;
-      white-space: nowrap;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    table {
-      width: 100%;
-      min-width: 500px;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 14px;
-    }
-
-    th, td {
-      border: 1px solid var(--border-color);
-      padding: 7px 4px;
-      vertical-align: middle;
-      word-wrap: break-word;
-      overflow-wrap: anywhere;
-      outline: none;
-    }
-
-    th {
-      font-weight: 700;
-      text-align: center;
-      background: #fff;
-      line-height: 1.2;
-    }
-
-    /* Compact pixel widths */
-    col.col-del { width: 24px; }
-    col.col-sr { width: 44px; }
-    col.col-grant { width: 150px; }
-    col.col-received { width: 70px; }
-    col.col-exp { width: 70px; }
-    col.col-balance { width: 70px; }
-
-    th.del-col,
-    td.del-cell {
-      border: none !important;
-      background: transparent !important;
-      padding: 2px 2px 2px 0;
-      text-align: center;
-    }
-
-    td.sr-cell {
-      text-align: center;
-    }
-
-    td.grant-cell {
-      text-align: left;
-      line-height: 1.25;
-    }
-
-    td.num-cell {
-      text-align: center;
-    }
-
-    /* Formula-calculated Balance cells */
-    td.balance-cell {
-      text-align: center;
-      background: #fafafa;
-    }
-
-    tr.total-row td {
-      font-weight: 700;
-      color: var(--total-color);
-      padding-top: 10px;
-      padding-bottom: 10px;
-    }
-
-    tr.total-row td.total-label {
-      text-align: right;
-      padding-right: 8px;
-    }
-
-    tr.total-row td.total-val {
-      text-align: center;
-      background: #fffafa;
-    }
-
-    /* Bottom row & print controls aligned with table */
-    .bottom-controls {
-      margin-top: 12px;
-      padding-left: 24px;
-      display: flex;
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      align-items: center;
-      gap: 8px;
-    }
-
-    [contenteditable="true"]:focus {
-      background: #eff6ff;
-      box-shadow: inset 0 0 0 2px #93c5fd;
-    }
-
-    /* A4 Print Styles (Unchanged) */
-    @page {
-      size: A4 portrait;
-      margin: 12mm;
-    }
-
-    @media print {
-      html,
-      body {
-        background: #fff;
-        padding: 0;
-        margin: 0;
-        overflow: visible;
-      }
-
-      .title-actions,
-      .bottom-controls,
-      .no-print,
-      .col-del,
-      th.del-col,
-      td.del-cell {
-        display: none !important;
-      }
-
-      .table-wrap {
-        overflow: visible;
-      }
-
-      .a4-page {
-        width: 100%;
-        min-height: auto;
-        margin: 0;
-        padding: 0;
-        box-shadow: none;
-      }
-
-      table {
-        min-width: 100%;
-        font-size: 15px;
-      }
-
-      col.col-sr { width: 9%; }
-      col.col-grant { width: 32%; }
-      col.col-received { width: 18%; }
-      col.col-exp { width: 18%; }
-      col.col-balance { width: 17%; }
-
-      td.balance-cell,
-      tr.total-row td.total-val {
-        background: transparent !important;
-      }
-
-      [contenteditable="true"]:focus {
-        background: transparent;
-        box-shadow: none;
-      }
-
-      th, td {
-        padding: 9px 7px;
-      }
-    }
-  </style>
+<head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Utilisation Certificate</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,[STRIPPED]">
+<style>
+:root{--border-color:#222;--total-color:#d9232e;--danger:#c81e1e;--bright-red:#f00}
+*{box-sizing:border-box}
+html,body{margin:0;padding:16px 4px;background:#eef1f5;font-family:Arial,Helvetica,sans-serif;color:#111;overflow-x:auto;-webkit-overflow-scrolling:touch}
+button{border:1px solid #cbd5e1;background:#fff;color:#111;padding:7px 12px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.undo-redo-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-color:#fca5a5;color:var(--bright-red);font-weight:700;flex-shrink:0}
+button.undo-redo-btn:hover:not(:disabled){background:#fff5f5;border-color:var(--bright-red)}
+button.undo-redo-btn:disabled{background:#f8fafc;border-color:#e2e8f0;color:#9ca3af;opacity:1}
+button.undo-redo-btn svg{stroke-width:2.8;flex-shrink:0}
+button.danger-btn{color:var(--danger);border-color:#fca5a5;background:#fff5f5}
+button.danger-btn:hover:not(:disabled){background:#fee2e2}
+button.row-del-btn{width:20px;height:20px;padding:0;line-height:1;font-size:12px;font-weight:700;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.a4-page{width:fit-content;min-width:100%;min-height:297mm;margin:0 auto;background:#fff;padding:12mm 3mm;box-shadow:0 4px 20px rgba(0,0,0,.12)}
+.doc-header{margin-bottom:12px;line-height:1.3}
+.title-row{display:flex;align-items:center;gap:8px}
+.title-actions{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+.doc-title{flex:1;text-align:center;font-size:18px;font-weight:700;outline:none;white-space:nowrap}
+.doc-subtitle{text-align:center;font-size:17px;font-weight:700;margin-top:2px;outline:none;white-space:nowrap}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;min-width:500px;border-collapse:collapse;table-layout:fixed;font-size:14px}
+th,td{border:1px solid var(--border-color);padding:7px 4px;vertical-align:middle;word-wrap:break-word;overflow-wrap:anywhere;outline:none}
+th{font-weight:700;text-align:center;background:#fff;line-height:1.2}
+col.col-del{width:24px}col.col-sr{width:44px}col.col-grant{width:150px}col.col-received{width:70px}col.col-exp{width:70px}col.col-balance{width:70px}
+th.del-col,td.del-cell{border:none!important;background:transparent!important;padding:2px 2px 2px 0;text-align:center}
+td.sr-cell{text-align:center;color:#555;background:#fafafa}
+td.grant-cell{text-align:left;line-height:1.25}
+td.num-cell{text-align:center}
+td.balance-cell{text-align:center;background:#fafafa}
+tr.total-row td{font-weight:700;color:var(--total-color);padding-top:10px;padding-bottom:10px}
+tr.total-row td.total-label{text-align:right;padding-right:8px}
+tr.total-row td.total-val{text-align:center;background:#fffafa}
+.bottom-controls{margin-top:12px;padding-left:24px;display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:8px}
+[contenteditable="true"]:focus{background:#eff6ff;box-shadow:inset 0 0 0 2px #93c5fd}
+@page{size:A4 portrait;margin:12mm}
+@media print{
+html,body{background:#fff;padding:0;margin:0;overflow:visible}
+.title-actions,.bottom-controls,.no-print,.col-del,th.del-col,td.del-cell{display:none!important}
+.table-wrap{overflow:visible}
+.a4-page{width:100%;min-height:auto;margin:0;padding:0;box-shadow:none}
+table{min-width:100%;font-size:15px}
+col.col-sr{width:9%}col.col-grant{width:32%}col.col-received{width:18%}col.col-exp{width:18%}col.col-balance{width:17%}
+td.balance-cell,tr.total-row td.total-val{background:transparent!important}
+[contenteditable="true"]:focus{background:transparent;box-shadow:none}
+th,td{padding:9px 7px}
+}
+</style>
 </head>
 <body>
+<div class="a4-page" id="a4Sheet">
+<div class="doc-header">
+<div class="title-row">
+<div class="title-actions no-print">
+<button type="button" class="undo-redo-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg><span>Undo</span></button>
+<button type="button" class="undo-redo-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"></polyline><path d="M4 20v-7a4 4 0 0 1 4-4h12"></path></svg><span>Redo</span></button>
+</div>
+<div class="doc-title" id="docTitle" contenteditable="true">Utilisation Certificate for the session 2026-27</div>
+</div>
+<div class="doc-subtitle" id="docSubtitle" contenteditable="true">GPS Abc, Dated 02/12/2026</div>
+</div>
+<div class="table-wrap">
+<table id="ucTable">
+<colgroup><col class="col-del" /><col class="col-sr" /><col class="col-grant" /><col class="col-received" /><col class="col-exp" /><col class="col-balance" /></colgroup>
+<thead id="tableHead"><tr><th class="del-col no-print"></th><th contenteditable="true">Sr. No.</th><th contenteditable="true">Name of the grant</th><th contenteditable="true">Received</th><th contenteditable="true">Expenditure</th><th contenteditable="true">Balance</th></tr></thead>
+<tbody id="tableBody"></tbody>
+<tfoot><tr class="total-row"><td class="del-cell no-print"></td><td colspan="2" class="total-label" id="totalLabel" contenteditable="true">Total</td><td class="total-val" id="totalReceived">0</td><td class="total-val" id="totalExpenditure">0</td><td class="total-val" id="totalBalance">0</td></tr></tfoot>
+</table>
+</div>
+<div class="bottom-controls no-print">
+<button type="button" id="addRowBtn">+ Add Row</button>
+<button type="button" id="printPdfBtn">Print / Save as PDF</button>
+</div>
+</div>
+<script>
+(() => {
+"use strict";
+const STORAGE_KEY="uc_gps_abc_2026_27_v2";
+const MAX_HISTORY=50;
+const DEBOUNCE_MS=400;
+const DEFAULT_ROWS=[
+{grant:"Youth and Eco Club",received:"2500",expenditure:"2500"},
+{grant:"SMC Training",received:"1500",expenditure:""},
+{grant:"Community Mobilization",received:"1500",expenditure:""},
+{grant:"NIPUN Utsav",received:"1250",expenditure:"1250"},
+{grant:"Pre-Primary",received:"6462",expenditure:"1962"},
+{grant:"Composite School Grant",received:"10000",expenditure:""},
+{grant:"Library Grant",received:"500",expenditure:""},
+];
+const $=id=>document.getElementById(id);
+const a4Sheet=$("a4Sheet"),docTitle=$("docTitle"),docSubtitle=$("docSubtitle"),thead=$("tableHead"),tbody=$("tableBody"),totalLabel=$("totalLabel"),totalReceivedEl=$("totalReceived"),totalExpEl=$("totalExpenditure"),totalBalEl=$("totalBalance");
+let historyStack=[],historyIndex=-1,isRestoring=false,saveTimer=null,historyTimer=null,lastSnapshot="";
 
-  <div class="a4-page" id="a4Sheet">
-    <div class="doc-header">
-      <div class="title-row">
-        <div class="title-actions no-print">
-          <button type="button" class="undo-redo-btn" id="undoBtn" title="Undo" aria-label="Undo" disabled>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 14 4 9 9 4"></polyline>
-              <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
-            </svg>
-            <span>Undo</span>
-          </button>
-          <button type="button" class="undo-redo-btn" id="redoBtn" title="Redo" aria-label="Redo" disabled>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="15 14 20 9 15 4"></polyline>
-              <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
-            </svg>
-            <span>Redo</span>
-          </button>
-        </div>
-        <div class="doc-title" id="docTitle" contenteditable="true">Utilisation Certificate for the session 2026-27</div>
-      </div>
-      <div class="doc-subtitle" id="docSubtitle" contenteditable="true">GPS Abc, Dated 02/12/2026</div>
-    </div>
+function parseNum(v){if(v==null)return 0;const n=parseFloat(String(v).replace(/,/g,"").replace(/[^0-9.-]/g,""));return Number.isFinite(n)?n:0}
+function formatNum(n){if(Math.abs(n)<1e-9)n=0;return Number.isInteger(n)?String(n):String(Number(n.toFixed(2)))}
+function escapeHtml(s){return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
 
-    <div class="table-wrap">
-      <table id="ucTable">
-        <colgroup>
-          <col class="col-del" />
-          <col class="col-sr" />
-          <col class="col-grant" />
-          <col class="col-received" />
-          <col class="col-exp" />
-          <col class="col-balance" />
-        </colgroup>
-        <thead id="tableHead">
-          <tr>
-            <th class="del-col no-print"></th>
-            <th contenteditable="true">Sr. No.</th>
-            <th contenteditable="true">Name of the grant</th>
-            <th contenteditable="true">Received</th>
-            <th contenteditable="true">Expenditure</th>
-            <th contenteditable="true">Balance</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody">
-          <tr>
-            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-            <td class="sr-cell" contenteditable="true">1</td>
-            <td class="grant-cell" contenteditable="true">Youth and Eco Club</td>
-            <td class="num-cell received-cell" contenteditable="true">2500</td>
-            <td class="num-cell exp-cell" contenteditable="true">2500</td>
-            <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
-          </tr>
-          <tr>
-            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-            <td class="sr-cell" contenteditable="true">2</td>
-            <td class="grant-cell" contenteditable="true">SMC Training</td>
-            <td class="num-cell received-cell" contenteditable="true">1500</td>
-            <td class="num-cell exp-cell" contenteditable="true"></td>
-            <td class="balance-cell" title="Formula: Received - Expenditure">1500</td>
-          </tr>
-          <tr>
-            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-            <td class="sr-cell" contenteditable="true">3</td>
-            <td class="grant-cell" contenteditable="true">Community Mobilization</td>
-            <td class="num-cell received-cell" contenteditable="true">1500</td>
-            <td class="num-cell exp-cell" contenteditable="true"></td>
-            <td class="balance-cell" title="Formula: Received - Expenditure">1500</td>
-          </tr>
-          <tr>
-            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-            <td class="sr-cell" contenteditable="true">4</td>
-            <td class="grant-cell" contenteditable="true">NIPUN Utsav</td>
-            <td class="num-cell received-cell" contenteditable="true">1250</td>
-            <td class="num-cell exp-cell" contenteditable="true">1250</td>
-            <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
-          </tr>
-          <tr>
-            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-            <td class="sr-cell" contenteditable="true">5</td>
-            <td class="grant-cell" contenteditable="true">Pre-Primary</td>
-            <td class="num-cell received-cell" contenteditable="true">6462</td>
-            <td class="num-cell exp-cell" contenteditable="true">1962</td>
-            <td class="balance-cell" title="Formula: Received - Expenditure">4500</td>
-          </tr>
-          <tr>
-            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-            <td class="sr-cell" contenteditable="true">6</td>
-            <td class="grant-cell" contenteditable="true">Composite School Grant</td>
-            <td class="num-cell received-cell" contenteditable="true">10000</td>
-            <td class="num-cell exp-cell" contenteditable="true"></td>
-            <td class="balance-cell" title="Formula: Received - Expenditure">10000</td>
-          </tr>
-          <tr>
-            <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-            <td class="sr-cell" contenteditable="true">7</td>
-            <td class="grant-cell" contenteditable="true">Library Grant</td>
-            <td class="num-cell received-cell" contenteditable="true">500</td>
-            <td class="num-cell exp-cell" contenteditable="true"></td>
-            <td class="balance-cell" title="Formula: Received - Expenditure">500</td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr class="total-row">
-            <td class="del-cell no-print"></td>
-            <td colspan="2" class="total-label" id="totalLabel" contenteditable="true">Total</td>
-            <td class="total-val" id="totalReceived" title="Formula: SUM(Received)">23712</td>
-            <td class="total-val" id="totalExpenditure" title="Formula: SUM(Expenditure)">5712</td>
-            <td class="total-val" id="totalBalance" title="Formula: SUM(Balance)">18000</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-
-    <!-- Bottom Add Row & Print controls -->
-    <div class="bottom-controls no-print">
-      <button type="button" id="addRowBtn">+ Add Row</button>
-      <button type="button" id="printPdfBtn">Print / Save as PDF</button>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "uc_gps_abc_2026_27_v1";
-
-    const a4Sheet = document.getElementById("a4Sheet");
-    const docTitle = document.getElementById("docTitle");
-    const docSubtitle = document.getElementById("docSubtitle");
-    const thead = document.getElementById("tableHead");
-    const tbody = document.getElementById("tableBody");
-    const totalLabel = document.getElementById("totalLabel");
-    const addRowBtn = document.getElementById("addRowBtn");
-    const undoBtn = document.getElementById("undoBtn");
-    const redoBtn = document.getElementById("redoBtn");
-    const printPdfBtn = document.getElementById("printPdfBtn");
-
-    let historyStack = [];
-    let historyIndex = -1;
-    let isRestoringHistory = false;
-
-    function parseNum(val) {
-      const cleaned = (val || "").toString().replace(/,/g, "").replace(/[^0-9.-]/g, "").trim();
-      const num = parseFloat(cleaned);
-      return Number.isNaN(num) ? 0 : num;
-    }
-
-    function formatNum(num) {
-      const clean = Math.abs(num) < 1e-9 ? 0 : num;
-      return Number.isInteger(clean) ? String(clean) : String(Number(clean.toFixed(2)));
-    }
-
-    function updateSerialNumbers() {
-      const rows = tbody.querySelectorAll("tr");
-      rows.forEach((row, idx) => {
-        if (row.cells[1]) {
-          row.cells[1].textContent = idx + 1;
-        }
-      });
-    }
-
-    /* Core Formula Engine:
-       1. Row Balance = Received - Expenditure
-       2. Total Received = SUM(Received)
-       3. Total Expenditure = SUM(Expenditure)
-       4. Total Balance = SUM(Balance)
-    */
-    function applyFormulas() {
-      let sumReceived = 0;
-      let sumExpenditure = 0;
-      let sumBalance = 0;
-
-      const rows = tbody.querySelectorAll("tr");
-      rows.forEach((row) => {
-        const recText = row.cells[3]?.textContent.trim() || "";
-        const expText = row.cells[4]?.textContent.trim() || "";
-        const balCell = row.cells[5];
-
-        const received = parseNum(recText);
-        const expenditure = parseNum(expText);
-        const balance = received - expenditure;
-
-        if (recText === "" && expText === "") {
-          balCell.textContent = "0";
-        } else {
-          balCell.textContent = formatNum(balance);
-        }
-
-        sumReceived += received;
-        sumExpenditure += expenditure;
-        sumBalance += balance;
-      });
-
-      document.getElementById("totalReceived").textContent = formatNum(sumReceived);
-      document.getElementById("totalExpenditure").textContent = formatNum(sumExpenditure);
-      document.getElementById("totalBalance").textContent = formatNum(sumBalance);
-    }
-
-    function captureState() {
-      const rowsData = Array.from(tbody.querySelectorAll("tr")).map((row) => ({
-        sr: row.cells[1]?.innerHTML || "",
-        grant: row.cells[2]?.innerHTML || "",
-        received: row.cells[3]?.innerHTML || "",
-        expenditure: row.cells[4]?.innerHTML || ""
-      }));
-
-      return {
-        title: docTitle.innerHTML,
-        subtitle: docSubtitle.innerHTML,
-        theadHTML: thead.innerHTML,
-        totalLabelHTML: totalLabel.innerHTML,
-        rows: rowsData
-      };
-    }
-
-    function syncUndoRedoButtons() {
-      undoBtn.disabled = historyIndex <= 0;
-      redoBtn.disabled = historyIndex >= historyStack.length - 1;
-    }
-
-    function recordHistory() {
-      if (isRestoringHistory) return;
-      const snapshot = JSON.stringify(captureState());
-      if (historyIndex >= 0 && JSON.stringify(historyStack[historyIndex]) === snapshot) {
-        syncUndoRedoButtons();
-        return;
-      }
-      historyStack = historyStack.slice(0, historyIndex + 1);
-      historyStack.push(JSON.parse(snapshot));
-      historyIndex = historyStack.length - 1;
-      syncUndoRedoButtons();
-    }
-
-    function applyState(state, shouldSave = true) {
-      isRestoringHistory = true;
-      if (typeof state.title === "string") docTitle.innerHTML = state.title;
-      if (typeof state.subtitle === "string") docSubtitle.innerHTML = state.subtitle;
-      if (typeof state.theadHTML === "string") thead.innerHTML = state.theadHTML;
-      if (typeof state.totalLabelHTML === "string") totalLabel.innerHTML = state.totalLabelHTML;
-
-      if (Array.isArray(state.rows) && state.rows.length > 0) {
-        tbody.innerHTML = "";
-        state.rows.forEach((rowData) => {
-          tbody.appendChild(createRow(rowData));
-        });
-      }
-
-      applyFormulas();
-      isRestoringHistory = false;
-      syncUndoRedoButtons();
-      if (shouldSave) saveToLocalStorage();
-    }
-
-    function saveToLocalStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(captureState()));
-      } catch (err) {
-        console.warn("Unable to save to localStorage:", err);
-      }
-    }
-
-    function createRow(data = {}) {
-      const nextSr = tbody.querySelectorAll("tr").length + 1;
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row">−</button></td>
-        <td class="sr-cell" contenteditable="true">${data.sr ?? nextSr}</td>
-        <td class="grant-cell" contenteditable="true">${data.grant ?? ""}</td>
-        <td class="num-cell received-cell" contenteditable="true">${data.received ?? ""}</td>
-        <td class="num-cell exp-cell" contenteditable="true">${data.expenditure ?? ""}</td>
-        <td class="balance-cell" title="Formula: Received - Expenditure">0</td>
-      `;
-      return tr;
-    }
-
-    function loadFromLocalStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        applyState(saved, false);
-      } catch (err) {
-        console.warn("Unable to load from localStorage:", err);
-      }
-    }
-
-    undoBtn.addEventListener("click", () => {
-      if (historyIndex > 0) {
-        historyIndex -= 1;
-        applyState(historyStack[historyIndex], true);
-      }
-    });
-
-    redoBtn.addEventListener("click", () => {
-      if (historyIndex < historyStack.length - 1) {
-        historyIndex += 1;
-        applyState(historyStack[historyIndex], true);
-      }
-    });
-
-    tbody.addEventListener("click", (e) => {
-      const delBtn = e.target.closest(".row-del-btn");
-      if (!delBtn) return;
-
-      if (tbody.querySelectorAll("tr").length <= 1) {
-        alert("At least one row must remain in the table.");
-        return;
-      }
-
-      const row = delBtn.closest("tr");
-      row.remove();
-      updateSerialNumbers();
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-    });
-
-    a4Sheet.addEventListener("input", () => {
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-    });
-
-    a4Sheet.addEventListener("paste", (e) => {
-      e.preventDefault();
-      const text = (e.clipboardData || window.clipboardData).getData("text/plain");
-      document.execCommand("insertText", false, text);
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-    });
-
-    addRowBtn.addEventListener("click", () => {
-      const newRow = createRow();
-      tbody.appendChild(newRow);
-      updateSerialNumbers();
-      applyFormulas();
-      saveToLocalStorage();
-      recordHistory();
-      newRow.cells[2].focus();
-    });
-
-    printPdfBtn.addEventListener("click", () => {
-      applyFormulas();
-      window.print();
-    });
-
-    loadFromLocalStorage();
-    applyFormulas();
-    recordHistory();
-  </script>
-</body>
+function createRow(data={},sr){
+ const tr=document.createElement("tr");
+ tr.innerHTML=`<td class="del-cell no-print"><button type="button" class="danger-btn row-del-btn" title="Delete this row" aria-label="Delete row">−</button></td><td class="sr-cell">${sr}</td><td class="grant-cell" contenteditable="true">${escapeHtml(data.grant||"")}</td><td class="num-cell received-cell" contenteditable="true">${escapeHtml(data.received||"")}</td><td class="num-cell exp-cell" contenteditable="true">${escapeHtml(data.expenditure||"")}</td><td class="balance-cell" title="Formula: Received - Expenditure">0</td>`;
+ return tr;
+}
+function renderRows(rows){tbody.replaceChildren();rows.forEach((r,i)=>tbody.appendChild(createRow(r,i+1)))}
+function renumber(){[...tbody.rows].forEach((r,i)=>{if(r.cells[1])r.cells[1].textContent=i+1})}
+function applyFormulas(onlyRow){
+ let sr=0,se=0,sb=0;
+ const rows=onlyRow?[onlyRow]:[...tbody.rows];
+ if(onlyRow){
+   const rec=parseNum(onlyRow.cells[3].textContent),exp=parseNum(onlyRow.cells[4].textContent);
+   onlyRow.cells[5].textContent=formatNum(rec-exp);
+ }
+ // Totals always need full scan but it's one pass, no extra DOM queries
+ for(const row of tbody.rows){
+   const rec=parseNum(row.cells[3].textContent),exp=parseNum(row.cells[4].textContent);
+   if(row!==onlyRow) row.cells[5].textContent=formatNum(rec-exp);
+   sr+=rec; se+=exp; sb+=(rec-exp);
+ }
+ totalReceivedEl.textContent=formatNum(sr); totalExpEl.textContent=formatNum(se); totalBalEl.textContent=formatNum(sb);
+}
+function captureState(){
+ const rows=[...tbody.rows].map(r=>({grant:r.cells[2].textContent,received:r.cells[3].textContent,expenditure:r.cells[4].textContent}));
+ return {title:docTitle.textContent,subtitle:docSubtitle.textContent,thead:thead.rows[0].cells[1].textContent+"|"+thead.rows[0].cells[2].textContent+"|"+thead.rows[0].cells[3].textContent+"|"+thead.rows[0].cells[4].textContent+"|"+thead.rows[0].cells[5].textContent,totalLabel:totalLabel.textContent,rows};
+}
+function snapshot(){return JSON.stringify(captureState())}
+function syncButtons(){ $("undoBtn").disabled=historyIndex<=0; $("redoBtn").disabled=historyIndex>=historyStack.length-1 }
+function recordHistory(immediate=false){
+ if(isRestoring)return;
+ const doRecord=()=>{
+   const s=snapshot(); if(s===lastSnapshot){syncButtons();return}
+   historyStack=historyStack.slice(0,historyIndex+1); historyStack.push(JSON.parse(s));
+   if(historyStack.length>MAX_HISTORY) historyStack.shift();
+   historyIndex=historyStack.length-1; lastSnapshot=s; syncButtons();
+ };
+ if(immediate){clearTimeout(historyTimer);doRecord();return}
+ clearTimeout(historyTimer); historyTimer=setTimeout(doRecord,DEBOUNCE_MS);
+}
+function save( immediate=false){
+ const doSave=()=>{try{localStorage.setItem(STORAGE_KEY,snapshot())}catch(e){}};
+ if(immediate){clearTimeout(saveTimer);doSave();return}
+ clearTimeout(saveTimer); saveTimer=setTimeout(doSave,DEBOUNCE_MS);
+}
+function applyState(state,shouldSave=true){
+ isRestoring=true;
+ docTitle.textContent=state.title||""; docSubtitle.textContent=state.subtitle||"";
+ if(state.thead){const p=state.thead.split("|");const hc=thead.rows[0].cells;for(let i=1;i<=5&&i-1<p.length;i++)hc[i].textContent=p[i-1]}
+ totalLabel.textContent=state.totalLabel||"Total";
+ renderRows(Array.isArray(state.rows)?state.rows:[]);
+ applyFormulas(); renumber();
+ isRestoring=false; lastSnapshot=snapshot(); syncButtons();
+ if(shouldSave) save(true);
+}
+function load(){
+ try{const raw=localStorage.getItem(STORAGE_KEY); if(!raw){renderRows(DEFAULT_ROWS);applyFormulas();return}
+  const saved=JSON.parse(raw); // migrate v1 innerHTML -> text
+  if(saved.rows&&saved.rows[0]&&saved.rows[0].grant&&saved.rows[0].grant.includes("<")){saved.rows=saved.rows.map(r=>({grant:r.grant.replace(/<[^>]*>/g,""),received:r.received.replace(/<[^>]*>/g,""),expenditure:r.expenditure.replace(/<[^>]*>/g,"")}))}
+  applyState(saved,false);
+ }catch(e){renderRows(DEFAULT_ROWS);applyFormulas()}
+}
+$("undoBtn").addEventListener("click",()=>{clearTimeout(historyTimer);clearTimeout(saveTimer);if(historyIndex>0){historyIndex--;applyState(historyStack[historyIndex],true)}});
+$("redoBtn").addEventListener("click",()=>{clearTimeout(historyTimer);clearTimeout(saveTimer);if(historyIndex<historyStack.length-1){historyIndex++;applyState(historyStack[historyIndex],true)}});
+tbody.addEventListener("click",e=>{
+ const btn=e.target.closest(".row-del-btn"); if(!btn)return;
+ if(tbody.rows.length<=1){alert("At least one row must remain in the table.");return}
+ btn.closest("tr").remove(); renumber(); applyFormulas(); save(true); recordHistory(true);
+});
+a4Sheet.addEventListener("input",e=>{
+ const row=e.target.closest("tr");
+ if(row&&row.parentElement===tbody) applyFormulas(row); else applyFormulas();
+ save(); recordHistory();
+});
+a4Sheet.addEventListener("paste",e=>{
+ e.preventDefault(); const text=(e.clipboardData||window.clipboardData).getData("text/plain");
+ const sel=getSelection(); if(!sel||!sel.rangeCount)return; sel.deleteFromDocument(); sel.getRangeAt(0).insertNode(document.createTextNode(text)); sel.collapseToEnd();
+ applyFormulas(); save(); recordHistory(true);
+});
+a4Sheet.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();$("undoBtn").click()}
+ if(((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&e.shiftKey)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y")){e.preventDefault();$("redoBtn").click()}
+});
+$("addRowBtn").addEventListener("click",()=>{
+ tbody.appendChild(createRow({},tbody.rows.length+1)); renumber(); applyFormulas(); save(true); recordHistory(true);
+ tbody.lastElementChild.cells[2].focus();
+});
+$("printPdfBtn").addEventListener("click",()=>{applyFormulas();save(true);window.print()});
+load(); applyFormulas();
+// Force-push initial state — applyState() sets lastSnapshot, so recordHistory() alone would think nothing changed and leave the stack empty (that broke Undo/Redo)
+if(historyStack.length===0){ const s=snapshot(); historyStack=[JSON.parse(s)]; historyIndex=0; lastSnapshot=s; syncButtons(); }
+})();
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>
