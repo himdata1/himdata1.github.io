@@ -27,11 +27,11 @@ button.row-del-btn{width:20px;height:20px;padding:0;line-height:1;font-size:12px
 .doc-title{flex:1;text-align:center;font-size:18px;font-weight:700;outline:none;white-space:nowrap}
 .doc-subtitle{text-align:center;font-size:17px;font-weight:700;margin-top:2px;outline:none;white-space:nowrap}
 .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;min-width:500px;border-collapse:collapse;table-layout:fixed;font-size:14px}
+table{width:100%;min-width:500px;border-collapse:collapse;table-layout:fixed;font-size:14px;border:none}
 th,td{border:1px solid var(--border-color);padding:7px 4px;vertical-align:middle;word-wrap:break-word;overflow-wrap:anywhere;outline:none}
 th{font-weight:700;text-align:center;background:#fff;line-height:1.2}
 col.col-del{width:24px}col.col-sr{width:44px}col.col-grant{width:150px}col.col-received{width:70px}col.col-exp{width:70px}col.col-balance{width:70px}
-th.del-col,td.del-cell{border:none!important;background:transparent!important;padding:2px 2px 2px 0;text-align:center}
+th.del-col,td.del-cell{border:none!important;background:transparent!important;padding:2px 4px 2px 0;text-align:center}
 td.sr-cell{text-align:center;color:#555;background:#fafafa}
 td.grant-cell{text-align:left;line-height:1.25}
 td.num-cell{text-align:center}
@@ -45,13 +45,13 @@ tr.total-row td.total-val{text-align:center;background:#fffafa}
 @media print{
 html,body{background:#fff;padding:0;margin:0;overflow:visible}
 .title-actions,.bottom-controls,.no-print,.col-del,th.del-col,td.del-cell{display:none!important}
-.table-wrap{overflow:visible}
+.table-wrap{overflow:visible;padding-right:1px}
 .a4-page{width:100%;min-height:auto;margin:0;padding:0;box-shadow:none}
-table{min-width:100%;font-size:15px}
-col.col-sr{width:9%}col.col-grant{width:32%}col.col-received{width:18%}col.col-exp{width:18%}col.col-balance{width:17%}
+table{width:100%;min-width:100%;font-size:15px;border:1px solid var(--border-color);border-collapse:collapse}
+col.col-sr{width:9%}col.col-grant{width:34%}col.col-received{width:19%}col.col-exp{width:19%}col.col-balance{width:19%}
+th,td{border:1px solid var(--border-color);padding:9px 7px}
 td.balance-cell,tr.total-row td.total-val{background:transparent!important}
 [contenteditable="true"]:focus{background:transparent;box-shadow:none}
-th,td{padding:9px 7px}
 }
 </style>
 </head>
