@@ -269,7 +269,7 @@
     #mc_pre_rec, #mc_pri_rec,
     #mme_rec, #bi_rec, #tr_rec, #lpg_rec,
     #mm_pre_rec, #mm_pri_rec,
-    #mm_wk_pre, #mm_wk_pri,
+    #mm_wk_pre,
     #mm_pre_exp, #mm_pri_exp,
     #select_month, #insp_smc {
         background-color: #d4edda !important;
@@ -736,7 +736,7 @@
                     <tr>
                         <th class="text-left">Pre-Primary</th>
                         <td><input type="number" id="mm_stud_pre" value="3" class="text-center"></td>
-                        <td><input type="number" step="0.1" id="mm_wk_pre" value="4.5" class="text-center"></td>
+                        <td><input type="number" step="0.1" id="mm_wk_pre" value="4.5" class="text-center" oninput="syncMMWeeksFromPre(this.value, true)"></td>
                         <td><input type="number" step="0.01" id="mm_pre_open" value="648.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pre_rec" value="0.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pre_tot" class="calc-field fmt-2 text-right" readonly value="648.00"></td>
@@ -746,7 +746,7 @@
                     <tr>
                         <th class="text-left">Primary</th>
                         <td><input type="number" id="mm_stud_pri" value="16" class="text-center"></td>
-                        <td><input type="number" step="0.1" id="mm_wk_pri" value="4.5" class="text-center"></td>
+                        <td><input type="number" step="0.1" id="mm_wk_pri" value="4.5" class="text-center" oninput="calcMMBPAY(); saveFormData();"></td>
                         <td><input type="number" step="0.01" id="mm_pri_open" value="2137.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pri_rec" value="0.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pri_tot" class="calc-field fmt-2 text-right" readonly value="2137.00"></td>
@@ -1347,6 +1347,15 @@
         if (shouldSave) saveFormData();
     }
 
+    function syncMMWeeksFromPre(val, shouldSave = true) {
+        const mmWkPri = document.getElementById('mm_wk_pri');
+        if (mmWkPri) {
+            mmWkPri.value = val;
+        }
+        calcMMBPAY();
+        if (shouldSave) saveFormData();
+    }
+
     function toggleCookRowDropdowns(rowNum) {
         const nameEl = document.getElementById(`cook_${rowNum}_name`);
         const genderEl = document.getElementById(`cook_${rowNum}_gender`);
@@ -1457,6 +1466,11 @@
         const daysPreEl = document.getElementById('days_pre');
         if (daysPreEl) {
             syncMealDays(daysPreEl.value, false);
+        }
+
+        const mmWkPreEl = document.getElementById('mm_wk_pre');
+        if (mmWkPreEl) {
+            syncMMWeeksFromPre(mmWkPreEl.value, false);
         }
 
         updateAllCookDropdowns();
