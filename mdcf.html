@@ -1356,6 +1356,19 @@
         if (shouldSave) saveFormData();
     }
 
+    function syncMMStudentsFromEnrollment() {
+        const mmStudPre = document.getElementById('mm_stud_pre');
+        const mmStudPri = document.getElementById('mm_stud_pri');
+        const preTotEl = document.getElementById('pre_tot');
+        const priTotEl = document.getElementById('pri_tot');
+        if (mmStudPre && preTotEl) {
+            mmStudPre.value = preTotEl.value;
+        }
+        if (mmStudPri && priTotEl) {
+            mmStudPri.value = priTotEl.value;
+        }
+    }
+
     function toggleCookRowDropdowns(rowNum) {
         const nameEl = document.getElementById(`cook_${rowNum}_name`);
         const genderEl = document.getElementById(`cook_${rowNum}_gender`);
@@ -1417,7 +1430,7 @@
         const inputs = document.querySelectorAll('input, select');
         const data = {};
         inputs.forEach(input => {
-            if (input.id && input.id !== 'tr_exp') {
+            if (input.id && input.id !== 'tr_exp' && input.id !== 'mm_stud_pre' && input.id !== 'mm_stud_pri') {
                 data[input.id] = input.value;
             }
         });
@@ -1435,6 +1448,8 @@
             try {
                 const data = JSON.parse(savedData);
                 delete data.tr_exp;
+                delete data.mm_stud_pre;
+                delete data.mm_stud_pri;
                 Object.keys(data).forEach(id => {
                     if (id === 'hc_date' || id === 'hc_date_text') return;
                     const el = document.getElementById(id);
@@ -1475,6 +1490,7 @@
 
         updateAllCookDropdowns();
         recalculateAll();
+        syncMMStudentsFromEnrollment();
         updateRegisterSummary();
     }
 
@@ -1535,8 +1551,14 @@
     }
 
     function calcTotals() {
-        setVal('pre_tot', num('pre_b') + num('pre_g'), 0);
-        setVal('pri_tot', num('pri_b') + num('pri_g'), 0);
+        const preTot = num('pre_b') + num('pre_g');
+        const priTot = num('pri_b') + num('pri_g');
+        setVal('pre_tot', preTot, 0);
+        setVal('pri_tot', priTot, 0);
+        const mmStudPre = document.getElementById('mm_stud_pre');
+        const mmStudPri = document.getElementById('mm_stud_pri');
+        if (mmStudPre) mmStudPre.value = preTot.toFixed(0);
+        if (mmStudPri) mmStudPri.value = priTot.toFixed(0);
         updateRegisterSummary();
     }
 
