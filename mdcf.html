@@ -308,6 +308,10 @@
         color: #666;
     }
 
+    #cookTable td.locked-cook-cell {
+        background-color: #f0f0f0;
+    }
+
     /* Utility Alignment Classes */
     .text-left { text-align: left !important; }
     .text-center, input.text-center { text-align: center !important; }
@@ -507,6 +511,9 @@
             appearance: none;
         }
         input.calc-field {
+            background-color: transparent !important;
+        }
+        #cookTable td.locked-cook-cell {
             background-color: transparent !important;
         }
     }
@@ -786,13 +793,13 @@
         <tr>
             <td><input type="text" id="cook_1_sr" value="" class="text-center calc-field" inputmode="numeric" readonly></td>
             <td><input type="text" id="cook_1_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(1)"></td>
-            <td>
+            <td class="locked-cook-cell">
                 <select id="cook_1_gender" class="text-center" style="text-align: center; visibility: hidden;">
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                 </select>
             </td>
-            <td>
+            <td class="locked-cook-cell">
                 <select id="cook_1_cat" class="text-center" style="text-align: center; visibility: hidden;">
                     <option value="SC">SC</option>
                     <option value="ST">ST</option>
@@ -806,13 +813,13 @@
         <tr>
             <td><input type="text" id="cook_2_sr" value="" class="text-center calc-field" readonly></td>
             <td><input type="text" id="cook_2_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(2)" readonly class="locked-cook-field"></td>
-            <td>
+            <td class="locked-cook-cell">
                 <select id="cook_2_gender" class="text-center" style="text-align: center; visibility: hidden;">
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                 </select>
             </td>
-            <td>
+            <td class="locked-cook-cell">
                 <select id="cook_2_cat" class="text-center" style="text-align: center; visibility: hidden;">
                     <option value="SC">SC</option>
                     <option value="ST">ST</option>
@@ -826,13 +833,13 @@
         <tr>
             <td><input type="text" id="cook_3_sr" value="" class="text-center calc-field" readonly></td>
             <td><input type="text" id="cook_3_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(3)" readonly class="locked-cook-field"></td>
-            <td>
+            <td class="locked-cook-cell">
                 <select id="cook_3_gender" class="text-center" style="text-align: center; visibility: hidden;">
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                 </select>
             </td>
-            <td>
+            <td class="locked-cook-cell">
                 <select id="cook_3_cat" class="text-center" style="text-align: center; visibility: hidden;">
                     <option value="SC">SC</option>
                     <option value="ST">ST</option>
@@ -1399,6 +1406,12 @@
         const vis = hasName ? 'visible' : 'hidden';
         genderEl.style.visibility = vis;
         catEl.style.visibility = vis;
+        if (genderEl.parentElement) {
+            genderEl.parentElement.classList.toggle('locked-cook-cell', !hasName);
+        }
+        if (catEl.parentElement) {
+            catEl.parentElement.classList.toggle('locked-cook-cell', !hasName);
+        }
 
         if (srEl) {
             srEl.value = hasName ? String(rowNum) : '';
