@@ -807,8 +807,8 @@
                     <option value="Gen.">Gen.</option>
                 </select>
             </td>
-            <td><input type="text" id="cook_1_amt" value="" class="text-center" inputmode="numeric"></td>
-            <td><input type="text" id="cook_1_mode" value="" class="text-center"></td>
+            <td><input type="text" id="cook_1_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
+            <td><input type="text" id="cook_1_mode" value="" class="text-center locked-cook-field" readonly></td>
         </tr>
         <tr>
             <td><input type="text" id="cook_2_sr" value="" class="text-center calc-field" readonly></td>
@@ -1400,9 +1400,12 @@
         const genderEl = document.getElementById(`cook_${rowNum}_gender`);
         const catEl = document.getElementById(`cook_${rowNum}_cat`);
         const srEl = document.getElementById(`cook_${rowNum}_sr`);
+        const amtEl = document.getElementById(`cook_${rowNum}_amt`);
+        const modeEl = document.getElementById(`cook_${rowNum}_mode`);
         if (!nameEl || !genderEl || !catEl) return;
 
         const hasName = nameEl.value.trim().length > 0;
+        const wasLocked = amtEl ? amtEl.readOnly : !hasName;
         const vis = hasName ? 'visible' : 'hidden';
         genderEl.style.visibility = vis;
         catEl.style.visibility = vis;
@@ -1417,23 +1420,23 @@
             srEl.value = hasName ? String(rowNum) : '';
         }
 
-        if (rowNum === 2 || rowNum === 3) {
-            const amtEl = document.getElementById(`cook_${rowNum}_amt`);
-            const modeEl = document.getElementById(`cook_${rowNum}_mode`);
-            if (amtEl && modeEl) {
-                if (hasName) {
-                    amtEl.readOnly = false;
-                    modeEl.readOnly = false;
-                    amtEl.classList.remove('locked-cook-field');
-                    modeEl.classList.remove('locked-cook-field');
-                } else {
-                    amtEl.value = '';
-                    modeEl.value = '';
-                    amtEl.readOnly = true;
-                    modeEl.readOnly = true;
-                    amtEl.classList.add('locked-cook-field');
-                    modeEl.classList.add('locked-cook-field');
+        if (amtEl && modeEl) {
+            if (hasName) {
+                amtEl.readOnly = false;
+                modeEl.readOnly = false;
+                amtEl.classList.remove('locked-cook-field');
+                modeEl.classList.remove('locked-cook-field');
+                if (wasLocked) {
+                    if (amtEl.value === '') amtEl.value = '-';
+                    if (modeEl.value === '') modeEl.value = 'Bank';
                 }
+            } else {
+                amtEl.value = '';
+                modeEl.value = '';
+                amtEl.readOnly = true;
+                modeEl.readOnly = true;
+                amtEl.classList.add('locked-cook-field');
+                modeEl.classList.add('locked-cook-field');
             }
         }
     }
@@ -1442,14 +1445,13 @@
         const cook1Name = document.getElementById('cook_1_name');
         const hasCook1 = !!(cook1Name && cook1Name.value.trim().length > 0);
         setCookNameEditable(2, hasCook1);
+        applyCookRowState(1);
         applyCookRowState(2);
 
         const cook2Name = document.getElementById('cook_2_name');
         const hasCook2 = !!(cook2Name && cook2Name.value.trim().length > 0);
         setCookNameEditable(3, hasCook2);
         applyCookRowState(3);
-
-        applyCookRowState(1);
     }
 
     function updateAllCookDropdowns() {
