@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Long Division & Multiplication Calculator</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007bff'/><text x='50' y='52' font-size='50' fill='white' font-family='Verdana, sans-serif' font-weight='900' text-anchor='middle' dominant-baseline='central'>MD</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007bff'/><text x='50' y='52' font-size='50' fill='white' font-family='Verdana, sans-serif' font-weight='900' text-anchor='middle' dominant-baseline='central'>MD</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23007bff'/><text x='50' y='52' font-size='50' fill='white' font-family='Verdana, sans-serif' font-weight='900' text-anchor='middle' dominant-baseline='central'>MD</text></svg>">
   <style>
     * {
       box-sizing: border-box;
@@ -15,7 +15,7 @@
 
     html, body {
       min-height: 100%;
-      overflow-x: hidden;
+      overflow-x: auto;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -36,9 +36,10 @@
       background: #ffffff;
       border-radius: 12px;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      overflow-x: hidden;
+      overflow-x: auto;
       overflow-y: visible;
       padding: 16px;
+      -webkit-overflow-scrolling: touch;
     }
 
     /* Mode Selector Dropdown */
@@ -147,11 +148,13 @@
 
     /* Calculation Grid Area */
     .calc-wrapper {
-      overflow-x: auto;
+      overflow-x: visible;
       overflow-y: visible;
       padding: 8px 12px 24px;
       border-top: 1px solid #e5e7eb;
       margin-bottom: 16px;
+      width: max-content;
+      min-width: 100%;
     }
 
     .calc-grid {
@@ -232,17 +235,24 @@
       color: #137333;
       font-size: 24px;
       font-weight: 700;
-      display: grid;
-      grid-template-columns: auto auto minmax(0, 1fr);
-      gap: 10px 14px;
-      align-items: start;
-      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: max-content;
+      min-width: 100%;
     }
 
-    .result-box > span {
-      min-width: 0;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+    .result-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .result-row > span {
+      white-space: nowrap;
+      word-break: normal;
+      overflow-wrap: normal;
     }
 
     .error-msg {
@@ -346,6 +356,14 @@
     return BigInt(numStr).toLocaleString('en-US');
   }
 
+  function renderResultRows(items) {
+    resultBox.innerHTML = items.map(({ label, value }) => `
+      <div class="result-row">
+        <span>${label}</span><span>=</span><span>${value}</span>
+      </div>
+    `).join('');
+  }
+
   function renderGrid(rows, totalCols) {
     gridEl.innerHTML = '';
     gridEl.style.gridTemplateColumns = `repeat(${totalCols}, 24px)`;
@@ -377,10 +395,10 @@
     const quotientBig = dividendBig / divisorBig;
     const remainderBig = dividendBig % divisorBig;
 
-    resultBox.innerHTML = `
-      <span>Quotient</span><span>=</span><span>${formatWithCommas(quotientBig.toString())}</span>
-      <span>Remainder</span><span>=</span><span>${formatWithCommas(remainderBig.toString())}</span>
-    `;
+    renderResultRows([
+      { label: 'Quotient', value: formatWithCommas(quotientBig.toString()) },
+      { label: 'Remainder', value: formatWithCommas(remainderBig.toString()) }
+    ]);
 
     const divLen = divisorStr.length;
     const numLen = dividendStr.length;
@@ -486,9 +504,9 @@
     const totalProductBig = num1Big * num2Big;
     const totalProductStr = totalProductBig.toString();
 
-    resultBox.innerHTML = `
-      <span>Product</span><span>=</span><span>${formatWithCommas(totalProductStr)}</span>
-    `;
+    renderResultRows([
+      { label: 'Product', value: formatWithCommas(totalProductStr) }
+    ]);
 
     const maxDigits = Math.max(num1Str.length, num2Str.length, totalProductStr.length);
     const totalCols = maxDigits + 2;
@@ -580,14 +598,14 @@
     if (!rawFirst || !rawSecond) {
       gridEl.innerHTML = '';
       if (mode === 'division') {
-        resultBox.innerHTML = `
-          <span>Quotient</span><span>=</span><span>0</span>
-          <span>Remainder</span><span>=</span><span>0</span>
-        `;
+        renderResultRows([
+          { label: 'Quotient', value: '0' },
+          { label: 'Remainder', value: '0' }
+        ]);
       } else {
-        resultBox.innerHTML = `
-          <span>Product</span><span>=</span><span>0</span>
-        `;
+        renderResultRows([
+          { label: 'Product', value: '0' }
+        ]);
       }
       return;
     }
