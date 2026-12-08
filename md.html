@@ -352,8 +352,13 @@
     }
   }
 
-  function formatWithCommas(numStr) {
-    return BigInt(numStr).toLocaleString('en-US');
+  function formatIndianNumber(numStr) {
+    const clean = BigInt(numStr).toString();
+    if (clean.length <= 3) return clean;
+    const lastThree = clean.slice(-3);
+    const remaining = clean.slice(0, -3);
+    const groupedRemaining = remaining.replace(/\B(?=(\d{2})+(?!\d))/g, ',');
+    return `${groupedRemaining},${lastThree}`;
   }
 
   function renderResultRows(items) {
@@ -396,8 +401,8 @@
     const remainderBig = dividendBig % divisorBig;
 
     renderResultRows([
-      { label: 'Quotient', value: formatWithCommas(quotientBig.toString()) },
-      { label: 'Remainder', value: formatWithCommas(remainderBig.toString()) }
+      { label: 'Quotient', value: formatIndianNumber(quotientBig.toString()) },
+      { label: 'Remainder', value: formatIndianNumber(remainderBig.toString()) }
     ]);
 
     const divLen = divisorStr.length;
@@ -505,7 +510,7 @@
     const totalProductStr = totalProductBig.toString();
 
     renderResultRows([
-      { label: 'Product', value: formatWithCommas(totalProductStr) }
+      { label: 'Product', value: formatIndianNumber(totalProductStr) }
     ]);
 
     const maxDigits = Math.max(num1Str.length, num2Str.length, totalProductStr.length);
