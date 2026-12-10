@@ -1483,6 +1483,26 @@
         if (totPreEl) totPreEl.textContent = '0';
         if (totPriEl) totPriEl.textContent = '0';
         if (totAllEl) totAllEl.textContent = '0';
+
+        const expWeeksEl = document.getElementById('mmb_exp_weeks');
+        const expPreEl = document.getElementById('mmb_exp_pre');
+        const expPriEl = document.getElementById('mmb_exp_pri');
+        const expTotEl = document.getElementById('mmb_exp_tot');
+        if (expWeeksEl) expWeeksEl.textContent = '0';
+        if (expPreEl) expPreEl.textContent = '0';
+        if (expPriEl) expPriEl.textContent = '0';
+        if (expTotEl) expTotEl.textContent = '0';
+
+        const mmWkPreEl = document.getElementById('mm_wk_pre');
+        const mmWkPriEl = document.getElementById('mm_wk_pri');
+        if (mmWkPreEl) mmWkPreEl.value = '0';
+        if (mmWkPriEl) mmWkPriEl.value = '0';
+
+        const mmPreExpEl = document.getElementById('mm_pre_exp');
+        const mmPriExpEl = document.getElementById('mm_pri_exp');
+        if (mmPreExpEl) mmPreExpEl.value = (0).toFixed(2);
+        if (mmPriExpEl) mmPriExpEl.value = (0).toFixed(2);
+
         syncMMBPAYTableWidths();
     }
 
