@@ -91,6 +91,67 @@
         padding: 6mm 10mm !important;
     }
 
+    /* Page 4: Screen-only MMBPAY Beneficiaries & Expenditure */
+    .page.mmbpay-page {
+        height: auto !important;
+        min-height: auto !important;
+        padding: 8mm 12mm !important;
+    }
+
+    .mmbpay-title {
+        text-align: left;
+        font-size: 19px;
+        font-weight: bold;
+        margin: 4px 0 10px 0;
+    }
+
+    .mmbpay-sub-title {
+        text-align: left;
+        font-size: 18px;
+        font-weight: bold;
+        margin: 16px 0 10px 0;
+    }
+
+    .page.mmbpay-page table {
+        width: auto !important;
+        max-width: 100%;
+        margin: 0 0 8px 0 !important;
+        border-collapse: collapse;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .page.mmbpay-page th,
+    .page.mmbpay-page td {
+        width: auto !important;
+        border: 1px solid #000;
+        padding: 5px 10px !important;
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+        box-sizing: border-box;
+    }
+
+    .page.mmbpay-page th {
+        font-weight: bold;
+        background-color: #f9f9f9;
+    }
+
+    .page.mmbpay-page input[type="number"] {
+        width: 72px !important;
+        min-width: 56px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        padding: 4px 6px;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: center;
+        background-color: #fff8dc;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
     .page-content {
         display: flex;
         flex-direction: column;
@@ -111,15 +172,15 @@
         margin-bottom: 4px;
     }
 
-    .page:not(.register-page) table {
+    .page:not(.register-page):not(.mmbpay-page) table {
         width: 100%;
         border-collapse: collapse;
         margin-bottom: 6px;
         font-size: 14px;
     }
 
-    .page:not(.register-page) th, 
-    .page:not(.register-page) td {
+    .page:not(.register-page):not(.mmbpay-page) th, 
+    .page:not(.register-page):not(.mmbpay-page) td {
         border: 1px solid #000;
         padding: 6px 5px;
         text-align: left;
@@ -127,7 +188,7 @@
         line-height: 1.4;
     }
 
-    .page:not(.register-page) th {
+    .page:not(.register-page):not(.mmbpay-page) th {
         font-weight: bold;
         background-color: #f9f9f9;
         text-align: left;
@@ -177,8 +238,8 @@
         line-height: 1.5;
     }
 
-    .page:not(.register-page) input[type="text"], 
-    .page:not(.register-page) select {
+    .page:not(.register-page):not(.mmbpay-page) input[type="text"], 
+    .page:not(.register-page):not(.mmbpay-page) select {
         width: 100%;
         box-sizing: border-box;
         border: 1px solid #ccc;
@@ -192,7 +253,7 @@
         appearance: none;
     }
 
-    .page:not(.register-page) input[type="number"] {
+    .page:not(.register-page):not(.mmbpay-page) input[type="number"] {
         width: 100%;
         box-sizing: border-box;
         border: 1px solid #ccc;
@@ -256,6 +317,13 @@
         user-select: none;
     }
 
+    .mmbpay-date-field {
+        width: 96px !important;
+        min-width: 84px;
+        min-height: 24px;
+        padding: 3px 6px;
+    }
+
     .date-field:focus,
     .date-field.active-date {
         background-color: #fff3b0;
@@ -273,6 +341,10 @@
     #mm_pre_exp, #mm_pri_exp,
     #select_month, #insp_smc {
         background-color: #d4edda !important;
+    }
+
+    #mm_wk_pri {
+        background-color: #fff8dc !important;
     }
 
     .month-year-container {
@@ -316,7 +388,7 @@
     .text-left { text-align: left !important; }
     .text-center, input.text-center { text-align: center !important; }
     .text-right, input.text-right { text-align: right !important; padding-right: 6px !important; }
-    .text-red, input.text-red { color: #d9534f; font-weight: bold; }
+    .text-red, input.text-red, td.text-red { color: #d9534f !important; font-weight: bold; }
 
     .signatures {
         margin-top: 130px;
@@ -425,13 +497,24 @@
         justify-content: center;
     }
 
+    .dp-day-btn.today {
+        border: 1.5px solid #007bff !important;
+        background-color: #cce5ff !important;
+        color: #004085 !important;
+    }
+
     .dp-day-btn:hover {
         background: #dbeafe;
     }
 
+    .dp-day-btn.today:hover {
+        background-color: #b8daff !important;
+    }
+
     .dp-day-btn.selected {
-        background: #1b365d;
-        color: #fff;
+        background: #1b365d !important;
+        color: #fff !important;
+        border-color: #1b365d !important;
     }
 
     .dp-day-btn.empty {
@@ -469,10 +552,6 @@
         color: #0f172a;
     }
 
-    .print-only {
-        display: none;
-    }
-
     @media print {
         @page {
             size: A4 portrait;
@@ -485,11 +564,8 @@
         }
         .toolbar,
         .date-picker-backdrop,
-        .no-print {
+        .page.mmbpay-page {
             display: none !important;
-        }
-        .print-only {
-            display: inline;
         }
         .page {
             box-shadow: none;
@@ -757,22 +833,22 @@
                     <tr>
                         <th class="text-left">Pre-Primary</th>
                         <td><input type="number" id="mm_stud_pre" value="3" class="text-center"></td>
-                        <td><input type="number" step="0.1" id="mm_wk_pre" value="4.5" class="text-center" oninput="syncMMWeeksFromPre(this.value, true)"></td>
+                        <td><input type="number" step="0.5" id="mm_wk_pre" value="0" class="text-center" oninput="document.getElementById('mm_wk_pri').value = this.value; calcMMBPAY(); saveFormData();"></td>
                         <td><input type="number" step="0.01" id="mm_pre_open" value="648.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pre_rec" value="0.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pre_tot" class="calc-field fmt-2 text-right" readonly value="648.00"></td>
-                        <td><input type="number" step="0.01" id="mm_pre_exp" value="189.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
-                        <td><input type="number" step="0.01" id="mm_pre_close" class="calc-field fmt-2 text-right" readonly value="459.00"></td>
+                        <td><input type="number" step="0.01" id="mm_pre_exp" value="0.00" class="fmt-2 text-right" oninput="calcMMBPAY(); saveFormData();"></td>
+                        <td><input type="number" step="0.01" id="mm_pre_close" class="calc-field fmt-2 text-right" readonly value="648.00"></td>
                     </tr>
                     <tr>
                         <th class="text-left">Primary</th>
                         <td><input type="number" id="mm_stud_pri" value="16" class="text-center"></td>
-                        <td><input type="number" step="0.1" id="mm_wk_pri" value="4.5" class="text-center" oninput="calcMMBPAY(); saveFormData();"></td>
+                        <td><input type="number" step="0.5" id="mm_wk_pri" value="0" class="text-center" oninput="calcMMBPAY(); saveFormData();"></td>
                         <td><input type="number" step="0.01" id="mm_pri_open" value="2137.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pri_rec" value="0.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
                         <td><input type="number" step="0.01" id="mm_pri_tot" class="calc-field fmt-2 text-right" readonly value="2137.00"></td>
-                        <td><input type="number" step="0.01" id="mm_pri_exp" value="952.00" class="fmt-2 text-right" oninput="calcMMBPAY()"></td>
-                        <td><input type="number" step="0.01" id="mm_pri_close" class="calc-field fmt-2 text-right" readonly value="1185.00"></td>
+                        <td><input type="number" step="0.01" id="mm_pri_exp" value="0.00" class="fmt-2 text-right" oninput="calcMMBPAY(); saveFormData();"></td>
+                        <td><input type="number" step="0.01" id="mm_pri_close" class="calc-field fmt-2 text-right" readonly value="2137.00"></td>
                     </tr>
                 </tbody>
             </table>
@@ -909,9 +985,9 @@
                         <th rowspan="2" class="text-left" style="width: 12%;">Wing</th>
                         <th colspan="2" class="text-center" style="width: 18%;">Health checkup carried out<br>(No. of students)</th>
                         <th rowspan="2" class="text-center" style="width: 18%;">Date of Health Checkup</th>
-                        <th colspan="2" class="text-center" style="width: 16%;">IFA Tablets<br>(No. of students<span class="no-print"> aged 6-18 years</span> covered)</th>
-                        <th colspan="2" class="text-center" style="width: 18%;">Deworming tablets<br>(No. of students <span class="no-print">aged 2-19 years </span>covered)</th>
-                        <th colspan="2" class="text-center" style="width: 18%;">No. of students<span class="no-print"> (aged 2-5 years)</span> received Vitamin A supplementation</th>
+                        <th colspan="2" class="text-center" style="width: 16%;">IFA Tablets<br>(No. of students covered)</th>
+                        <th colspan="2" class="text-center" style="width: 18%;">Deworming tablets<br>(No. of students covered)</th>
+                        <th colspan="2" class="text-center" style="width: 18%;">No. of children received Vitamin A supplementation</th>
                     </tr>
                     <tr>
                         <th class="text-center">Boys</th>
@@ -1130,6 +1206,52 @@
         </table>
     </div>
 </div>
+
+<!-- PAGE 4 (Screen-only MMBPAY Beneficiaries & Expenditure Page) -->
+<div class="page mmbpay-page">
+    <div style="width: 100%;">
+        <div class="mmbpay-title">MMBPAY Beneficiaries</div>
+        <table id="mmbpayBeneficiariesTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Pre-Primary</th>
+                    <th>Primary</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody id="mmbpayBeneficiariesBody"></tbody>
+            <tfoot>
+                <tr>
+                    <td class="text-red" style="font-weight: bold;">Total</td>
+                    <td id="mmb_ben_tot_pre" class="text-red" style="font-weight: bold;">0</td>
+                    <td id="mmb_ben_tot_pri" class="text-red" style="font-weight: bold;">0</td>
+                    <td id="mmb_ben_tot_all" class="text-red" style="font-weight: bold;">0</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="mmbpay-sub-title">MMBPAY Expenditure</div>
+        <table id="mmbpayExpenditureTable">
+            <thead>
+                <tr>
+                    <th>No. of Weeks</th>
+                    <th>Pre-Primary</th>
+                    <th>Primary</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td id="mmb_exp_weeks" style="font-weight: bold;">0</td>
+                    <td id="mmb_exp_pre" style="font-weight: bold;">0</td>
+                    <td id="mmb_exp_pri" style="font-weight: bold;">0</td>
+                    <td id="mmb_exp_tot" style="font-weight: bold;">0</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 </div>
 
 <!-- Date Picker Modal -->
@@ -1163,7 +1285,7 @@
         </div>
         <div class="dp-days" id="dpDaysGrid"></div>
         <div class="dp-footer">
-            <button type="button" class="dp-btn dp-dash" id="dpDashBtn" title="Set as -">-</button>
+            <button type="button" class="dp-btn dp-dash" id="dpDashBtn" title="Clear / Blank">Clear</button>
             <button type="button" class="dp-btn dp-close" id="dpCloseBtn">Close</button>
         </div>
     </div>
@@ -1171,6 +1293,7 @@
 
 <script>
     const STORAGE_KEY = 'MDCF_FORM_DATA_V1';
+    const MMBPAY_ROWS_COUNT = 10;
     const hcDateField = document.getElementById('hc_date');
     const dpModal = document.getElementById('datePickerModal');
     const dpCard = document.getElementById('datePickerCard');
@@ -1179,8 +1302,125 @@
     const dpDaysGrid = document.getElementById('dpDaysGrid');
     const dpDashBtn = document.getElementById('dpDashBtn');
     const dpCloseBtn = document.getElementById('dpCloseBtn');
+    const mmbBeneficiariesBody = document.getElementById('mmbpayBeneficiariesBody');
 
     let activeDateField = null;
+
+    function syncMMBPAYTableWidths() {
+        const benTable = document.getElementById('mmbpayBeneficiariesTable');
+        const expTable = document.getElementById('mmbpayExpenditureTable');
+        if (!benTable || !expTable) return;
+
+        const benHeaderCells = benTable.querySelectorAll('thead th');
+        const expHeaderCells = expTable.querySelectorAll('thead th');
+        const expBodyCells = expTable.querySelectorAll('tbody td');
+        if (benHeaderCells.length !== 4 || expHeaderCells.length !== 4 || expBodyCells.length !== 4) return;
+
+        expHeaderCells.forEach(cell => {
+            cell.style.width = '';
+            cell.style.minWidth = '';
+            cell.style.maxWidth = '';
+        });
+        expBodyCells.forEach(cell => {
+            cell.style.width = '';
+            cell.style.minWidth = '';
+            cell.style.maxWidth = '';
+        });
+        expTable.style.width = '';
+
+        const widths = Array.from(benHeaderCells).map(th => Math.ceil(th.getBoundingClientRect().width));
+        const totalWidth = widths.reduce((sum, w) => sum + w, 0);
+
+        if (totalWidth > 0) {
+            expTable.style.setProperty('width', `${totalWidth}px`, 'important');
+            widths.forEach((w, idx) => {
+                expHeaderCells[idx].style.setProperty('width', `${w}px`, 'important');
+                expHeaderCells[idx].style.setProperty('min-width', `${w}px`, 'important');
+                expHeaderCells[idx].style.setProperty('max-width', `${w}px`, 'important');
+
+                expBodyCells[idx].style.setProperty('width', `${w}px`, 'important');
+                expBodyCells[idx].style.setProperty('min-width', `${w}px`, 'important');
+                expBodyCells[idx].style.setProperty('max-width', `${w}px`, 'important');
+            });
+        }
+    }
+
+    function attachDateFieldEvents(field) {
+        if (!field || field.dataset.dpBound === '1') return;
+        field.dataset.dpBound = '1';
+        field.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openDatePicker(field);
+        });
+        field.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openDatePicker(field);
+            }
+        });
+    }
+
+    function buildMMBPAYBeneficiaryRows() {
+        if (!mmbBeneficiariesBody) return;
+        mmbBeneficiariesBody.innerHTML = '';
+        for (let i = 0; i < MMBPAY_ROWS_COUNT; i++) {
+            const tr = document.createElement('tr');
+
+            const tdDate = document.createElement('td');
+            const dateSpan = document.createElement('span');
+            dateSpan.className = 'date-field mmbpay-date-field mmb-ben-date';
+            dateSpan.id = `mmb_ben_date_${i}`;
+            dateSpan.dataset.date = '';
+            dateSpan.tabIndex = 0;
+            dateSpan.setAttribute('role', 'button');
+            dateSpan.setAttribute('aria-label', `MMBPAY Beneficiary Date Row ${i + 1}`);
+            dateSpan.textContent = '';
+            attachDateFieldEvents(dateSpan);
+            tdDate.appendChild(dateSpan);
+
+            const tdPre = document.createElement('td');
+            const inputPre = document.createElement('input');
+            inputPre.type = 'number';
+            inputPre.inputMode = 'numeric';
+            inputPre.min = '0';
+            inputPre.step = '1';
+            inputPre.className = 'mmb-ben-pre text-center';
+            inputPre.id = `mmb_ben_pre_${i}`;
+            inputPre.addEventListener('input', () => {
+                calcMMBPAYBeneficiaries(true);
+                saveFormData();
+            });
+            tdPre.appendChild(inputPre);
+
+            const tdPri = document.createElement('td');
+            const inputPri = document.createElement('input');
+            inputPri.type = 'number';
+            inputPri.inputMode = 'numeric';
+            inputPri.min = '0';
+            inputPri.step = '1';
+            inputPri.className = 'mmb-ben-pri text-center';
+            inputPri.id = `mmb_ben_pri_${i}`;
+            inputPri.addEventListener('input', () => {
+                calcMMBPAYBeneficiaries(true);
+                saveFormData();
+            });
+            tdPri.appendChild(inputPri);
+
+            const tdTot = document.createElement('td');
+            tdTot.id = `mmb_ben_tot_${i}`;
+            tdTot.className = 'mmb-ben-row-tot';
+            tdTot.style.fontWeight = 'bold';
+            tdTot.textContent = '';
+
+            tr.appendChild(tdDate);
+            tr.appendChild(tdPre);
+            tr.appendChild(tdPri);
+            tr.appendChild(tdTot);
+            mmbBeneficiariesBody.appendChild(tr);
+        }
+    }
+
+    buildMMBPAYBeneficiaryRows();
 
     for (let y = 1995; y <= 2045; y++) {
         const opt = document.createElement('option');
@@ -1205,19 +1445,114 @@
         return `${d}/${m}/${y}`;
     }
 
+    function isBlankDateField(field) {
+        return !!(field && field.classList.contains('mmbpay-date-field'));
+    }
+
     function setFieldDate(field, isoStr, shouldSave = true) {
         if (!field) return;
         const cleanIso = isoStr && /^\d{4}-\d{2}-\d{2}$/.test(isoStr) ? isoStr : '';
         field.dataset.date = cleanIso;
-        field.textContent = cleanIso ? formatDisplayDate(cleanIso) : '-';
+        field.textContent = cleanIso ? formatDisplayDate(cleanIso) : (isBlankDateField(field) ? '' : '-');
         if (shouldSave) saveFormData();
     }
 
     function setFieldDash(field, shouldSave = true) {
         if (!field) return;
         field.dataset.date = '';
-        field.textContent = '-';
+        field.textContent = isBlankDateField(field) ? '' : '-';
         if (shouldSave) saveFormData();
+    }
+
+    function clearMMBPAYBeneficiariesTable() {
+        for (let i = 0; i < MMBPAY_ROWS_COUNT; i++) {
+            const dEl = document.getElementById(`mmb_ben_date_${i}`);
+            const preEl = document.getElementById(`mmb_ben_pre_${i}`);
+            const priEl = document.getElementById(`mmb_ben_pri_${i}`);
+            const rowTotEl = document.getElementById(`mmb_ben_tot_${i}`);
+
+            if (dEl) setFieldDash(dEl, false);
+            if (preEl) preEl.value = '';
+            if (priEl) priEl.value = '';
+            if (rowTotEl) rowTotEl.textContent = '';
+        }
+
+        const totPreEl = document.getElementById('mmb_ben_tot_pre');
+        const totPriEl = document.getElementById('mmb_ben_tot_pri');
+        const totAllEl = document.getElementById('mmb_ben_tot_all');
+        if (totPreEl) totPreEl.textContent = '0';
+        if (totPriEl) totPriEl.textContent = '0';
+        if (totAllEl) totAllEl.textContent = '0';
+        syncMMBPAYTableWidths();
+    }
+
+    function calcMMBPAYBeneficiaries(syncToSec5 = true) {
+        let sumPre = 0;
+        let sumPri = 0;
+        let filledRowsCount = 0;
+
+        for (let i = 0; i < MMBPAY_ROWS_COUNT; i++) {
+            const preEl = document.getElementById(`mmb_ben_pre_${i}`);
+            const priEl = document.getElementById(`mmb_ben_pri_${i}`);
+            const rowTotEl = document.getElementById(`mmb_ben_tot_${i}`);
+
+            const preRaw = preEl ? preEl.value.trim() : '';
+            const priRaw = priEl ? priEl.value.trim() : '';
+
+            const preVal = preRaw !== '' ? (parseFloat(preRaw) || 0) : 0;
+            const priVal = priRaw !== '' ? (parseFloat(priRaw) || 0) : 0;
+
+            const hasBenEntry = preRaw !== '' || priRaw !== '';
+            if (hasBenEntry) {
+                filledRowsCount++;
+            }
+
+            if (rowTotEl) {
+                rowTotEl.textContent = hasBenEntry ? String(preVal + priVal) : '';
+            }
+
+            sumPre += preVal;
+            sumPri += priVal;
+        }
+
+        const totalAll = sumPre + sumPri;
+        const weeksVal = filledRowsCount / 2;
+        const expPreVal = sumPre * 7;
+        const expPriVal = sumPri * 7;
+        const expTotVal = expPreVal + expPriVal;
+
+        const totPreEl = document.getElementById('mmb_ben_tot_pre');
+        const totPriEl = document.getElementById('mmb_ben_tot_pri');
+        const totAllEl = document.getElementById('mmb_ben_tot_all');
+
+        if (totPreEl) totPreEl.textContent = String(sumPre);
+        if (totPriEl) totPriEl.textContent = String(sumPri);
+        if (totAllEl) totAllEl.textContent = String(totalAll);
+
+        const expWeeksEl = document.getElementById('mmb_exp_weeks');
+        const expPreEl = document.getElementById('mmb_exp_pre');
+        const expPriEl = document.getElementById('mmb_exp_pri');
+        const expTotEl = document.getElementById('mmb_exp_tot');
+
+        if (expWeeksEl) expWeeksEl.textContent = String(weeksVal);
+        if (expPreEl) expPreEl.textContent = String(expPreVal);
+        if (expPriEl) expPriEl.textContent = String(expPriVal);
+        if (expTotEl) expTotEl.textContent = String(expTotVal);
+
+        if (syncToSec5) {
+            const mmWkPreEl = document.getElementById('mm_wk_pre');
+            const mmWkPriEl = document.getElementById('mm_wk_pri');
+            if (mmWkPreEl) mmWkPreEl.value = String(weeksVal);
+            if (mmWkPriEl) mmWkPriEl.value = String(weeksVal);
+
+            const mmPreExpEl = document.getElementById('mm_pre_exp');
+            const mmPriExpEl = document.getElementById('mm_pri_exp');
+            if (mmPreExpEl) mmPreExpEl.value = expPreVal.toFixed(2);
+            if (mmPriExpEl) mmPriExpEl.value = expPriVal.toFixed(2);
+        }
+
+        calcMMBPAY();
+        syncMMBPAYTableWidths();
     }
 
     function positionDatePicker(field) {
@@ -1252,7 +1587,8 @@
         const month = parseInt(dpMonthSelect.value, 10);
         const firstDay = new Date(year, month, 1).getDay();
         const totalDays = new Date(year, month + 1, 0).getDate();
-        const selectedIso = activeDateField ? activeDateField.dataset.date : '';
+        const selectedIso = activeDateField ? (activeDateField.dataset.date || '') : '';
+        const todayIso = getTodayIso();
 
         for (let i = 0; i < firstDay; i++) {
             const blank = document.createElement('div');
@@ -1267,7 +1603,13 @@
 
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'dp-day-btn' + (selectedIso === iso ? ' selected' : '');
+            btn.className = 'dp-day-btn';
+            if (iso === todayIso) {
+                btn.classList.add('today');
+            }
+            if (selectedIso && selectedIso === iso) {
+                btn.classList.add('selected');
+            }
             btn.textContent = String(day);
 
             btn.addEventListener('click', (ev) => {
@@ -1288,17 +1630,24 @@
 
     function openDatePicker(field) {
         if (!field) return;
+        if (activeDateField && activeDateField !== field) {
+            activeDateField.classList.remove('active-date');
+        }
         activeDateField = field;
         field.classList.add('active-date');
 
-        let baseDate = new Date();
+        const now = new Date();
+        let baseYear = now.getFullYear();
+        let baseMonth = now.getMonth();
+
         if (field.dataset.date && /^\d{4}-\d{2}-\d{2}$/.test(field.dataset.date)) {
-            const [y, m, d] = field.dataset.date.split('-').map(Number);
-            baseDate = new Date(y, m - 1, d);
+            const [y, m] = field.dataset.date.split('-').map(Number);
+            baseYear = y;
+            baseMonth = m - 1;
         }
 
-        dpMonthSelect.value = String(baseDate.getMonth());
-        dpYearSelect.value = String(baseDate.getFullYear());
+        dpMonthSelect.value = String(baseMonth);
+        dpYearSelect.value = String(baseYear);
 
         dpModal.classList.add('open');
         dpModal.setAttribute('aria-hidden', 'false');
@@ -1335,23 +1684,15 @@
 
     window.addEventListener('resize', () => {
         if (activeDateField) positionDatePicker(activeDateField);
+        syncMMBPAYTableWidths();
     });
     window.addEventListener('scroll', () => {
         if (activeDateField) positionDatePicker(activeDateField);
     }, true);
 
-    if (hcDateField) {
-        hcDateField.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            openDatePicker(hcDateField);
-        });
-        hcDateField.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                openDatePicker(hcDateField);
-            }
-        });
-    }
+    document.querySelectorAll('.date-field').forEach((field) => {
+        attachDateFieldEvents(field);
+    });
 
     function syncMealDays(val, shouldSave = true) {
         const daysPri = document.getElementById('days_pri');
@@ -1365,15 +1706,6 @@
         calcFoodGrains();
         calcMaterialCost();
         updateRegisterSummary();
-        if (shouldSave) saveFormData();
-    }
-
-    function syncMMWeeksFromPre(val, shouldSave = true) {
-        const mmWkPri = document.getElementById('mm_wk_pri');
-        if (mmWkPri) {
-            mmWkPri.value = val;
-        }
-        calcMMBPAY();
         if (shouldSave) saveFormData();
     }
 
@@ -1469,6 +1801,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         loadFormData();
         updateAllCookDropdowns();
+        syncMMBPAYTableWidths();
 
         window.addEventListener('beforeprint', () => {
             const m = document.getElementById('select_month').value;
@@ -1484,18 +1817,23 @@
 
         document.body.addEventListener('blur', (e) => {
             if (e.target.tagName === 'INPUT' && e.target.type === 'number' && !e.target.readOnly) {
-                let val = parseFloat(e.target.value);
-                if (!isNaN(val)) {
-                    if (e.target.classList.contains('fmt-3')) {
-                        e.target.value = val.toFixed(3);
-                    } else if (e.target.classList.contains('fmt-2')) {
-                        e.target.value = val.toFixed(2);
+                if (e.target.classList.contains('mmb-ben-pre') || e.target.classList.contains('mmb-ben-pri')) {
+                    calcMMBPAYBeneficiaries(true);
+                } else {
+                    let val = parseFloat(e.target.value);
+                    if (!isNaN(val)) {
+                        if (e.target.classList.contains('fmt-3')) {
+                            e.target.value = val.toFixed(3);
+                        } else if (e.target.classList.contains('fmt-2')) {
+                            e.target.value = val.toFixed(2);
+                        }
                     }
                 }
             }
             updateAllCookDropdowns();
             saveFormData();
             updateRegisterSummary();
+            syncMMBPAYTableWidths();
         }, true);
 
         document.body.addEventListener('change', (e) => {
@@ -1503,6 +1841,7 @@
                 updateAllCookDropdowns();
                 saveFormData();
                 updateRegisterSummary();
+                syncMMBPAYTableWidths();
             }
         });
     });
@@ -1519,11 +1858,18 @@
             data.hc_date = hcDateField.dataset.date || '';
             data.hc_date_text = hcDateField.textContent.trim() || '-';
         }
+        const mmbDates = [];
+        for (let i = 0; i < MMBPAY_ROWS_COUNT; i++) {
+            const dEl = document.getElementById(`mmb_ben_date_${i}`);
+            mmbDates.push(dEl ? (dEl.dataset.date || '') : '');
+        }
+        data.mmb_ben_dates = mmbDates;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
 
     function loadFormData() {
         let hasSavedHcDate = false;
+        let hasBeneficiaryEntries = false;
         const savedData = localStorage.getItem(STORAGE_KEY);
         if (savedData) {
             try {
@@ -1532,7 +1878,7 @@
                 delete data.mm_stud_pre;
                 delete data.mm_stud_pri;
                 Object.keys(data).forEach(id => {
-                    if (id === 'hc_date' || id === 'hc_date_text') return;
+                    if (id === 'hc_date' || id === 'hc_date_text' || id === 'mmb_ben_dates') return;
                     const el = document.getElementById(id);
                     if (el && data[id] !== '') {
                         el.value = data[id];
@@ -1550,8 +1896,26 @@
                         setFieldDash(hcDateField, false);
                     }
                 }
+                if (Array.isArray(data.mmb_ben_dates)) {
+                    for (let i = 0; i < MMBPAY_ROWS_COUNT; i++) {
+                        const dEl = document.getElementById(`mmb_ben_date_${i}`);
+                        const iso = data.mmb_ben_dates[i] || '';
+                        if (dEl) {
+                            setFieldDate(dEl, iso, false);
+                        }
+                    }
+                }
             } catch (e) {
                 console.error("Error loading stored form data", e);
+            }
+        }
+
+        for (let i = 0; i < MMBPAY_ROWS_COUNT; i++) {
+            const preEl = document.getElementById(`mmb_ben_pre_${i}`);
+            const priEl = document.getElementById(`mmb_ben_pri_${i}`);
+            if ((preEl && preEl.value.trim() !== '') || (priEl && priEl.value.trim() !== '')) {
+                hasBeneficiaryEntries = true;
+                break;
             }
         }
 
@@ -1564,15 +1928,12 @@
             syncMealDays(daysPreEl.value, false);
         }
 
-        const mmWkPreEl = document.getElementById('mm_wk_pre');
-        if (mmWkPreEl) {
-            syncMMWeeksFromPre(mmWkPreEl.value, false);
-        }
-
+        calcMMBPAYBeneficiaries(hasBeneficiaryEntries);
         updateAllCookDropdowns();
         recalculateAll();
         syncMMStudentsFromEnrollment();
         updateRegisterSummary();
+        syncMMBPAYTableWidths();
     }
 
     function rollOverBalances() {
@@ -1605,8 +1966,11 @@
         document.getElementById('mm_pre_rec').value = (0).toFixed(2);
         document.getElementById('mm_pri_rec').value = (0).toFixed(2);
 
+        clearMMBPAYBeneficiariesTable();
+
         recalculateAll();
         saveFormData();
+        syncMMBPAYTableWidths();
     }
 
     function recalculateAll() {
