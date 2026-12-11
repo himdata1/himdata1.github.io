@@ -66,6 +66,22 @@
         background-color: #218838;
     }
 
+    .btn-clear-mmb {
+        background-color: #dc3545;
+        color: #fff;
+        border: none;
+        padding: 4px 10px;
+        font-size: 13px;
+        font-weight: bold;
+        border-radius: 4px;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .btn-clear-mmb:hover {
+        background-color: #b02a37;
+    }
+
     .page-container {
         display: flex;
         flex-direction: column;
@@ -98,11 +114,19 @@
         padding: 8mm 12mm !important;
     }
 
+    .mmbpay-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        margin: 4px 0 10px 0;
+    }
+
     .mmbpay-title {
         text-align: left;
         font-size: 19px;
         font-weight: bold;
-        margin: 4px 0 10px 0;
+        margin: 0;
     }
 
     .mmbpay-sub-title {
@@ -1210,7 +1234,10 @@
 <!-- PAGE 4 (Screen-only MMBPAY Beneficiaries & Expenditure Page) -->
 <div class="page mmbpay-page">
     <div style="width: 100%;">
-        <div class="mmbpay-title">MMBPAY Beneficiaries</div>
+        <div class="mmbpay-header-row">
+            <div class="mmbpay-title">MMBPAY Beneficiaries</div>
+            <button type="button" class="btn-clear-mmb" onclick="clearMMBPAYBeneficiariesOnly()">Clear</button>
+        </div>
         <table id="mmbpayBeneficiariesTable">
             <thead>
                 <tr>
@@ -1503,7 +1530,16 @@
         if (mmPreExpEl) mmPreExpEl.value = (0).toFixed(2);
         if (mmPriExpEl) mmPriExpEl.value = (0).toFixed(2);
 
+        calcMMBPAY();
         syncMMBPAYTableWidths();
+    }
+
+    function clearMMBPAYBeneficiariesOnly() {
+        if (!confirm("Are you sure you want to clear MMBPAY Beneficiaries and Expenditure?")) {
+            return;
+        }
+        clearMMBPAYBeneficiariesTable();
+        saveFormData();
     }
 
     function calcMMBPAYBeneficiaries(syncToSec5 = true) {
@@ -1985,8 +2021,6 @@
         document.getElementById('lpg_rec').value = (0).toFixed(2);
         document.getElementById('mm_pre_rec').value = (0).toFixed(2);
         document.getElementById('mm_pri_rec').value = (0).toFixed(2);
-
-        clearMMBPAYBeneficiariesTable();
 
         recalculateAll();
         saveFormData();
