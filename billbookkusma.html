@@ -126,14 +126,14 @@
         <h1 contenteditable="true" style="font-weight: bold; margin: 5px 0; font-size: 1em; text-decoration: underline;">Bill</h1>
         <div class="shop-name" contenteditable="true">KD Printing House</div>
         <p contenteditable="true">Deals in Colour &amp; B/W Document Printing, Scanning &amp; Lamination,<br>A4, 4"x6" and passport size Photos, Students ID Cards etc.</p>
-        <div class="address-text" contenteditable="true">Village Lower Majhetli, Post Office Pathiar,<div>District Kangra, (H.P.) PIN 176047</div></div>
+        <div class="address-text" contenteditable="true">Village Lower Majhetli, Post Office Pathiar,<div>District Kangra (H.P.) PIN 176047</div></div>
     </div>
 
     <div class="bill-meta">
-        <div>No. <input type="text" id="billNo" class="input-cell" value="149" oninput="adjustWidth(this)" style="width: 4.5ch;"></div>
+        <div>No. <input type="text" id="billNo" class="input-cell" value="154" oninput="adjustWidth(this)" style="width: 4.5ch;"></div>
         <div class="date-group">
             <span>Date:</span>
-            <input type="text" id="billDate" class="input-cell" value="24/08/2026" oninput="autoSlash(this); adjustWidth(this)" inputmode="numeric" style="width: 11.5ch;">
+            <input type="text" id="billDate" class="input-cell" value="16/12/2026" oninput="autoSlash(this); adjustWidth(this)" inputmode="numeric" style="width: 11.5ch;">
         </div>
     </div>
     
@@ -151,7 +151,7 @@
                 <th width="100">Amount</th>
             </tr>
         </thead>
-        <tbody id="itemsTable"><tr><td>1</td><td><div contenteditable="true" class="input-cell particulars-cell"></div></td><td><div style="display:flex;align-items:center;justify-content:center;"><input type="number" class="input-cell qty-input" style="width:45%;text-align:right;" oninput="calculate()"><select class="unit-select" style="width:45%;"><option value="Nos.">Nos.</option><option value="Boxes">Boxes</option><option value="Pcs.">Pcs.</option><option value="Pkts.">Pkts.</option><option value="Kg.">Kg.</option><option value="Ltr.">Ltr.</option></select></div></td><td><input type="number" class="input-cell rate-input" style="width:100%;text-align:center;" oninput="calculate()"></td><td><input type="text" class="input-cell" style="width:100%;text-align:center;" readonly=""></td></tr></tbody>
+        <tbody id="itemsTable"><tr><td>1</td><td><div contenteditable="true" class="input-cell particulars-cell"></div></td><td><div style="display:flex;align-items:center;justify-content:center;"><input type="number" class="input-cell qty-input" style="width:45%;text-align:right;" oninput="calculate()"><select class="unit-select" style="width:45%;"><option value="Pages">Pages</option><option value="Nos.">Nos.</option><option value="Boxes">Boxes</option><option value="Pcs.">Pcs.</option><option value="Pkts.">Pkts.</option><option value="Kg.">Kg.</option><option value="Ltr.">Ltr.</option></select></div></td><td><input type="number" class="input-cell rate-input" style="width:100%;text-align:center;" oninput="calculate()"></td><td><input type="text" class="input-cell" style="width:100%;text-align:center;" readonly=""></td></tr></tbody>
     </table>
 
     <div class="no-print row-controls-left">
@@ -173,7 +173,7 @@
 
     <div class="footer-bottom">
         <div class="signature-box">
-            <div contenteditable="true" style="font-weight: bold; margin-bottom: 30px;"><b>For&nbsp;</b> Kusma Devi</div>
+            <div contenteditable="true" style="font-weight: bold; margin-bottom: 30px;"><b>For&nbsp;</b> KD Printing House</div>
             <div class="sig-line"></div>
             <span>Authorised Signatory</span>
         </div>
@@ -183,24 +183,87 @@
 <div class="no-print" id="history" style="margin-top: 20px;">
     <div class="history-section">
         <h3>📋 Saved History (Sorted by Bill No.)</h3>
-        <div id="historyList"></div>
+        <div id="historyList"><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(20)" style="flex-grow:1; cursor:pointer;"><b>#153</b> - SMC GPS Chhughera (U) (16/12/2026) (Rs. 270.00)</div>
+                <button onclick="moveToTrash(20)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(19)" style="flex-grow:1; cursor:pointer;"><b>#152</b> - SMC GPS Chambi (20/11/2026) (Rs. 192.00)</div>
+                <button onclick="moveToTrash(19)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(18)" style="flex-grow:1; cursor:pointer;"><b>#151</b> - SMC GPS Pathiar (20/11/2026) (Rs. 498.00)</div>
+                <button onclick="moveToTrash(18)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(17)" style="flex-grow:1; cursor:pointer;"><b>#150</b> - SMC GPS Kasba Pathiar (U) (17/11/2026) (Rs. 396.00)</div>
+                <button onclick="moveToTrash(17)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(16)" style="flex-grow:1; cursor:pointer;"><b>#149</b> - SMC GPS Chhughera (U) (15/11/2026) (Rs. 270.00)</div>
+                <button onclick="moveToTrash(16)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(15)" style="flex-grow:1; cursor:pointer;"><b>#148</b> - SMC GPS Chhughera (24/08/2026) (Rs. 270.00)</div>
+                <button onclick="moveToTrash(15)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(14)" style="flex-grow:1; cursor:pointer;"><b>#147</b> - SMC GPS Chhughera (08/06/2026) (Rs. 270.00)</div>
+                <button onclick="moveToTrash(14)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(13)" style="flex-grow:1; cursor:pointer;"><b>#146</b> - SMC GPS Chambi (23/02/2026) (Rs. 375.00)</div>
+                <button onclick="moveToTrash(13)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(12)" style="flex-grow:1; cursor:pointer;"><b>#145</b> - SMC GPS Pathiar (12/01/2026) (Rs. 375.00)</div>
+                <button onclick="moveToTrash(12)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(11)" style="flex-grow:1; cursor:pointer;"><b>#144</b> - GPS Lakha Mandal (12/01/2026) (Rs. 375.00)</div>
+                <button onclick="moveToTrash(11)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(10)" style="flex-grow:1; cursor:pointer;"><b>#143</b> - SMC GPS Sukrehar (12/01/2026) (Rs. 375.00)</div>
+                <button onclick="moveToTrash(10)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(9)" style="flex-grow:1; cursor:pointer;"><b>#142</b> - SMC GPS Sukrehar (01/07/2025) (Rs. 27.00)</div>
+                <button onclick="moveToTrash(9)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(8)" style="flex-grow:1; cursor:pointer;"><b>#141</b> - SMC GPS Chambi (01/07/2025) (Rs. 192.00)</div>
+                <button onclick="moveToTrash(8)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(7)" style="flex-grow:1; cursor:pointer;"><b>#140</b> - SMC GPS Kasba Pathiar (01/07/2025) (Rs. 528.00)</div>
+                <button onclick="moveToTrash(7)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(6)" style="flex-grow:1; cursor:pointer;"><b>#139</b> - SMC GPS Khatehr (25/06/2025) (Rs. 225.00)</div>
+                <button onclick="moveToTrash(6)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(5)" style="flex-grow:1; cursor:pointer;"><b>#138</b> - SMC GPS Dadh (17/05/2025) (Rs. 390.00)</div>
+                <button onclick="moveToTrash(5)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(4)" style="flex-grow:1; cursor:pointer;"><b>#137</b> - SMC GPS Kasba Pathiar (10/52/0256) (Rs. 474.00)</div>
+                <button onclick="moveToTrash(4)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(3)" style="flex-grow:1; cursor:pointer;"><b>#136</b> - SMC GPS Lakha Mandal (16/05/2025) (Rs. 234.00)</div>
+                <button onclick="moveToTrash(3)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(2)" style="flex-grow:1; cursor:pointer;"><b>#135</b> - SMC GPS Sukrehar (16/05/2025) (Rs. 270.00)</div>
+                <button onclick="moveToTrash(2)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(1)" style="flex-grow:1; cursor:pointer;"><b>#134</b> - SMC GPS Khatehr (16/05/2025) (Rs. 225.00)</div>
+                <button onclick="moveToTrash(1)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div><div style="background:white; padding:10px; margin-bottom:5px; border-left:5px solid #4527a0; display:flex; justify-content:space-between; align-items:center;">
+                <div onclick="loadBill(0)" style="flex-grow:1; cursor:pointer;"><b>#133</b> - SMC GPS Chambi (16/05/2025) (Rs. 192.00)</div>
+                <button onclick="moveToTrash(0)" style="background:#ff5252; color:white; border:none; padding:5px 12px; border-radius:3px; cursor:pointer; font-size:inherit;">Delete</button>
+            </div></div>
         <button class="btn-danger-all" onclick="deleteAllHistory()">🗑️ Move All to Trash</button>
     </div>
 
     <div class="trash-section">
         <h3>🗑️ Trash Bin (Deleted Bills)</h3>
         <div id="trashList"></div>
-        <button class="btn-empty-trash" id="emptyTrashBtn" onclick="emptyTrashOnly()" style="display: block;">🧹 Empty Trash Bin</button>
-        <button class="btn-restore" id="restoreAllBtn" onclick="restoreAllTrash()" style="display: block; width: 100%; margin-top: 10px; padding: 12px; font-weight: bold;">🔄 Restore All to History</button>
+        <button class="btn-empty-trash" id="emptyTrashBtn" onclick="emptyTrashOnly()" style="display: none;">🧹 Empty Trash Bin</button>
+        <button class="btn-restore" id="restoreAllBtn" onclick="restoreAllTrash()" style="display: none; width: 100%; margin-top: 10px; padding: 12px; font-weight: bold;">🔄 Restore All to History</button>
     </div>
 </div>
 
 <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwePg_-5S2nDdPMfXN28gIVxQGZoJvH12InRXNTZEVJR58oqHl5nM1QsYt7Z0dcR6L3-Q/exec";
 
-    let masterData = [{"id":1787581741662,"no":"133","date":"16/05/2025","name":"SMC GPS Chambi","items":[{"desc":"Fa1 Question Paper Printing","qty":"64","unit":"Nos.","rate":3,"amt":192}],"total":"192.00"},{"id":1787581741663,"no":"134","date":"16/05/2025","name":"SMC GPS Khatehr U","items":[{"desc":"FA1 Question Paper Printing","qty":"74","unit":"Nos.","rate":3,"amt":222}],"total":"222.00"},{"id":1787581741664,"no":"135","date":"16/05/2025","name":"SMC GPS Sukrehar","items":[{"desc":"FA1 Question Paper Printing","qty":"90","unit":"Nos.","rate":3,"amt":270}],"total":"270.00"},{"id":1787581741665,"no":"136","date":"16/05/2025","name":"SMC GPS Lakha Mandal","items":[{"desc":"FA1 Question Paper Printing","qty":"78","unit":"Nos.","rate":3,"amt":234}],"total":"234.00"},{"id":1787581741666,"no":"137","date":"10/52/0256","name":"SMC GPS Kasba Pathiar","items":[{"desc":"FA1 Question Paper Printing","qty":"158","unit":"Nos.","rate":3,"amt":474}],"total":"474.00"},{"id":1787581741667,"no":"138","date":"17/05/2025","name":"SMC GPS Dadh","items":[{"desc":"FA1 Question Paper Printing","qty":"130","unit":"Nos.","rate":3,"amt":390}],"total":"390.00"},{"id":1787581741668,"no":"139","date":"25/06/2025","name":"SMC GPS Khatehr U","items":[{"desc":"FA2 Question Paper Printing","qty":"74","unit":"Nos.","rate":3,"amt":222}],"total":"222.00"},{"id":1787581741669,"no":"140","date":"01/07/2025","name":"SMC GPS Kasba Pathiar","items":[{"desc":"FA2 Question Paper Printing","qty":"176","unit":"Nos.","rate":3,"amt":528}],"total":"528.00"},{"id":1787581741670,"no":"141","date":"01/07/2025","name":"SMC GPS Chambi","items":[{"desc":"FA2 Question Paper Printing","qty":"64","unit":"Nos.","rate":3,"amt":192}],"total":"192.00"},{"id":1787581741671,"no":"142","date":"01/07/2025","name":"SMC GPS Sukrehar","items":[{"desc":"PM Poshan MDCF Printing","qty":"9","unit":"Nos.","rate":3,"amt":27}],"total":"27.00"},{"id":1787581741672,"no":"143","date":"12/01/2026","name":"SMC GPS Sukrehar","items":[{"desc":"Pre-Primary Advertising Pumphlets Coloured","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741673,"no":"144","date":"12/01/2026","name":"GPS Lakha Mandal","items":[{"desc":"Pre-Primary Advertising Pumphlets Coloured","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741674,"no":"145","date":"12/01/2026","name":"SMC GPS Pathiar","items":[{"desc":"Pre-primary Advertising Pumphlets Coloured","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741675,"no":"146","date":"23/02/2026","name":"SMC GPS Chambi","items":[{"desc":"Pre-primary Coloured Advertising Pumphlets","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741676,"no":"147","date":"08/06/2026","name":"SMC GPS Chhughera","items":[{"desc":"FA1 Question Paper Printing","qty":"78","unit":"Nos.","rate":3,"amt":234}],"total":"234.00"},{"id":1787581741677,"no":"148","date":"24/08/2026","name":"GPS Chhughera","items":[{"desc":"FA-2 Question Paper Printing","qty":"78","unit":"Nos.","rate":3,"amt":234}],"total":"234.00"}]; 
-    let trashData = [{"id":1787586763600,"no":"149","date":"24/08/2026","name":"Narender Kumar","shopName":"Kusma Devi","items":[{"desc":"Abc","qty":"333","unit":"Nos.","rate":"66","amt":"21978.00"}],"total":"21978.00"}];
-    let deletedNos = ["151","150","10/52/0256","2025-05-15T18:30:00.000Z","2025-05-16T18:30:00.000Z","2025-06-24T18:30:00.000Z","2025-06-30T18:30:00.000Z","2026-08-23T18:30:00.000Z","2026-01-11T18:30:00.000Z","2026-02-22T18:30:00.000Z","2026-06-07T18:30:00.000Z","149"];
+    let masterData = [{"id":1787581741662,"no":"133","date":"16/05/2025","name":"SMC GPS Chambi","items":[{"desc":"Fa1 Question Paper Printing","qty":"64","unit":"Nos.","rate":3,"amt":192}],"total":"192.00"},{"id":1795942076045,"no":"134","date":"16/05/2025","name":"SMC GPS Khatehr","shopName":"KD Printing House","items":[{"desc":"FA1 Question Paper Printing","qty":"75","unit":"Nos.","rate":"3","amt":"225.00"}],"total":"225.00"},{"id":1787581741664,"no":"135","date":"16/05/2025","name":"SMC GPS Sukrehar","items":[{"desc":"FA1 Question Paper Printing","qty":"90","unit":"Nos.","rate":3,"amt":270}],"total":"270.00"},{"id":1787581741665,"no":"136","date":"16/05/2025","name":"SMC GPS Lakha Mandal","items":[{"desc":"FA1 Question Paper Printing","qty":"78","unit":"Nos.","rate":3,"amt":234}],"total":"234.00"},{"id":1787581741666,"no":"137","date":"10/52/0256","name":"SMC GPS Kasba Pathiar","items":[{"desc":"FA1 Question Paper Printing","qty":"158","unit":"Nos.","rate":3,"amt":474}],"total":"474.00"},{"id":1787581741667,"no":"138","date":"17/05/2025","name":"SMC GPS Dadh","items":[{"desc":"FA1 Question Paper Printing","qty":"130","unit":"Nos.","rate":3,"amt":390}],"total":"390.00"},{"id":1795940578302,"no":"139","date":"25/06/2025","name":"SMC GPS Khatehr","shopName":"KD Printing House","items":[{"desc":"FA2 Question Paper Printing","qty":"75","unit":"Nos.","rate":"3","amt":"225.00"}],"total":"225.00"},{"id":1787581741669,"no":"140","date":"01/07/2025","name":"SMC GPS Kasba Pathiar","items":[{"desc":"FA2 Question Paper Printing","qty":"176","unit":"Nos.","rate":3,"amt":528}],"total":"528.00"},{"id":1787581741670,"no":"141","date":"01/07/2025","name":"SMC GPS Chambi","items":[{"desc":"FA2 Question Paper Printing","qty":"64","unit":"Nos.","rate":3,"amt":192}],"total":"192.00"},{"id":1787581741671,"no":"142","date":"01/07/2025","name":"SMC GPS Sukrehar","items":[{"desc":"PM Poshan MDCF Printing","qty":"9","unit":"Nos.","rate":3,"amt":27}],"total":"27.00"},{"id":1787581741672,"no":"143","date":"12/01/2026","name":"SMC GPS Sukrehar","items":[{"desc":"Pre-Primary Advertising Pumphlets Coloured","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741673,"no":"144","date":"12/01/2026","name":"GPS Lakha Mandal","items":[{"desc":"Pre-Primary Advertising Pumphlets Coloured","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741674,"no":"145","date":"12/01/2026","name":"SMC GPS Pathiar","items":[{"desc":"Pre-primary Advertising Pumphlets Coloured","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741675,"no":"146","date":"23/02/2026","name":"SMC GPS Chambi","items":[{"desc":"Pre-primary Coloured Advertising Pumphlets","qty":"25","unit":"Nos.","rate":15,"amt":375}],"total":"375.00"},{"id":1787581741676,"no":"147","date":"08/06/2026","name":"SMC GPS Chhughera","shopName":"KD Printing House","items":[{"desc":"FA1 Question Paper Printing","qty":"90","unit":"Nos.","rate":"3","amt":"270.00"}],"total":"270.00"},{"id":1794795917152,"no":"148","date":"24/08/2026","name":"SMC GPS Chhughera","shopName":"KD Printing House","items":[{"desc":"FA-2 Question Paper Printing","qty":"90","unit":"Nos.","rate":"3","amt":"270.00"}],"total":"270.00"},{"id":1795961906117,"no":"149","date":"15/11/2026","name":"SMC GPS Chhughera (U)","shopName":"KD Printing House","items":[{"desc":"FA3 Question Papers Printing","qty":"90","unit":"Nos.","rate":"3","amt":"270.00"}],"total":"270.00"},{"id":1795961925362,"no":"150","date":"17/11/2026","name":"SMC GPS Kasba Pathiar (U)","shopName":"KD Printing House","items":[{"desc":"FA3 Question Papers Printing","qty":"132","unit":"Nos.","rate":"3","amt":"396.00"}],"total":"396.00"},{"id":1795961935185,"no":"151","date":"20/11/2026","name":"SMC GPS Pathiar","shopName":"KD Printing House","items":[{"desc":"FA3 Question Papers Printing","qty":"166","unit":"Nos.","rate":"3","amt":"498.00"}],"total":"498.00"},{"id":1795961265236,"no":"152","date":"20/11/2026","name":"SMC GPS Chambi","shopName":"KD Printing House","items":[{"desc":"FA-3 Question Papers Printing","qty":"64","unit":"Nos.","rate":"3","amt":"192.00"}],"total":"192.00"},{"id":1797425935976,"no":"153","date":"16/12/2026","name":"SMC GPS Chhughera (U)","shopName":"KD Printing House","items":[{"desc":"FA4 Question Papers Printing","qty":"90","unit":"Nos.","rate":"3","amt":"270.00"}],"total":"270.00"}]; 
+    let trashData = [];
+    let deletedNos = ["10/52/0256","2025-05-15T18:30:00.000Z","2025-05-16T18:30:00.000Z","2025-06-24T18:30:00.000Z","2025-06-30T18:30:00.000Z","2026-08-23T18:30:00.000Z","2026-01-11T18:30:00.000Z","2026-02-22T18:30:00.000Z","2026-06-07T18:30:00.000Z","154"];
 
     function getFormattedToday() {
         const today = new Date();
@@ -601,7 +664,7 @@
     function addNewRow() {
         const tbody = document.getElementById('itemsTable');
         const row = tbody.insertRow();
-        row.innerHTML = `<td>${tbody.rows.length}</td><td><div contenteditable="true" class="input-cell particulars-cell"></div></td><td><div style="display:flex;align-items:center;justify-content:center;"><input type="number" class="input-cell qty-input" style="width:45%;text-align:right;" oninput="calculate()"><select class="unit-select" style="width:45%;"><option value="Nos.">Nos.</option><option value="Boxes">Boxes</option><option value="Pcs.">Pcs.</option><option value="Pkts.">Pkts.</option><option value="Kg.">Kg.</option><option value="Ltr.">Ltr.</option></select></div></td><td><input type="number" class="input-cell rate-input" style="width:100%;text-align:center;" oninput="calculate()"></td><td><input type="text" class="input-cell" style="width:100%;text-align:center;" readonly></td>`;
+        row.innerHTML = `<td>${tbody.rows.length}</td><td><div contenteditable="true" class="input-cell particulars-cell"></div></td><td><div style="display:flex;align-items:center;justify-content:center;"><input type="number" class="input-cell qty-input" style="width:45%;text-align:right;" oninput="calculate()"><select class="unit-select" style="width:45%;"><option value="Pages">Pages</option><option value="Nos.">Nos.</option><option value="Boxes">Boxes</option><option value="Pcs.">Pcs.</option><option value="Pkts.">Pkts.</option><option value="Kg.">Kg.</option><option value="Ltr.">Ltr.</option></select></div></td><td><input type="number" class="input-cell rate-input" style="width:100%;text-align:center;" oninput="calculate()"></td><td><input type="text" class="input-cell" style="width:100%;text-align:center;" readonly></td>`;
     }
 
     function getUpdatedHTML() { 
@@ -767,4 +830,5 @@
         }
     }
 </script>
+
 </body></html>
