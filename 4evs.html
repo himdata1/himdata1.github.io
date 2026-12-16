@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 4 Environmental Studies (EVS) Lessons</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: #ffffff;
+            color: #333333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0;
+            background: #ffffff;
+            padding: 30px;
+            box-sizing: border-box;
+        }
+        h2 {
+            color: #1565c0;
+            text-align: center;
+            border-bottom: 2px solid #1565c0;
+            padding-bottom: 15px;
+            margin-top: 0;
+            margin-bottom: 30px;
+        }
+
+        /* Menu View Styles */
+        .lesson-list {
+            list-style: none;
+            padding: 0;
+        }
+        .lesson-item {
+            margin-bottom: 15px;
+        }
+        .lesson-link {
+            display: block;
+            padding: 15px 20px;
+            background-color: #e3f2fd;
+            color: #1565c0;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            border-radius: 6px;
+            border-left: 5px solid #1976d2;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .lesson-link:hover {
+            background-color: #bbdefb;
+            transform: translateX(5px);
+        }
+
+        /* Lesson Content View Styles */
+        .lesson-page {
+            display: none;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #1565c0;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            text-underline-offset: 4px;
+            text-decoration: underline;
+        }
+        .qa-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        .question {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        .answer {
+            color: #333333;
+            margin-left: 5px;
+            white-space: pre-line;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- MAIN MENU PAGE -->
+    <div id="main-menu">
+        <h2>Class 4 Environmental Studies (EVS) Lessons</h2>
+        <ul class="lesson-list">
+            <li class="lesson-item">
+                <a class="lesson-link" onclick="showLesson('chapter-1')">Chapter 1: Living Together</a>
+            </li>
+            <!-- Baad mein naye lessons yahan add karein -->
+        </ul>
+    </div>
+
+    <!-- CHAPTER 1 PAGE -->
+    <div id="chapter-1" class="lesson-page">
+        <span class="back-btn" onclick="showMenu()">← Back to Lessons Menu</span>
+        <h2>Chapter 1: Living Together</h2>
+
+        <div class="qa-block">
+            <div class="question">Q1. What do we see in Chandan's village?</div>
+            <div class="answer"><strong>Answer:</strong> We see a big open field, a banyan tree, houses, a post office, a pond, a well, a shop, trees and roads connecting all places.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q2. What does a shopkeeper do in a locality?</div>
+            <div class="answer"><strong>Answer:</strong> A shopkeeper sells daily needs, food items, clothes and local things.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q3. How is a road useful to people?</div>
+            <div class="answer"><strong>Answer:</strong> A road connects different places and helps people go to school, markets and hospitals easily.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q4. Why is a health centre or hospital important?</div>
+            <div class="answer"><strong>Answer:</strong> It treats sick people, gives first aid in emergencies and keeps people healthy.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q5. How does the police help people?</div>
+            <div class="answer"><strong>Answer:</strong> The police keep people safe, follow law and order and help in emergencies and accidents.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q6. Why are places like parks, schools, hospitals and bus stops important in our locality?</div>
+            <div class="answer"><strong>Answer:</strong> (1) Parks are for playing and resting.
+            (2) Schools are for learning.
+            (3) Hospitals treat sick people.
+            (4) Bus stops help us travel easily.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q7. What happens if there are no schools or hospitals in a locality?</div>
+            <div class="answer"><strong>Answer:</strong> Without schools, children cannot study and without hospitals, sick people cannot get proper treatment.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q8. How can we keep parks, schools and hospitals clean and safe?</div>
+            <div class="answer"><strong>Answer:</strong> (1) Do not throw garbage or write on walls.
+            (2) Plant trees in parks and care for them.
+            (3) Stay quiet in hospitals and do not play inside.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q9. Name four helpers in our locality and their work.</div>
+            <div class="answer"><strong>Answer:</strong> (1) Teacher: Teaches children in school.
+            (2) Sweeper: Cleans roads and public places.
+            (3) Electrician: Fixes lights and wires.
+            (4) Plumber: Repairs pipes and taps.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q10. Why should communities help each other in times of need?</div>
+            <div class="answer"><strong>Answer:</strong> Helping each other solves problems easily and makes everyone feel safe, happy and cared for.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q11. How does a family or community work together during a festival?</div>
+            <div class="answer"><strong>Answer:</strong> Everyone shares work like cleaning, decorating, cooking food and sharing sweets with neighbours.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q12. Name three ways to take care of nature and our neighbourhood.</div>
+            <div class="answer"><strong>Answer:</strong> (1) Plant trees and water them.
+            (2) Throw garbage in dustbins and do not spit on roads.
+            (3) Save water and electricity.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q13. How does working together make our community better?</div>
+            <div class="answer"><strong>Answer:</strong> Working together makes work easy and fast, builds friendship and makes the community peaceful and happy.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q14. Why is teamwork important in a school?</div>
+            <div class="answer"><strong>Answer:</strong> Teamwork makes the school safe and happy and teaches us cooperation and sharing work.</div>
+        </div>
+
+        <div class="qa-block">
+            <div class="question">Q15. What is the role of a student in school?</div>
+            <div class="answer"><strong>Answer:</strong> A student should listen to teachers, complete work, help others, keep the school clean and be kind.</div>
+        </div>
+    </div>
+
+    <!-- Baad mein naye lesson pages yahan add karein -->
+
+</div>
+
+<script>
+    function showLesson(lessonId) {
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById(lessonId).style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    function showMenu() {
+        var pages = document.getElementsByClassName('lesson-page');
+        for (var i = 0; i < pages.length; i++) {
+            pages[i].style.display = 'none';
+        }
+        document.getElementById('main-menu').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
