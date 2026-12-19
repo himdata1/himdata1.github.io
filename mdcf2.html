@@ -30,6 +30,7 @@
         gap: 6px;
         padding: 0 10px;
         box-sizing: border-box;
+        flex-wrap: wrap;
     }
 
     .btn {
@@ -639,7 +640,6 @@
         background-color: transparent !important;
     }
 }
-
 </style>
 </head>
 <body>
@@ -900,81 +900,81 @@
     <div class="page-content">
         <div>
             <!-- 6. Cook-cum-Helper payment Details -->
-<div class="section-title">6. Cook-cum-Helper payment Details</div>
-<table id="cookTable" class="expand-table-lg" style="margin-bottom: 20px;">
-    <thead>
-        <tr>
-            <th class="text-center" style="width: 8%;">Sr. No.</th>
-            <th class="text-center" style="width: 27%;">Name of Cook</th>
-            <th class="text-center" style="width: 12%;">Gender<br>M/F</th>
-            <th class="text-center" style="width: 18%;">Category<br>SC/ ST/ OBC/ Gen.</th>
-            <th class="text-center" style="width: 18%;">Amount received during the month</th>
-            <th class="text-center" style="width: 17%;">Payment Mode<br>Cash/ Bank</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><input type="text" id="cook_1_sr" value="" class="text-center calc-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_1_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(1)"></td>
-            <td class="locked-cook-cell">
-                <select id="cook_1_gender" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-            </td>
-            <td class="locked-cook-cell">
-                <select id="cook_1_cat" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                    <option value="OBC">OBC</option>
-                    <option value="Gen.">Gen.</option>
-                </select>
-            </td>
-            <td><input type="text" id="cook_1_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_1_mode" value="" class="text-center locked-cook-field" readonly></td>
-        </tr>
-        <tr>
-            <td><input type="text" id="cook_2_sr" value="" class="text-center calc-field" readonly></td>
-            <td><input type="text" id="cook_2_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(2)" readonly class="locked-cook-field"></td>
-            <td class="locked-cook-cell">
-                <select id="cook_2_gender" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-            </td>
-            <td class="locked-cook-cell">
-                <select id="cook_2_cat" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                    <option value="OBC">OBC</option>
-                    <option value="Gen.">Gen.</option>
-                </select>
-            </td>
-            <td><input type="text" id="cook_2_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_2_mode" value="" class="text-center locked-cook-field" readonly></td>
-        </tr>
-        <tr>
-            <td><input type="text" id="cook_3_sr" value="" class="text-center calc-field" readonly></td>
-            <td><input type="text" id="cook_3_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(3)" readonly class="locked-cook-field"></td>
-            <td class="locked-cook-cell">
-                <select id="cook_3_gender" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-            </td>
-            <td class="locked-cook-cell">
-                <select id="cook_3_cat" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                    <option value="OBC">OBC</option>
-                    <option value="Gen.">Gen.</option>
-                </select>
-            </td>
-            <td><input type="text" id="cook_3_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_3_mode" value="" class="text-center locked-cook-field" readonly></td>
-        </tr>
-    </tbody>
-</table>
+            <div class="section-title">6. Cook-cum-Helper payment Details</div>
+            <table id="cookTable" class="expand-table-lg" style="margin-bottom: 20px;">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 8%;">Sr. No.</th>
+                        <th class="text-center" style="width: 27%;">Name of Cook</th>
+                        <th class="text-center" style="width: 12%;">Gender<br>M/F</th>
+                        <th class="text-center" style="width: 18%;">Category<br>SC/ ST/ OBC/ Gen.</th>
+                        <th class="text-center" style="width: 18%;">Amount received during the month</th>
+                        <th class="text-center" style="width: 17%;">Payment Mode<br>Cash/ Bank</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" id="cook_1_sr" value="" class="text-center calc-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_1_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(1)"></td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_1_gender" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_1_cat" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="OBC">OBC</option>
+                                <option value="Gen.">Gen.</option>
+                            </select>
+                        </td>
+                        <td><input type="text" id="cook_1_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_1_mode" value="" class="text-center locked-cook-field" readonly></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" id="cook_2_sr" value="" class="text-center calc-field" readonly></td>
+                        <td><input type="text" id="cook_2_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(2)" readonly class="locked-cook-field"></td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_2_gender" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_2_cat" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="OBC">OBC</option>
+                                <option value="Gen.">Gen.</option>
+                            </select>
+                        </td>
+                        <td><input type="text" id="cook_2_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_2_mode" value="" class="text-center locked-cook-field" readonly></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" id="cook_3_sr" value="" class="text-center calc-field" readonly></td>
+                        <td><input type="text" id="cook_3_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(3)" readonly class="locked-cook-field"></td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_3_gender" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_3_cat" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="OBC">OBC</option>
+                                <option value="Gen.">Gen.</option>
+                            </select>
+                        </td>
+                        <td><input type="text" id="cook_3_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_3_mode" value="" class="text-center locked-cook-field" readonly></td>
+                    </tr>
+                </tbody>
+            </table>
 
             <!-- 7. School Inspection -->
             <div class="section-title">7. School Inspection</div>
@@ -1951,7 +1951,7 @@
                 Object.keys(data).forEach(id => {
                     if (id === 'hc_date' || id === 'hc_date_text' || id === 'mmb_ben_dates') return;
                     const el = document.getElementById(id);
-                    if (el && data[id] !== '') {
+                    if (el && data[id] !== '' && data[id] !== null && data[id] !== undefined) {
                         el.value = data[id];
                     }
                 });
@@ -2320,6 +2320,24 @@
 (function () {
   if (typeof db === 'undefined' || typeof STORAGE_KEY === 'undefined') return;
 
+  const toolbar = document.querySelector('.toolbar');
+  let statusEl = document.getElementById('fbSyncStatus');
+  if (toolbar && !statusEl) {
+    statusEl = document.createElement('span');
+    statusEl.id = 'fbSyncStatus';
+    statusEl.className = 'no-print';
+    statusEl.style.cssText = 'font-size:12px;font-weight:bold;padding:6px 8px;border-radius:4px;background:#fff3cd;color:#664d03;display:flex;align-items:center;white-space:nowrap;';
+    statusEl.textContent = 'Sync: Init…';
+    toolbar.appendChild(statusEl);
+  }
+
+  function setStatus(text, bg, color) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.style.background = bg;
+    statusEl.style.color = color;
+  }
+
   function getMDCFPath() {
     const udiseEl = document.getElementById('udise_code');
     const yearEl = document.getElementById('select_year');
@@ -2336,19 +2354,46 @@
 
   let fbSaveTimer = null;
   let isApplyingRemote = false;
+  let activeRef = null;
+  let activeListener = null;
+  let currentPath = null;
 
-  window.saveToFirebase = function saveToFirebase() {
+  function buildPayloadFromDom() {
+    const inputs = document.querySelectorAll('input, select');
+    const data = {};
+    inputs.forEach((input) => {
+      if (input.id && input.id !== 'tr_exp' && input.id !== 'mm_stud_pre' && input.id !== 'mm_stud_pri') {
+        data[input.id] = input.value;
+      }
+    });
+    if (hcDateField) {
+      data.hc_date = hcDateField.dataset.date || '';
+      data.hc_date_text = hcDateField.textContent.trim() || '-';
+    }
+    const mmbDates = [];
+    for (let i = 0; i < MMBPAY_ROWS_COUNT; i++) {
+      const dEl = document.getElementById(`mmb_ben_date_${i}`);
+      mmbDates.push(dEl ? (dEl.dataset.date || '') : '');
+    }
+    data.mmb_ben_dates = mmbDates;
+    data._updatedAt = Date.now();
+    return data;
+  }
+
+  window.saveToFirebase = function saveToFirebase(targetPath) {
+    const path = targetPath || getMDCFPath();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return Promise.resolve();
-      const payload = JSON.parse(raw);
-      payload._updatedAt = Date.now();
-      const path = getMDCFPath();
-      return db.ref(path).set(payload).catch((err) => {
+      const payload = buildPayloadFromDom();
+      setStatus('Saving…', '#cff4fc', '#055160');
+      return db.ref(path).set(payload).then(() => {
+        setStatus('Synced', '#d1e7dd', '#0f5132');
+      }).catch((err) => {
         console.error('Firebase SAVE failed at', path, err);
+        setStatus('Sync Err (Save)', '#f8d7da', '#842029');
       });
     } catch (err) {
       console.error('Firebase save error:', err);
+      setStatus('Sync Err', '#f8d7da', '#842029');
       return Promise.resolve();
     }
   };
@@ -2357,64 +2402,100 @@
     const path = getMDCFPath();
     return db.ref(path).get().then((snap) => {
       if (!snap.exists()) {
-        console.info('No Firebase data at', path);
+        setStatus('New (Not in DB)', '#e2e3e5', '#41464b');
         return false;
       }
-      const remoteData = snap.val();
-      if (!remoteData || typeof remoteData !== 'object') return false;
-
-      const cleanData = Object.assign({}, remoteData);
-      delete cleanData._updatedAt;
-
-      isApplyingRemote = true;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
-      if (typeof loadFormData === 'function') loadFormData();
-      if (typeof updateAllCookDropdowns === 'function') updateAllCookDropdowns();
-      if (typeof syncMMBPAYTableWidths === 'function') syncMMBPAYTableWidths();
-      isApplyingRemote = false;
+      applyRemoteSnapshot(snap);
       return true;
     }).catch((err) => {
-      isApplyingRemote = false;
       console.error('Firebase LOAD failed at', path, err);
+      setStatus('Auth/Rules Err', '#f8d7da', '#842029');
       return false;
     });
   };
 
-  if (typeof saveFormData === 'function') {
-    const originalSaveFormData = saveFormData;
-    window.saveFormData = function wrappedSaveFormData() {
-      originalSaveFormData();
-      if (isApplyingRemote) return;
-      clearTimeout(fbSaveTimer);
-      fbSaveTimer = setTimeout(() => {
-        window.saveToFirebase();
-      }, 400);
-    };
+  function applyRemoteSnapshot(snap) {
+    if (!snap.exists()) {
+      setStatus('New (Not in DB)', '#e2e3e5', '#41464b');
+      return;
+    }
+    const remoteData = snap.val();
+    if (!remoteData || typeof remoteData !== 'object') return;
+
+    const cleanData = Object.assign({}, remoteData);
+    delete cleanData._updatedAt;
+
+    isApplyingRemote = true;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
+      if (typeof loadFormData === 'function') loadFormData();
+      if (typeof updateAllCookDropdowns === 'function') updateAllCookDropdowns();
+      if (typeof syncMMBPAYTableWidths === 'function') syncMMBPAYTableWidths();
+      setStatus('Synced', '#d1e7dd', '#0f5132');
+    } finally {
+      isApplyingRemote = false;
+    }
   }
+
+  function bindRealtimePath() {
+    const nextPath = getMDCFPath();
+    if (activeRef && activeListener) {
+      activeRef.off('value', activeListener);
+    }
+    currentPath = nextPath;
+    activeRef = db.ref(nextPath);
+    setStatus('Loading…', '#fff3cd', '#664d03');
+
+    activeListener = activeRef.on('value', (snap) => {
+      applyRemoteSnapshot(snap);
+    }, (err) => {
+      console.error('Firebase LISTEN failed at', nextPath, err);
+      setStatus('Auth/Rules Err', '#f8d7da', '#842029');
+    });
+  }
+
+  function scheduleFirebaseSave() {
+    if (isApplyingRemote) return;
+    clearTimeout(fbSaveTimer);
+    const pathAtSchedule = getMDCFPath();
+    fbSaveTimer = setTimeout(() => {
+      window.saveToFirebase(pathAtSchedule);
+    }, 400);
+  }
+
+  document.addEventListener('input', scheduleFirebaseSave, true);
+  document.addEventListener('change', (e) => {
+    if (e.target && (e.target.id === 'select_month' || e.target.id === 'select_year' || e.target.id === 'udise_code')) {
+      if (fbSaveTimer) {
+        clearTimeout(fbSaveTimer);
+        fbSaveTimer = null;
+        if (currentPath && currentPath !== getMDCFPath()) {
+          window.saveToFirebase(currentPath);
+        }
+      }
+      bindRealtimePath();
+      return;
+    }
+    scheduleFirebaseSave();
+  }, true);
 
   if (typeof rollOverBalances === 'function') {
-    const originalRollOverBalances = rollOverBalances;
+    const origRoll = rollOverBalances;
     window.rollOverBalances = function wrappedRollOverBalances() {
-      originalRollOverBalances();
-      window.saveToFirebase();
+      origRoll();
+      clearTimeout(fbSaveTimer);
+      window.saveToFirebase(getMDCFPath());
     };
   }
 
+  db.ref('.info/connected').on('value', (snap) => {
+    if (snap.val() === false) {
+      setStatus('Offline', '#f8d7da', '#842029');
+    }
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => {
-      window.loadFromFirebase();
-    }, 250);
-
-    const monthEl = document.getElementById('select_month');
-    const yearEl = document.getElementById('select_year');
-    const udiseEl = document.getElementById('udise_code');
-
-    [monthEl, yearEl, udiseEl].forEach((el) => {
-      if (!el) return;
-      el.addEventListener('change', () => {
-        window.loadFromFirebase();
-      });
-    });
+    setTimeout(bindRealtimePath, 200);
   });
 })();
 </script>
