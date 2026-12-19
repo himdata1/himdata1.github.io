@@ -256,7 +256,7 @@
     }
 
     .grand-row .col-all-t.pre-primary {
-      color: #0000ff;
+      color: #ff0000;
     }
 
     /* School-wise Pre-primary (Nursery, LKG, UKG): Bright Blue enrollment, keep All-T Red */
@@ -265,8 +265,8 @@
       color: #0000ff;
     }
 
-    /* Grand Total Pre-primary (Nursery, LKG, UKG): Entire row Bright Blue including All-T */
-    tr.grand-row.pre-primary-row td:not(.school-name-cell) {
+    /* Grand Total Pre-primary (Nursery, LKG, UKG): Blue except All-T which stays Red */
+    tr.grand-row.pre-primary-row td:not(.school-name-cell):not(.col-all-t) {
       color: #0000ff;
     }
 
