@@ -86,11 +86,6 @@
       color: #fff;
     }
 
-    .btn-reset {
-      background: #dc2626;
-      color: #fff;
-    }
-
     .sync-status {
       display: inline-flex;
       align-items: center;
@@ -388,7 +383,6 @@
     </div>
     <div class="btn-group">
       <button class="btn-print" onclick="window.print()">Print/ Save as PDF</button>
-      <button class="btn-reset" onclick="resetToDefault()">Reset Sample Data</button>
     </div>
   </div>
 
@@ -759,14 +753,6 @@
           console.error(err);
           setStatus("Sync Error", "err");
         });
-    }
-
-    function resetToDefault() {
-      if (!confirm("Reset all values to the default sample data and sync to Firebase?")) return;
-      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      state.date = getTodayISO();
-      populateInputsFromState();
-      saveToFirebase();
     }
 
     document.getElementById("reportDate").addEventListener("change", e => {
