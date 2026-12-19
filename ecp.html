@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enrollment Cluster Pathiar</title>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #dfe4ea;
+      color: #111;
+      padding: 14px;
+    }
+
+    /* Top Control Toolbar (hidden when printing) */
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 14px auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar label {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .toolbar input[type="date"] {
+      padding: 4px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .btn-print {
+      background: #1a56db;
+      color: #fff;
+    }
+
+    .btn-reset {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .sync-status.ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .sync-status.saving {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .sync-status.err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .sync-icon {
+      flex-shrink: 0;
+    }
+
+    .sync-status.saving .sync-icon {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Web view + PDF A4 sheet margins */
+    .page {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto 18px auto;
+      background: #ffffff;
+      padding: 15mm 10mm;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+      outline: 1px dashed #94a3b8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Page 2: top 15mm, left/right 10mm, bottom 30mm */
+    #page2 {
+      padding: 15mm 10mm 30mm 10mm;
+    }
+
+    .page-inner {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.3;
+      padding: 0 0 4px 0;
+      color: #000;
+      flex: 0 0 auto;
+    }
+
+    /* Table fills remaining page height evenly */
+    table.enroll-table {
+      width: 100%;
+      flex: 1 1 auto;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      border: 2px solid #000;
+      font-size: 14.5px;
+    }
+
+    table.enroll-table th,
+    table.enroll-table td {
+      border: 1px solid #000;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0 !important;
+      margin: 0 !important;
+      line-height: 1.22;
+    }
+
+    table.enroll-table thead th {
+      font-weight: bold;
+      padding: 0 !important;
+      background: #fff;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    /* Column Widths */
+    col.col-school { width: 16.5%; }
+    col.col-class  { width: 11.5%; }
+    col.col-num    { width: 6.54%; }
+
+    .school-name-cell {
+      font-weight: normal;
+      font-size: 15.5px;
+      padding: 0 !important;
+      line-height: 1.3;
+      border-top: 2px solid #000 !important;
+      border-bottom: 2px solid #000 !important;
+    }
+
+    .school-name-cell.grand-title {
+      color: #ff0000;
+      font-weight: bold;
+    }
+
+    .class-cell {
+      color: #1e3a8a;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 !important;
+      line-height: 1.25;
+    }
+
+    .school-block-start td {
+      border-top: 2px solid #000 !important;
+    }
+
+    .total-row td {
+      font-weight: bold;
+      color: #ff0000;
+      font-size: 14.5px;
+      border-top: 1.5px solid #000;
+      border-bottom: 2px solid #000;
+      background: #fff;
+      padding: 0 !important;
+      line-height: 1.25;
+    }
+
+    .total-row td.class-cell {
+      color: #ff0000;
+    }
+
+    /* All / Total Column Colors */
+    .col-all-t {
+      font-weight: bold;
+      color: #ff0000;
+    }
+
+    .grand-row .col-all-t.pre-primary {
+      color: #1e3a8a;
+    }
+
+    /* Editable Digit Inputs — Zero Padding, Proportional Line Height */
+    input.num-input {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 0 !important;
+      margin: 0 !important;
+      line-height: 1.22;
+      color: #111;
+      display: block;
+      -moz-appearance: textfield;
+    }
+
+    input.num-input::-webkit-outer-spin-button,
+    input.num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input.num-input:focus {
+      background: #e0f2fe;
+      box-shadow: inset 0 0 0 1px #0284c7;
+    }
+
+    /* Calculated Cells — Zero Padding, Proportional Line Height */
+    .calc-cell {
+      font-size: 14.5px;
+      padding: 0 !important;
+      margin: 0 !important;
+      line-height: 1.22;
+    }
+
+    .page-footer {
+      flex: 0 0 auto;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #222;
+      padding-top: 4px;
+    }
+
+    /* Print / Save as PDF */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        width: 210mm;
+        background: #fff;
+        padding: 0;
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .toolbar {
+        display: none !important;
+      }
+
+      .page {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 15mm 10mm;
+        box-shadow: none;
+        outline: none;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      #page2 {
+        padding: 15mm 10mm 30mm 10mm;
+      }
+
+      .page:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      input.num-input {
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Control Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <label for="reportDate">As on Date:</label>
+      <input type="date" id="reportDate" />
+      <span id="syncStatus" class="sync-status">
+        <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+        <span id="syncText">Connecting...</span>
+      </span>
+    </div>
+    <div class="btn-group">
+      <button class="btn-print" onclick="window.print()">Print/ Save as PDF</button>
+      <button class="btn-reset" onclick="resetToDefault()">Reset Sample Data</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div class="page" id="page1">
+    <div class="page-inner">
+      <div class="page-title">Enrollment Cluster Pathiar as on <span class="date-label"></span></div>
+      <table class="enroll-table" id="tablePage1"></table>
+    </div>
+    <div class="page-footer">1/2</div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="page2">
+    <div class="page-inner">
+      <div class="page-title">Enrollment Cluster Pathiar as on <span class="date-label"></span></div>
+      <table class="enroll-table" id="tablePage2"></table>
+    </div>
+    <div class="page-footer">2/2</div>
+  </div>
+
+  <script>
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyD40u6LosDfedoYGSufEMVDCKy6XVuQLew",
+      authDomain: "cluster-pathiar.firebaseapp.com",
+      databaseURL: "https://cluster-pathiar-default-rtdb.firebaseio.com",
+      projectId: "cluster-pathiar",
+      storageBucket: "cluster-pathiar.firebasestorage.app",
+      messagingSenderId: "70723020827",
+      appId: "1:70723020827:web:1c7a9d02c43446095bb0be",
+      measurementId: "G-SV1W7MCBJG"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const DB_PATH = "Enrollment Cluster Pathiar";
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    const CLASSES = ["Nursery", "LKG", "UKG", "I", "II", "III", "IV", "V"];
+    const CATS = ["sc_b", "sc_g", "st_b", "st_g", "obc_b", "obc_g", "gen_b", "gen_g"];
+
+    const PAGE1_SCHOOLS = [
+      { id: "gps_pathiar", name: "GPS Pathiar" },
+      { id: "gps_kasba_pathiar", name: "GPS Kasba Pathiar" },
+      { id: "gps_lakha_mandal", name: "GPS Lakha Mandal" }
+    ];
+
+    const PAGE2_SCHOOLS = [
+      { id: "gps_sukrehar", name: "GPS Sukrehar" },
+      { id: "gps_tamberhar", name: "GPS Tamberhar" }
+    ];
+
+    const ALL_SCHOOLS = [...PAGE1_SCHOOLS, ...PAGE2_SCHOOLS];
+
+    const DEFAULT_DATA = {
+      date: getTodayISO(),
+      schools: {
+        gps_pathiar: [
+          [0,0, 0,0, 0,0, 0,1],
+          [0,1, 0,0, 0,0, 0,0],
+          [1,0, 0,1, 0,0, 0,0],
+          [0,1, 0,0, 1,1, 0,1],
+          [0,0, 0,0, 2,0, 0,0],
+          [0,0, 1,0, 2,1, 1,2],
+          [1,0, 0,0, 1,2, 0,0],
+          [0,0, 0,0, 1,1, 3,1]
+        ],
+        gps_kasba_pathiar: [
+          [0,0, 0,0, 1,0, 0,0],
+          [1,0, 0,1, 0,1, 0,0],
+          [0,0, 0,0, 0,1, 0,0],
+          [1,1, 0,0, 1,4, 0,0],
+          [0,1, 0,0, 1,1, 0,0],
+          [1,1, 1,0, 1,1, 0,0],
+          [0,0, 0,0, 0,0, 0,0],
+          [1,0, 0,2, 0,1, 0,0]
+        ],
+        gps_lakha_mandal: [
+          [0,0, 0,0, 0,2, 0,0],
+          [0,0, 0,0, 1,0, 0,0],
+          [0,0, 0,0, 2,0, 0,0],
+          [0,0, 0,0, 0,1, 0,0],
+          [0,0, 1,0, 0,0, 0,0],
+          [0,0, 0,0, 0,0, 0,0],
+          [0,0, 1,0, 1,0, 0,0],
+          [0,0, 0,0, 1,2, 0,0]
+        ],
+        gps_sukrehar: [
+          [0,0, 0,0, 0,0, 0,0],
+          [0,0, 0,0, 0,1, 0,1],
+          [0,0, 0,0, 0,0, 0,1],
+          [0,0, 0,0, 2,0, 2,0],
+          [0,0, 0,0, 0,2, 0,1],
+          [0,0, 0,0, 2,3, 0,0],
+          [0,0, 0,0, 0,0, 0,0],
+          [0,0, 0,0, 1,1, 0,2]
+        ],
+        gps_tamberhar: [
+          [0,2, 0,0, 0,1, 0,0],
+          [1,1, 0,1, 1,0, 0,0],
+          [0,0, 0,1, 0,1, 0,1],
+          [0,0, 0,0, 0,0, 0,1],
+          [0,0, 0,0, 0,2, 0,0],
+          [0,0, 0,0, 0,0, 1,0],
+          [0,0, 0,0, 1,1, 0,1],
+          [0,1, 0,0, 0,0, 0,1]
+        ]
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let saveTimer = null;
+
+    function fmt2(n) {
+      return String(parseInt(n, 10) || 0).padStart(2, "0");
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function buildColGroup() {
+      let html = `<colgroup>
+        <col class="col-school" />
+        <col class="col-class" />`;
+      for (let i = 0; i < 11; i++) html += `<col class="col-num" />`;
+      html += `</colgroup>`;
+      return html;
+    }
+
+    function buildTableHeader() {
+      return `<thead>
+        <tr>
+          <th rowspan="2">Name of the<br>School</th>
+          <th rowspan="2">CLASS</th>
+          <th colspan="2">SC</th>
+          <th colspan="2">ST</th>
+          <th colspan="2">OBC</th>
+          <th colspan="2">Gen.</th>
+          <th colspan="3">All</th>
+        </tr>
+        <tr>
+          <th>B</th><th>G</th>
+          <th>B</th><th>G</th>
+          <th>B</th><th>G</th>
+          <th>B</th><th>G</th>
+          <th>B</th><th>G</th><th>T</th>
+        </tr>
+      </thead>`;
+    }
+
+    function renderSchoolRows(school) {
+      let html = "";
+      CLASSES.forEach((cls, r) => {
+        const isFirst = r === 0;
+        html += `<tr class="${isFirst ? "school-block-start" : ""}">`;
+        if (isFirst) {
+          html += `<td class="school-name-cell" rowspan="9">${school.name}</td>`;
+        }
+        html += `<td class="class-cell">${cls}</td>`;
+        CATS.forEach((cat, c) => {
+          html += `<td>
+            <input type="text"
+                   inputmode="numeric"
+                   maxlength="2"
+                   class="num-input"
+                   id="in_${school.id}_${r}_${c}"
+                   data-school="${school.id}"
+                   data-row="${r}"
+                   data-col="${c}"
+                   value="00" />
+          </td>`;
+        });
+        html += `<td class="calc-cell" id="allb_${school.id}_${r}">00</td>`;
+        html += `<td class="calc-cell" id="allg_${school.id}_${r}">00</td>`;
+        html += `<td class="calc-cell col-all-t" id="allt_${school.id}_${r}">00</td>`;
+        html += `</tr>`;
+      });
+
+      html += `<tr class="total-row">
+        <td class="class-cell">TOTAL</td>`;
+      CATS.forEach((cat, c) => {
+        html += `<td class="calc-cell" id="stot_${school.id}_${c}">00</td>`;
+      });
+      html += `<td class="calc-cell" id="stot_${school.id}_b">00</td>`;
+      html += `<td class="calc-cell" id="stot_${school.id}_g">00</td>`;
+      html += `<td class="calc-cell col-all-t" id="stot_${school.id}_t">00</td>`;
+      html += `</tr>`;
+      return html;
+    }
+
+    function renderGrandTotalRows() {
+      let html = "";
+      CLASSES.forEach((cls, r) => {
+        const isFirst = r === 0;
+        const isPrePrimary = r <= 2;
+        html += `<tr class="grand-row ${isFirst ? "school-block-start" : ""}">`;
+        if (isFirst) {
+          html += `<td class="school-name-cell grand-title" rowspan="9">Grand Total<br>All Schools</td>`;
+        }
+        html += `<td class="class-cell">${cls}</td>`;
+        CATS.forEach((cat, c) => {
+          html += `<td class="calc-cell" id="gt_${r}_${c}">00</td>`;
+        });
+        html += `<td class="calc-cell" id="gt_${r}_b">00</td>`;
+        html += `<td class="calc-cell" id="gt_${r}_g">00</td>`;
+        html += `<td class="calc-cell col-all-t ${isPrePrimary ? "pre-primary" : ""}" id="gt_${r}_t">00</td>`;
+        html += `</tr>`;
+      });
+
+      html += `<tr class="total-row">
+        <td class="class-cell">TOTAL</td>`;
+      CATS.forEach((cat, c) => {
+        html += `<td class="calc-cell" id="gt_tot_${c}">00</td>`;
+      });
+      html += `<td class="calc-cell" id="gt_tot_b">00</td>`;
+      html += `<td class="calc-cell" id="gt_tot_g">00</td>`;
+      html += `<td class="calc-cell col-all-t" id="gt_tot_t">00</td>`;
+      html += `</tr>`;
+      return html;
+    }
+
+    function buildTables() {
+      const t1 = document.getElementById("tablePage1");
+      t1.innerHTML = buildColGroup() + buildTableHeader() + "<tbody>" +
+        PAGE1_SCHOOLS.map(renderSchoolRows).join("") +
+        "</tbody>";
+
+      const t2 = document.getElementById("tablePage2");
+      t2.innerHTML = buildColGroup() + buildTableHeader() + "<tbody>" +
+        PAGE2_SCHOOLS.map(renderSchoolRows).join("") +
+        renderGrandTotalRows() +
+        "</tbody>";
+
+      document.querySelectorAll(".num-input").forEach(inp => {
+        inp.addEventListener("focus", e => e.target.select());
+        inp.addEventListener("input", e => {
+          const clean = e.target.value.replace(/[^0-9]/g, "");
+          const val = clean === "" ? 0 : parseInt(clean, 10);
+          const { school, row, col } = e.target.dataset;
+          state.schools[school][Number(row)][Number(col)] = val;
+          recalculateAll();
+          scheduleSave();
+        });
+        inp.addEventListener("blur", e => {
+          const { school, row, col } = e.target.dataset;
+          const val = state.schools[school][Number(row)][Number(col)] || 0;
+          e.target.value = fmt2(val);
+        });
+      });
+    }
+
+    function populateInputsFromState() {
+      const dateInput = document.getElementById("reportDate");
+      dateInput.value = state.date || getTodayISO();
+      document.querySelectorAll(".date-label").forEach(el => {
+        el.textContent = formatDisplayDate(dateInput.value);
+      });
+
+      ALL_SCHOOLS.forEach(s => {
+        CLASSES.forEach((cls, r) => {
+          CATS.forEach((cat, c) => {
+            const val = (state.schools[s.id] && state.schools[s.id][r] && state.schools[s.id][r][c]) || 0;
+            const el = document.getElementById(`in_${s.id}_${r}_${c}`);
+            if (el && document.activeElement !== el) {
+              el.value = fmt2(val);
+            }
+          });
+        });
+      });
+      recalculateAll();
+    }
+
+    function recalculateAll() {
+      const gtClassCats = Array.from({ length: 8 }, () => Array(8).fill(0));
+      const gtClassB = Array(8).fill(0);
+      const gtClassG = Array(8).fill(0);
+      const gtClassT = Array(8).fill(0);
+
+      ALL_SCHOOLS.forEach(s => {
+        const sCatTotals = Array(8).fill(0);
+        let sTotalB = 0, sTotalG = 0, sTotalT = 0;
+
+        CLASSES.forEach((cls, r) => {
+          const rowVals = state.schools[s.id][r];
+          const allB = rowVals[0] + rowVals[2] + rowVals[4] + rowVals[6];
+          const allG = rowVals[1] + rowVals[3] + rowVals[5] + rowVals[7];
+          const allT = allB + allG;
+
+          document.getElementById(`allb_${s.id}_${r}`).textContent = fmt2(allB);
+          document.getElementById(`allg_${s.id}_${r}`).textContent = fmt2(allG);
+          document.getElementById(`allt_${s.id}_${r}`).textContent = fmt2(allT);
+
+          for (let c = 0; c < 8; c++) {
+            sCatTotals[c] += rowVals[c];
+            gtClassCats[r][c] += rowVals[c];
+          }
+          sTotalB += allB;
+          sTotalG += allG;
+          sTotalT += allT;
+
+          gtClassB[r] += allB;
+          gtClassG[r] += allG;
+          gtClassT[r] += allT;
+        });
+
+        for (let c = 0; c < 8; c++) {
+          document.getElementById(`stot_${s.id}_${c}`).textContent = fmt2(sCatTotals[c]);
+        }
+        document.getElementById(`stot_${s.id}_b`).textContent = fmt2(sTotalB);
+        document.getElementById(`stot_${s.id}_g`).textContent = fmt2(sTotalG);
+        document.getElementById(`stot_${s.id}_t`).textContent = fmt2(sTotalT);
+      });
+
+      const gtTotCats = Array(8).fill(0);
+      let gtTotB = 0, gtTotG = 0, gtTotT = 0;
+
+      CLASSES.forEach((cls, r) => {
+        for (let c = 0; c < 8; c++) {
+          document.getElementById(`gt_${r}_${c}`).textContent = fmt2(gtClassCats[r][c]);
+          gtTotCats[c] += gtClassCats[r][c];
+        }
+        document.getElementById(`gt_${r}_b`).textContent = fmt2(gtClassB[r]);
+        document.getElementById(`gt_${r}_g`).textContent = fmt2(gtClassG[r]);
+        document.getElementById(`gt_${r}_t`).textContent = fmt2(gtClassT[r]);
+
+        gtTotB += gtClassB[r];
+        gtTotG += gtClassG[r];
+        gtTotT += gtClassT[r];
+      });
+
+      for (let c = 0; c < 8; c++) {
+        document.getElementById(`gt_tot_${c}`).textContent = fmt2(gtTotCats[c]);
+      }
+      document.getElementById("gt_tot_b").textContent = fmt2(gtTotB);
+      document.getElementById("gt_tot_g").textContent = fmt2(gtTotG);
+      document.getElementById("gt_tot_t").textContent = fmt2(gtTotT);
+    }
+
+    function setStatus(text, cls) {
+      const el = document.getElementById("syncStatus");
+      document.getElementById("syncText").textContent = text;
+      el.className = "sync-status " + (cls || "");
+    }
+
+    function scheduleSave() {
+      setStatus("Saving...", "saving");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveToFirebase, 600);
+    }
+
+    function saveToFirebase() {
+      setStatus("Saving...", "saving");
+      db.ref(DB_PATH).set(state)
+        .then(() => setStatus("Synced", "ok"))
+        .catch(err => {
+          console.error(err);
+          setStatus("Sync Error", "err");
+        });
+    }
+
+    function resetToDefault() {
+      if (!confirm("Reset all values to the default sample data and sync to Firebase?")) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      state.date = getTodayISO();
+      populateInputsFromState();
+      saveToFirebase();
+    }
+
+    document.getElementById("reportDate").addEventListener("change", e => {
+      state.date = e.target.value;
+      document.querySelectorAll(".date-label").forEach(el => {
+        el.textContent = formatDisplayDate(state.date);
+      });
+      scheduleSave();
+    });
+
+    buildTables();
+    populateInputsFromState();
+
+    db.ref(DB_PATH).on("value", snapshot => {
+      const val = snapshot.val();
+      if (val && val.schools) {
+        state = val;
+        if (!state.date) state.date = getTodayISO();
+        ALL_SCHOOLS.forEach(s => {
+          if (!state.schools[s.id]) {
+            state.schools[s.id] = JSON.parse(JSON.stringify(DEFAULT_DATA.schools[s.id]));
+          }
+        });
+        populateInputsFromState();
+        setStatus("Synced", "ok");
+      } else {
+        saveToFirebase();
+      }
+    }, err => {
+      console.error(err);
+      setStatus("Offline / Error", "err");
+    });
+  </script>
+</body>
+</html>
