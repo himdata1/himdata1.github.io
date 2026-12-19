@@ -2335,6 +2335,7 @@
   }
 
   let fbSaveTimer = null;
+  let isApplyingRemote = false;
 
   window.saveToFirebase = function saveToFirebase() {
     try {
@@ -2342,9 +2343,12 @@
       if (!raw) return Promise.resolve();
       const payload = JSON.parse(raw);
       payload._updatedAt = Date.now();
-      return db.ref(getMDCFPath()).set(payload);
+      const path = getMDCFPath();
+      return db.ref(path).set(payload).catch((err) => {
+        console.error('Firebase SAVE failed at', path, err);
+      });
     } catch (err) {
-      console.warn('Firebase save skipped:', err);
+      console.error('Firebase save error:', err);
       return Promise.resolve();
     }
   };
@@ -2352,26 +2356,26 @@
   window.loadFromFirebase = function loadFromFirebase() {
     const path = getMDCFPath();
     return db.ref(path).get().then((snap) => {
-      if (!snap.exists()) return false;
+      if (!snap.exists()) {
+        console.info('No Firebase data at', path);
+        return false;
+      }
       const remoteData = snap.val();
       if (!remoteData || typeof remoteData !== 'object') return false;
 
       const cleanData = Object.assign({}, remoteData);
       delete cleanData._updatedAt;
 
+      isApplyingRemote = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
-      if (typeof loadFormData === 'function') {
-        loadFormData();
-      }
-      if (typeof updateAllCookDropdowns === 'function') {
-        updateAllCookDropdowns();
-      }
-      if (typeof syncMMBPAYTableWidths === 'function') {
-        syncMMBPAYTableWidths();
-      }
+      if (typeof loadFormData === 'function') loadFormData();
+      if (typeof updateAllCookDropdowns === 'function') updateAllCookDropdowns();
+      if (typeof syncMMBPAYTableWidths === 'function') syncMMBPAYTableWidths();
+      isApplyingRemote = false;
       return true;
     }).catch((err) => {
-      console.warn('Firebase load fallback to localStorage:', err);
+      isApplyingRemote = false;
+      console.error('Firebase LOAD failed at', path, err);
       return false;
     });
   };
@@ -2380,6 +2384,7 @@
     const originalSaveFormData = saveFormData;
     window.saveFormData = function wrappedSaveFormData() {
       originalSaveFormData();
+      if (isApplyingRemote) return;
       clearTimeout(fbSaveTimer);
       fbSaveTimer = setTimeout(() => {
         window.saveToFirebase();
@@ -2398,7 +2403,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       window.loadFromFirebase();
-    }, 150);
+    }, 250);
 
     const monthEl = document.getElementById('select_month');
     const yearEl = document.getElementById('select_year');
