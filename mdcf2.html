@@ -2499,5 +2499,33 @@
   });
 })();
 </script>
+<script>
+// --- Firebase Sync via localStorage ---
+const _origSetItem = localStorage.setItem.bind(localStorage);
+
+function fbPath(){
+  const m = document.getElementById('select_month')?.value || 'October';
+  const y = document.getElementById('select_year')?.value || '2026';
+  return 'mdcf/' + m + '_' + y;
+}
+
+// जब भी तुम्हारी फाइल localStorage में सेव करे, वही डेटा Firebase में भी भेज दो
+localStorage.setItem = function(key, value){
+  if(key === 'MDCF_FORM_DATA_V1' && value){
+    try{ db.ref(fbPath()).set(JSON.parse(value)); }catch(e){}
+  }
+  return _origSetItem(key, value);
+};
+
+// पेज खोलते ही Firebase से डेटा लाओ
+db.ref(fbPath()).once('value').then(snap => {
+  const fbData = snap.val();
+  const localData = localStorage.getItem('MDCF_FORM_DATA_V1');
+  if(fbData && JSON.stringify(fbData) !== localData){
+    _origSetItem('MDCF_FORM_DATA_V1', JSON.stringify(fbData));
+    location.reload();
+  }
+});
+</script>
 </body>
 </html>
