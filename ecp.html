@@ -460,6 +460,8 @@
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const DB_PATH = "Enrollment Cluster Pathiar";
+    const LOCAL_CACHE_KEY = "ecp_cache_v1";
+    const LOCAL_DIRTY_KEY = "ecp_dirty_v1";
 
     function getTodayISO() {
       const now = new Date();
@@ -541,10 +543,75 @@
       }
     };
 
-    let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
-    state.date = getTodayISO();
+    function normalizeSchools(schoolsObj) {
+      const normalized = {};
+      ALL_SCHOOLS.forEach(s => {
+        const src = (schoolsObj && schoolsObj[s.id]) || DEFAULT_DATA.schools[s.id];
+        normalized[s.id] = CLASSES.map((_, r) => {
+          const row = (src && src[r]) || [0, 0, 0, 0, 0, 0, 0, 0];
+          return CATS.map((__, c) => parseInt(row[c], 10) || 0);
+        });
+      });
+      return normalized;
+    }
+
+    function readLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.schools) return null;
+        return {
+          date: parsed.date || getTodayISO(),
+          schools: normalizeSchools(parsed.schools),
+          updatedAt: parsed.updatedAt || 0
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeLocalCache(dataObj) {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+          date: dataObj.date || getTodayISO(),
+          schools: normalizeSchools(dataObj.schools),
+          updatedAt: Date.now()
+        }));
+      } catch (e) {
+        console.warn("localStorage write failed:", e);
+      }
+    }
+
+    function isLocalDirty() {
+      try {
+        return localStorage.getItem(LOCAL_DIRTY_KEY) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setLocalDirty(dirty) {
+      try {
+        if (dirty) localStorage.setItem(LOCAL_DIRTY_KEY, "1");
+        else localStorage.removeItem(LOCAL_DIRTY_KEY);
+      } catch (e) {}
+    }
+
+    const cachedOnLoad = readLocalCache();
+    const dirtyOnLoad = isLocalDirty();
+
+    let state = {
+      date: getTodayISO(),
+      schools: normalizeSchools(cachedOnLoad ? cachedOnLoad.schools : DEFAULT_DATA.schools)
+    };
+    if (dirtyOnLoad && cachedOnLoad && cachedOnLoad.date) {
+      state.date = cachedOnLoad.date;
+    }
+
     let saveTimer = null;
     let initialLoadDone = false;
+    let isSyncing = false;
 
     // Shared in-memory hidden class rows (reset automatically on page refresh)
     const hiddenClassRows = new Set();
@@ -713,7 +780,7 @@
           targetRow.insertBefore(nameCell, targetRow.firstChild);
         }
         targetRow.classList.add("school-block-start");
-        nameCell.rowSpan = visibleCount + 1; // +1 for TOTAL row
+        nameCell.rowSpan = visibleCount + 1;
       }
     }
 
@@ -754,7 +821,7 @@
           const { school, row, col } = e.target.dataset;
           state.schools[school][Number(row)][Number(col)] = val;
           recalculateAll();
-          scheduleSave();
+          persistLocalAndScheduleSave();
         });
         inp.addEventListener("blur", e => {
           const { school, row, col } = e.target.dataset;
@@ -864,19 +931,42 @@
       el.className = "sync-status " + (cls || "");
     }
 
-    function scheduleSave() {
+    function persistLocalAndScheduleSave() {
+      writeLocalCache(state);
+      setLocalDirty(true);
+      if (!navigator.onLine) {
+        setStatus("Saved Offline", "saving");
+        return;
+      }
       setStatus("Saving...", "saving");
       clearTimeout(saveTimer);
       saveTimer = setTimeout(saveToFirebase, 600);
     }
 
     function saveToFirebase() {
+      if (isSyncing) return;
+      if (!navigator.onLine) {
+        setStatus("Saved Offline", "saving");
+        return;
+      }
+      isSyncing = true;
       setStatus("Saving...", "saving");
-      db.ref(DB_PATH).set(state)
-        .then(() => setStatus("Synced", "ok"))
+      const payload = {
+        date: state.date || getTodayISO(),
+        schools: normalizeSchools(state.schools)
+      };
+      db.ref(DB_PATH).set(payload)
+        .then(() => {
+          setLocalDirty(false);
+          writeLocalCache(payload);
+          setStatus("Synced", "ok");
+        })
         .catch(err => {
           console.error(err);
-          setStatus("Sync Error", "err");
+          setStatus("Offline / Pending", "err");
+        })
+        .finally(() => {
+          isSyncing = false;
         });
     }
 
@@ -886,7 +976,22 @@
       document.querySelectorAll(".date-label").forEach(el => {
         el.textContent = formatDisplayDate(state.date);
       });
-      scheduleSave();
+      persistLocalAndScheduleSave();
+    });
+
+    window.addEventListener("online", () => {
+      if (isLocalDirty()) {
+        saveToFirebase();
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      writeLocalCache(state);
+      setStatus("Saved Offline", "saving");
+    });
+
+    window.addEventListener("beforeunload", () => {
+      writeLocalCache(state);
     });
 
     window.addEventListener("resize", syncUniformRowHeights);
@@ -894,32 +999,55 @@
 
     buildTables();
     populateInputsFromState(true);
+    writeLocalCache(state);
+
+    if (!navigator.onLine) {
+      setStatus(dirtyOnLoad ? "Saved Offline" : "Offline", "saving");
+    }
 
     db.ref(DB_PATH).on("value", snapshot => {
       const val = snapshot.val();
+      const pending = isLocalDirty();
+
+      if (pending) {
+        // Local offline edits take priority until synced up
+        populateInputsFromState(!initialLoadDone);
+        initialLoadDone = true;
+        if (navigator.onLine) {
+          saveToFirebase();
+        } else {
+          setStatus("Saved Offline", "saving");
+        }
+        return;
+      }
+
       if (val && val.schools) {
         const preservedDate = initialLoadDone ? state.date : getTodayISO();
         state = {
-          ...val,
-          date: preservedDate
+          date: preservedDate,
+          schools: normalizeSchools(val.schools)
         };
-        ALL_SCHOOLS.forEach(s => {
-          if (!state.schools[s.id]) {
-            state.schools[s.id] = JSON.parse(JSON.stringify(DEFAULT_DATA.schools[s.id]));
-          }
-        });
+        writeLocalCache(state);
         populateInputsFromState(!initialLoadDone);
         initialLoadDone = true;
         setStatus("Synced", "ok");
       } else {
         state.date = getTodayISO();
+        writeLocalCache(state);
         initialLoadDone = true;
         saveToFirebase();
       }
     }, err => {
       console.error(err);
-      setStatus("Offline / Error", "err");
+      setStatus(dirtyOnLoad ? "Saved Offline" : "Offline / Error", "err");
     });
+
+    // Periodic retry if internet returns without firing `online` event
+    setInterval(() => {
+      if (navigator.onLine && isLocalDirty() && !isSyncing) {
+        saveToFirebase();
+      }
+    }, 5000);
   </script>
 </body>
 </html>
