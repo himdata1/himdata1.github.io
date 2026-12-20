@@ -545,10 +545,8 @@
     state.date = getTodayISO();
     let saveTimer = null;
 
-    // Temporary in-memory hidden rows (reset automatically on page refresh)
-    const hiddenSchoolRows = {};
-    ALL_SCHOOLS.forEach(s => { hiddenSchoolRows[s.id] = new Set(); });
-    const hiddenGrandRows = new Set();
+    // Shared in-memory hidden class rows (reset automatically on page refresh)
+    const hiddenClassRows = new Set();
 
     function fmt2(n) {
       return String(parseInt(n, 10) || 0).padStart(2, "0");
@@ -601,7 +599,7 @@
         if (isFirst) {
           html += `<td id="sname_${school.id}" class="school-name-cell" rowspan="9">${school.name}</td>`;
         }
-        html += `<td class="del-cell no-print"><button type="button" class="row-del-btn" title="Delete ${cls} row" onclick="deleteSchoolRow('${school.id}', ${r})">&times;</button></td>`;
+        html += `<td class="del-cell no-print"><button type="button" class="row-del-btn" title="Delete ${cls} row for all schools" onclick="deleteClassRow(${r})">&times;</button></td>`;
         html += `<td class="class-cell">${cls}</td>`;
         CATS.forEach((cat, c) => {
           html += `<td>
@@ -644,7 +642,7 @@
         if (isFirst) {
           html += `<td id="sname_grand" class="school-name-cell grand-title" rowspan="9">Grand Total<br>All Schools</td>`;
         }
-        html += `<td class="del-cell no-print"><button type="button" class="row-del-btn" title="Delete ${cls} row" onclick="deleteGrandRow(${r})">&times;</button></td>`;
+        html += `<td class="del-cell no-print"><button type="button" class="row-del-btn" title="Delete ${cls} row for all schools" onclick="deleteClassRow(${r})">&times;</button></td>`;
         html += `<td class="class-cell">${cls}</td>`;
         CATS.forEach((cat, c) => {
           html += `<td class="calc-cell" id="gt_${r}_${c}">00</td>`;
@@ -688,7 +686,7 @@
       });
     }
 
-    function updateBlockRowspan(rowIds, totalRowId, nameCellId, hiddenSet) {
+    function updateBlockRowspan(rowIds, totalRowId, nameCellId) {
       const nameCell = document.getElementById(nameCellId);
       if (!nameCell) return;
 
@@ -699,7 +697,7 @@
         const tr = document.getElementById(id);
         if (!tr) return;
         tr.classList.remove("school-block-start");
-        if (hiddenSet.has(r)) {
+        if (hiddenClassRows.has(r)) {
           tr.style.display = "none";
         } else {
           tr.style.display = "";
@@ -716,20 +714,20 @@
         targetRow.classList.add("school-block-start");
         nameCell.rowSpan = visibleCount + 1; // +1 for TOTAL row
       }
+    }
+
+    function deleteClassRow(r) {
+      hiddenClassRows.add(r);
+
+      ALL_SCHOOLS.forEach(s => {
+        const rowIds = CLASSES.map((_, idx) => `row_${s.id}_${idx}`);
+        updateBlockRowspan(rowIds, `row_${s.id}_total`, `sname_${s.id}`);
+      });
+
+      const gtRowIds = CLASSES.map((_, idx) => `gt_row_${idx}`);
+      updateBlockRowspan(gtRowIds, "gt_row_total", "sname_grand");
+
       syncUniformRowHeights();
-    }
-
-    function deleteSchoolRow(schoolId, r) {
-      hiddenSchoolRows[schoolId].add(r);
-      const rowIds = CLASSES.map((_, idx) => `row_${schoolId}_${idx}`);
-      updateBlockRowspan(rowIds, `row_${schoolId}_total`, `sname_${schoolId}`, hiddenSchoolRows[schoolId]);
-      recalculateAll();
-    }
-
-    function deleteGrandRow(r) {
-      hiddenGrandRows.add(r);
-      const rowIds = CLASSES.map((_, idx) => `gt_row_${idx}`);
-      updateBlockRowspan(rowIds, "gt_row_total", "sname_grand", hiddenGrandRows);
       recalculateAll();
     }
 
@@ -808,7 +806,7 @@
           document.getElementById(`allg_${s.id}_${r}`).textContent = fmt2(allG);
           document.getElementById(`allt_${s.id}_${r}`).textContent = fmt2(allT);
 
-          if (!hiddenSchoolRows[s.id].has(r)) {
+          if (!hiddenClassRows.has(r)) {
             for (let c = 0; c < 8; c++) {
               sCatTotals[c] += rowVals[c];
               gtClassCats[r][c] += rowVals[c];
@@ -837,13 +835,13 @@
       CLASSES.forEach((cls, r) => {
         for (let c = 0; c < 8; c++) {
           document.getElementById(`gt_${r}_${c}`).textContent = fmt2(gtClassCats[r][c]);
-          if (!hiddenGrandRows.has(r)) gtTotCats[c] += gtClassCats[r][c];
+          if (!hiddenClassRows.has(r)) gtTotCats[c] += gtClassCats[r][c];
         }
         document.getElementById(`gt_${r}_b`).textContent = fmt2(gtClassB[r]);
         document.getElementById(`gt_${r}_g`).textContent = fmt2(gtClassG[r]);
         document.getElementById(`gt_${r}_t`).textContent = fmt2(gtClassT[r]);
 
-        if (!hiddenGrandRows.has(r)) {
+        if (!hiddenClassRows.has(r)) {
           gtTotB += gtClassB[r];
           gtTotG += gtClassG[r];
           gtTotT += gtClassT[r];
