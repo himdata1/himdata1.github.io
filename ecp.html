@@ -167,7 +167,6 @@
     table.enroll-table {
       width: 100%;
       flex: 1 1 auto;
-      height: 100%;
       border-collapse: collapse;
       table-layout: fixed;
       border: 2px solid #000;
@@ -188,14 +187,15 @@
       font-weight: bold;
       padding: 0 !important;
       background: #fff;
-      font-size: 14px;
-      line-height: 1.2;
+      font-size: 13.5px;
+      line-height: 1.15;
     }
 
-    /* Column Widths */
-    col.col-school { width: 16.5%; }
-    col.col-class  { width: 11.5%; }
-    col.col-num    { width: 6.54%; }
+    /* Column Widths (web view includes dedicated Del column) */
+    col.col-school { width: 15.5%; }
+    col.col-del    { width: 4.5%; }
+    col.col-class  { width: 10.5%; }
+    col.col-num    { width: 6.32%; }
 
     .school-name-cell {
       font-weight: normal;
@@ -217,6 +217,38 @@
       font-weight: normal;
       padding: 0 !important;
       line-height: 1.25;
+    }
+
+    .del-cell {
+      background: #fff5f5;
+    }
+
+    /* Dedicated large delete button in web view */
+    .row-del-btn {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      color: #dc2626;
+      border: none;
+      padding: 0;
+      margin: 0;
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .row-del-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .row-del-btn:active {
+      transform: scale(0.94);
     }
 
     .school-block-start td {
@@ -331,9 +363,17 @@
         print-color-adjust: exact;
       }
 
-      .toolbar {
+      .toolbar,
+      .no-print,
+      col.col-del,
+      th.del-col,
+      td.del-cell {
         display: none !important;
       }
+
+      col.col-school { width: 16.5%; }
+      col.col-class  { width: 11.5%; }
+      col.col-num    { width: 6.54%; }
 
       .page {
         width: 210mm;
@@ -367,7 +407,7 @@
 <body>
 
   <!-- Control Toolbar -->
-  <div class="toolbar">
+  <div class="toolbar no-print">
     <div class="toolbar-left">
       <label for="reportDate">As on Date:</label>
       <input type="date" id="reportDate" />
@@ -502,7 +542,13 @@
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    state.date = getTodayISO();
     let saveTimer = null;
+
+    // Temporary in-memory hidden rows (reset automatically on page refresh)
+    const hiddenSchoolRows = {};
+    ALL_SCHOOLS.forEach(s => { hiddenSchoolRows[s.id] = new Set(); });
+    const hiddenGrandRows = new Set();
 
     function fmt2(n) {
       return String(parseInt(n, 10) || 0).padStart(2, "0");
@@ -517,6 +563,7 @@
     function buildColGroup() {
       let html = `<colgroup>
         <col class="col-school" />
+        <col class="col-del" />
         <col class="col-class" />`;
       for (let i = 0; i < 11; i++) html += `<col class="col-num" />`;
       html += `</colgroup>`;
@@ -527,6 +574,7 @@
       return `<thead>
         <tr>
           <th rowspan="2">Name of the<br>School</th>
+          <th rowspan="2" class="del-col no-print">Del</th>
           <th rowspan="2">CLASS</th>
           <th colspan="2">SC</th>
           <th colspan="2">ST</th>
@@ -549,10 +597,11 @@
       CLASSES.forEach((cls, r) => {
         const isFirst = r === 0;
         const isPrePrimary = r <= 2;
-        html += `<tr class="${isFirst ? "school-block-start" : ""} ${isPrePrimary ? "pre-primary-row" : ""}">`;
+        html += `<tr id="row_${school.id}_${r}" class="${isFirst ? "school-block-start" : ""} ${isPrePrimary ? "pre-primary-row" : ""}">`;
         if (isFirst) {
-          html += `<td class="school-name-cell" rowspan="9">${school.name}</td>`;
+          html += `<td id="sname_${school.id}" class="school-name-cell" rowspan="9">${school.name}</td>`;
         }
+        html += `<td class="del-cell no-print"><button type="button" class="row-del-btn" title="Delete ${cls} row" onclick="deleteSchoolRow('${school.id}', ${r})">&times;</button></td>`;
         html += `<td class="class-cell">${cls}</td>`;
         CATS.forEach((cat, c) => {
           html += `<td>
@@ -573,7 +622,8 @@
         html += `</tr>`;
       });
 
-      html += `<tr class="total-row">
+      html += `<tr id="row_${school.id}_total" class="total-row">
+        <td class="del-cell no-print"></td>
         <td class="class-cell">TOTAL</td>`;
       CATS.forEach((cat, c) => {
         html += `<td class="calc-cell" id="stot_${school.id}_${c}">00</td>`;
@@ -590,10 +640,11 @@
       CLASSES.forEach((cls, r) => {
         const isFirst = r === 0;
         const isPrePrimary = r <= 2;
-        html += `<tr class="grand-row ${isFirst ? "school-block-start" : ""} ${isPrePrimary ? "pre-primary-row" : ""}">`;
+        html += `<tr id="gt_row_${r}" class="grand-row ${isFirst ? "school-block-start" : ""} ${isPrePrimary ? "pre-primary-row" : ""}">`;
         if (isFirst) {
-          html += `<td class="school-name-cell grand-title" rowspan="9">Grand Total<br>All Schools</td>`;
+          html += `<td id="sname_grand" class="school-name-cell grand-title" rowspan="9">Grand Total<br>All Schools</td>`;
         }
+        html += `<td class="del-cell no-print"><button type="button" class="row-del-btn" title="Delete ${cls} row" onclick="deleteGrandRow(${r})">&times;</button></td>`;
         html += `<td class="class-cell">${cls}</td>`;
         CATS.forEach((cat, c) => {
           html += `<td class="calc-cell" id="gt_${r}_${c}">00</td>`;
@@ -604,7 +655,8 @@
         html += `</tr>`;
       });
 
-      html += `<tr class="total-row">
+      html += `<tr id="gt_row_total" class="total-row">
+        <td class="del-cell no-print"></td>
         <td class="class-cell">TOTAL</td>`;
       CATS.forEach((cat, c) => {
         html += `<td class="calc-cell" id="gt_tot_${c}">00</td>`;
@@ -614,6 +666,71 @@
       html += `<td class="calc-cell col-all-t" id="gt_tot_t">00</td>`;
       html += `</tr>`;
       return html;
+    }
+
+    function syncUniformRowHeights() {
+      ["tablePage1", "tablePage2"].forEach(tableId => {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+        const allRows = Array.from(table.querySelectorAll("tr")).filter(tr => tr.style.display !== "none");
+        const classRows = Array.from(table.querySelectorAll("tbody tr:not(.total-row)")).filter(tr => tr.style.display !== "none");
+        if (!allRows.length || !classRows.length) return;
+
+        allRows.forEach(tr => { tr.style.height = ""; });
+
+        const tableHeight = table.getBoundingClientRect().height;
+        const uniformHeight = tableHeight / allRows.length;
+        if (uniformHeight > 0) {
+          allRows.forEach(tr => {
+            tr.style.height = `${uniformHeight.toFixed(2)}px`;
+          });
+        }
+      });
+    }
+
+    function updateBlockRowspan(rowIds, totalRowId, nameCellId, hiddenSet) {
+      const nameCell = document.getElementById(nameCellId);
+      if (!nameCell) return;
+
+      let firstVisibleRow = null;
+      let visibleCount = 0;
+
+      rowIds.forEach((id, r) => {
+        const tr = document.getElementById(id);
+        if (!tr) return;
+        tr.classList.remove("school-block-start");
+        if (hiddenSet.has(r)) {
+          tr.style.display = "none";
+        } else {
+          tr.style.display = "";
+          if (!firstVisibleRow) firstVisibleRow = tr;
+          visibleCount++;
+        }
+      });
+
+      const targetRow = firstVisibleRow || document.getElementById(totalRowId);
+      if (targetRow) {
+        if (nameCell.parentNode !== targetRow) {
+          targetRow.insertBefore(nameCell, targetRow.firstChild);
+        }
+        targetRow.classList.add("school-block-start");
+        nameCell.rowSpan = visibleCount + 1; // +1 for TOTAL row
+      }
+      syncUniformRowHeights();
+    }
+
+    function deleteSchoolRow(schoolId, r) {
+      hiddenSchoolRows[schoolId].add(r);
+      const rowIds = CLASSES.map((_, idx) => `row_${schoolId}_${idx}`);
+      updateBlockRowspan(rowIds, `row_${schoolId}_total`, `sname_${schoolId}`, hiddenSchoolRows[schoolId]);
+      recalculateAll();
+    }
+
+    function deleteGrandRow(r) {
+      hiddenGrandRows.add(r);
+      const rowIds = CLASSES.map((_, idx) => `gt_row_${idx}`);
+      updateBlockRowspan(rowIds, "gt_row_total", "sname_grand", hiddenGrandRows);
+      recalculateAll();
     }
 
     function buildTables() {
@@ -627,6 +744,8 @@
         PAGE2_SCHOOLS.map(renderSchoolRows).join("") +
         renderGrandTotalRows() +
         "</tbody>";
+
+      requestAnimationFrame(syncUniformRowHeights);
 
       document.querySelectorAll(".num-input").forEach(inp => {
         inp.addEventListener("focus", e => e.target.select());
@@ -647,10 +766,12 @@
     }
 
     function populateInputsFromState() {
+      const todayISO = getTodayISO();
       const dateInput = document.getElementById("reportDate");
-      dateInput.value = state.date || getTodayISO();
+      state.date = todayISO;
+      dateInput.value = todayISO;
       document.querySelectorAll(".date-label").forEach(el => {
-        el.textContent = formatDisplayDate(dateInput.value);
+        el.textContent = formatDisplayDate(todayISO);
       });
 
       ALL_SCHOOLS.forEach(s => {
@@ -687,17 +808,19 @@
           document.getElementById(`allg_${s.id}_${r}`).textContent = fmt2(allG);
           document.getElementById(`allt_${s.id}_${r}`).textContent = fmt2(allT);
 
-          for (let c = 0; c < 8; c++) {
-            sCatTotals[c] += rowVals[c];
-            gtClassCats[r][c] += rowVals[c];
-          }
-          sTotalB += allB;
-          sTotalG += allG;
-          sTotalT += allT;
+          if (!hiddenSchoolRows[s.id].has(r)) {
+            for (let c = 0; c < 8; c++) {
+              sCatTotals[c] += rowVals[c];
+              gtClassCats[r][c] += rowVals[c];
+            }
+            sTotalB += allB;
+            sTotalG += allG;
+            sTotalT += allT;
 
-          gtClassB[r] += allB;
-          gtClassG[r] += allG;
-          gtClassT[r] += allT;
+            gtClassB[r] += allB;
+            gtClassG[r] += allG;
+            gtClassT[r] += allT;
+          }
         });
 
         for (let c = 0; c < 8; c++) {
@@ -714,15 +837,17 @@
       CLASSES.forEach((cls, r) => {
         for (let c = 0; c < 8; c++) {
           document.getElementById(`gt_${r}_${c}`).textContent = fmt2(gtClassCats[r][c]);
-          gtTotCats[c] += gtClassCats[r][c];
+          if (!hiddenGrandRows.has(r)) gtTotCats[c] += gtClassCats[r][c];
         }
         document.getElementById(`gt_${r}_b`).textContent = fmt2(gtClassB[r]);
         document.getElementById(`gt_${r}_g`).textContent = fmt2(gtClassG[r]);
         document.getElementById(`gt_${r}_t`).textContent = fmt2(gtClassT[r]);
 
-        gtTotB += gtClassB[r];
-        gtTotG += gtClassG[r];
-        gtTotT += gtClassT[r];
+        if (!hiddenGrandRows.has(r)) {
+          gtTotB += gtClassB[r];
+          gtTotG += gtClassG[r];
+          gtTotT += gtClassT[r];
+        }
       });
 
       for (let c = 0; c < 8; c++) {
@@ -756,12 +881,15 @@
     }
 
     document.getElementById("reportDate").addEventListener("change", e => {
-      state.date = e.target.value;
+      state.date = e.target.value || getTodayISO();
       document.querySelectorAll(".date-label").forEach(el => {
         el.textContent = formatDisplayDate(state.date);
       });
       scheduleSave();
     });
+
+    window.addEventListener("resize", syncUniformRowHeights);
+    window.addEventListener("beforeprint", syncUniformRowHeights);
 
     buildTables();
     populateInputsFromState();
@@ -769,8 +897,11 @@
     db.ref(DB_PATH).on("value", snapshot => {
       const val = snapshot.val();
       if (val && val.schools) {
-        state = val;
-        if (!state.date) state.date = getTodayISO();
+        const currentToday = getTodayISO();
+        state = {
+          ...val,
+          date: currentToday
+        };
         ALL_SCHOOLS.forEach(s => {
           if (!state.schools[s.id]) {
             state.schools[s.id] = JSON.parse(JSON.stringify(DEFAULT_DATA.schools[s.id]));
@@ -779,6 +910,7 @@
         populateInputsFromState();
         setStatus("Synced", "ok");
       } else {
+        state.date = getTodayISO();
         saveToFirebase();
       }
     }, err => {
