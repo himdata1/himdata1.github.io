@@ -544,6 +544,7 @@
     let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
     state.date = getTodayISO();
     let saveTimer = null;
+    let initialLoadDone = false;
 
     // Shared in-memory hidden class rows (reset automatically on page refresh)
     const hiddenClassRows = new Set();
@@ -763,13 +764,14 @@
       });
     }
 
-    function populateInputsFromState() {
-      const todayISO = getTodayISO();
+    function populateInputsFromState(syncDateInput = false) {
       const dateInput = document.getElementById("reportDate");
-      state.date = todayISO;
-      dateInput.value = todayISO;
+      if (syncDateInput) {
+        dateInput.value = state.date || getTodayISO();
+      }
+      const activeDate = dateInput.value || state.date || getTodayISO();
       document.querySelectorAll(".date-label").forEach(el => {
-        el.textContent = formatDisplayDate(todayISO);
+        el.textContent = formatDisplayDate(activeDate);
       });
 
       ALL_SCHOOLS.forEach(s => {
@@ -880,6 +882,7 @@
 
     document.getElementById("reportDate").addEventListener("change", e => {
       state.date = e.target.value || getTodayISO();
+      e.target.value = state.date;
       document.querySelectorAll(".date-label").forEach(el => {
         el.textContent = formatDisplayDate(state.date);
       });
@@ -890,25 +893,27 @@
     window.addEventListener("beforeprint", syncUniformRowHeights);
 
     buildTables();
-    populateInputsFromState();
+    populateInputsFromState(true);
 
     db.ref(DB_PATH).on("value", snapshot => {
       const val = snapshot.val();
       if (val && val.schools) {
-        const currentToday = getTodayISO();
+        const preservedDate = initialLoadDone ? state.date : getTodayISO();
         state = {
           ...val,
-          date: currentToday
+          date: preservedDate
         };
         ALL_SCHOOLS.forEach(s => {
           if (!state.schools[s.id]) {
             state.schools[s.id] = JSON.parse(JSON.stringify(DEFAULT_DATA.schools[s.id]));
           }
         });
-        populateInputsFromState();
+        populateInputsFromState(!initialLoadDone);
+        initialLoadDone = true;
         setStatus("Synced", "ok");
       } else {
         state.date = getTodayISO();
+        initialLoadDone = true;
         saveToFirebase();
       }
     }, err => {
