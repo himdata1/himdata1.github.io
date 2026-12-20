@@ -211,8 +211,9 @@
       font-weight: bold;
     }
 
+    /* Default Class column (I, II, III, IV, V): Black */
     .class-cell {
-      color: #0000ff;
+      color: #000;
       font-size: 14px;
       font-weight: normal;
       padding: 0 !important;
@@ -255,7 +256,10 @@
       border-top: 2px solid #000 !important;
     }
 
-    .total-row td {
+    /* TOTAL row: Red */
+    .total-row td,
+    .total-row td.class-cell,
+    .total-row .col-all-t {
       font-weight: bold;
       color: #ff0000;
       font-size: 14.5px;
@@ -266,34 +270,34 @@
       line-height: 1.25;
     }
 
-    .total-row td.class-cell {
-      color: #ff0000;
-      font-weight: bold;
-    }
-
-    /* All wale teeno columns (B, G, T) bold */
+    /* All wale teeno columns (B, G, T) hamesha bold */
     .col-all-b,
     .col-all-g,
-    .col-all-t {
-      font-weight: bold;
+    .col-all-t,
+    tr.pre-primary-row .col-all-b,
+    tr.pre-primary-row .col-all-g,
+    tr.pre-primary-row .col-all-t,
+    tr.total-row .col-all-b,
+    tr.total-row .col-all-g,
+    tr.total-row .col-all-t {
+      font-weight: bold !important;
     }
 
-    .col-all-t {
-      color: #ff0000;
+    /* I, II, III, IV, V rows: poori line Black */
+    tr:not(.pre-primary-row):not(.total-row) .col-all-t,
+    tr:not(.pre-primary-row):not(.total-row) input.num-input,
+    tr:not(.pre-primary-row):not(.total-row) td.calc-cell {
+      color: #000;
     }
 
-    .grand-row .col-all-t.pre-primary {
-      color: #ff0000;
-    }
-
-    /* School-wise Pre-primary (Nursery, LKG, UKG): Bright Blue enrollment, keep All-T Red */
+    /* Nursery, LKG, UKG (School-wise + Grand Total): poori line Blue */
+    tr.pre-primary-row td.class-cell,
     tr.pre-primary-row input.num-input,
-    tr.pre-primary-row td.calc-cell:not(.col-all-t) {
-      color: #0000ff;
-    }
-
-    /* Grand Total Pre-primary (Nursery, LKG, UKG): Blue except All-T which stays Red */
-    tr.grand-row.pre-primary-row td:not(.school-name-cell):not(.col-all-t) {
+    tr.pre-primary-row td.calc-cell,
+    tr.pre-primary-row .col-all-b,
+    tr.pre-primary-row .col-all-g,
+    tr.pre-primary-row .col-all-t,
+    tr.grand-row.pre-primary-row td:not(.school-name-cell):not(.del-cell) {
       color: #0000ff;
     }
 
@@ -1010,7 +1014,6 @@
       const pending = isLocalDirty();
 
       if (pending) {
-        // Local offline edits take priority until synced up
         populateInputsFromState(!initialLoadDone);
         initialLoadDone = true;
         if (navigator.onLine) {
@@ -1042,7 +1045,6 @@
       setStatus(dirtyOnLoad ? "Saved Offline" : "Offline / Error", "err");
     });
 
-    // Periodic retry if internet returns without firing `online` event
     setInterval(() => {
       if (navigator.onLine && isLocalDirty() && !isSyncing) {
         saveToFirebase();
