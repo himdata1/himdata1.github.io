@@ -25,8 +25,9 @@
       padding: 14px;
     }
 
-    /* Top Control Toolbar (hidden when printing) */
+    /* Top Control Toolbar */
     .toolbar {
+      width: 100%;
       max-width: 210mm;
       margin: 0 auto 14px auto;
       background: #ffffff;
@@ -38,7 +39,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     }
 
     .toolbar-left {
@@ -125,11 +126,54 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Web view + PDF A4 sheet margins */
+    /* Floating frozen 2-row header at display top while scrolling */
+    .float-header {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 90;
+      overflow: hidden;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .float-header table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: #ffffff;
+      font-size: 13.5px;
+      margin: 0;
+      will-change: transform;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .float-header th {
+      border: 1px solid #000;
+      text-align: center;
+      vertical-align: middle;
+      font-weight: bold;
+      line-height: 1.15;
+      padding: 4px 2px;
+      background: #f8fafc;
+    }
+
+    /* Outer horizontal scroll wrapper */
+    .table-scroll {
+      width: 100%;
+      max-width: 210mm;
+      margin: 0 auto 18px auto;
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Web view A4 sheet */
     .page {
       width: 210mm;
-      height: 297mm;
-      margin: 0 auto 18px auto;
+      min-height: 297mm;
       background: #ffffff;
       padding: 15mm 10mm;
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
@@ -137,7 +181,6 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
     }
 
     /* Page 2: top 15mm, left/right 10mm, bottom 30mm */
@@ -191,19 +234,25 @@
       line-height: 1.15;
     }
 
-    /* Column Widths (web view includes dedicated Del column) */
+    /* Column Widths */
     col.col-school { width: 15.5%; }
     col.col-del    { width: 4.5%; }
     col.col-class  { width: 10.5%; }
     col.col-num    { width: 6.32%; }
 
+    /* Freeze 1st column (School Name) on horizontal scroll */
     .school-name-cell {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      background: #ffffff;
       font-weight: normal;
       font-size: 15.5px;
       padding: 0 !important;
       line-height: 1.3;
       border-top: 2px solid #000 !important;
       border-bottom: 2px solid #000 !important;
+      box-shadow: inset -1px 0 0 #000, 2px 0 4px rgba(0, 0, 0, 0.08);
     }
 
     .school-name-cell.grand-title {
@@ -224,7 +273,6 @@
       background: #fff5f5;
     }
 
-    /* Dedicated large delete button in web view */
     .row-del-btn {
       width: 100%;
       height: 100%;
@@ -290,7 +338,7 @@
       color: #000;
     }
 
-    /* Nursery, LKG, UKG (School-wise + Grand Total): poori line Blue */
+    /* Nursery, LKG, UKG: poori line Blue */
     tr.pre-primary-row td.class-cell,
     tr.pre-primary-row input.num-input,
     tr.pre-primary-row td.calc-cell,
@@ -301,7 +349,6 @@
       color: #0000ff;
     }
 
-    /* Editable Digit Inputs — Normal weight */
     input.num-input {
       width: 100%;
       height: 100%;
@@ -332,7 +379,6 @@
       box-shadow: inset 0 0 0 1px #0284c7;
     }
 
-    /* Calculated Cells — Normal weight (except All B, G, T & TOTAL row) */
     .calc-cell {
       font-size: 14.5px;
       font-weight: normal;
@@ -368,6 +414,7 @@
       }
 
       .toolbar,
+      .float-header,
       .no-print,
       col.col-del,
       th.del-col,
@@ -378,6 +425,18 @@
       col.col-school { width: 16.5%; }
       col.col-class  { width: 11.5%; }
       col.col-num    { width: 6.54%; }
+
+      .table-scroll {
+        max-width: none;
+        width: 210mm;
+        margin: 0;
+        overflow: visible;
+      }
+
+      .school-name-cell {
+        position: static;
+        box-shadow: none;
+      }
 
       .page {
         width: 210mm;
@@ -410,6 +469,11 @@
 </head>
 <body>
 
+  <!-- Floating Frozen 2-row Header at Display Top -->
+  <div class="float-header no-print" id="floatHeader">
+    <table id="floatHeaderTable"></table>
+  </div>
+
   <!-- Control Toolbar -->
   <div class="toolbar no-print">
     <div class="toolbar-left">
@@ -431,21 +495,25 @@
   </div>
 
   <!-- PAGE 1 -->
-  <div class="page" id="page1">
-    <div class="page-inner">
-      <div class="page-title">Enrollment Cluster Pathiar as on <span class="date-label"></span></div>
-      <table class="enroll-table" id="tablePage1"></table>
+  <div class="table-scroll" id="scrollPage1">
+    <div class="page" id="page1">
+      <div class="page-inner">
+        <div class="page-title">Enrollment Cluster Pathiar as on <span class="date-label"></span></div>
+        <table class="enroll-table" id="tablePage1"></table>
+      </div>
+      <div class="page-footer">1/2</div>
     </div>
-    <div class="page-footer">1/2</div>
   </div>
 
   <!-- PAGE 2 -->
-  <div class="page" id="page2">
-    <div class="page-inner">
-      <div class="page-title">Enrollment Cluster Pathiar as on <span class="date-label"></span></div>
-      <table class="enroll-table" id="tablePage2"></table>
+  <div class="table-scroll" id="scrollPage2">
+    <div class="page" id="page2">
+      <div class="page-inner">
+        <div class="page-title">Enrollment Cluster Pathiar as on <span class="date-label"></span></div>
+        <table class="enroll-table" id="tablePage2"></table>
+      </div>
+      <div class="page-footer">2/2</div>
     </div>
-    <div class="page-footer">2/2</div>
   </div>
 
   <script>
@@ -616,8 +684,6 @@
     let saveTimer = null;
     let initialLoadDone = false;
     let isSyncing = false;
-
-    // Shared in-memory hidden class rows (reset automatically on page refresh)
     const hiddenClassRows = new Set();
 
     function fmt2(n) {
@@ -738,6 +804,73 @@
       return html;
     }
 
+    function syncFloatingHeader() {
+      const floatBar = document.getElementById("floatHeader");
+      const floatTable = document.getElementById("floatHeaderTable");
+      if (!floatBar || !floatTable) return;
+
+      const items = [
+        { scroll: document.getElementById("scrollPage1"), table: document.getElementById("tablePage1") },
+        { scroll: document.getElementById("scrollPage2"), table: document.getElementById("tablePage2") }
+      ];
+
+      let active = null;
+      for (const item of items) {
+        if (!item.scroll || !item.table) continue;
+        const thead = item.table.querySelector("thead");
+        const tbody = item.table.querySelector("tbody");
+        if (!thead || !tbody) continue;
+        const theadRect = thead.getBoundingClientRect();
+        const tbodyRect = tbody.getBoundingClientRect();
+        if (theadRect.top < 0 && tbodyRect.bottom > theadRect.height + 16) {
+          active = item;
+          break;
+        }
+      }
+
+      if (!active) {
+        floatBar.style.display = "none";
+        return;
+      }
+
+      const scrollRect = active.scroll.getBoundingClientRect();
+      const tableRect = active.table.getBoundingClientRect();
+      const thead = active.table.querySelector("thead");
+      const cols = Array.from(active.table.querySelectorAll("colgroup col"));
+      const colWidths = cols.map(c => c.getBoundingClientRect().width);
+
+      const colgroupHTML = colWidths.length
+        ? `<colgroup>${colWidths.map(w => `<col style="width:${w.toFixed(2)}px">`).join("")}</colgroup>`
+        : "";
+
+      floatTable.innerHTML = colgroupHTML + thead.outerHTML;
+      floatTable.style.width = `${tableRect.width.toFixed(2)}px`;
+      floatTable.style.marginLeft = "0px";
+
+      const firstColWidth = colWidths[0] || 0;
+      const firstHeaderTh = floatTable.querySelector("thead tr:first-child th:first-child");
+      const clipLeft = Math.max(0, Math.floor(scrollRect.left));
+      const clipRight = Math.min(window.innerWidth, Math.ceil(scrollRect.right));
+      const clipWidth = Math.max(0, clipRight - clipLeft);
+
+      const tableOffsetX = Math.round((tableRect.left - clipLeft) * 2) / 2;
+      floatTable.style.transform = `translateX(${tableOffsetX}px)`;
+
+      if (firstHeaderTh && firstColWidth > 0) {
+        const pinShift = Math.max(0, clipLeft - tableRect.left);
+        firstHeaderTh.style.position = "relative";
+        firstHeaderTh.style.zIndex = "5";
+        firstHeaderTh.style.background = "#f8fafc";
+        firstHeaderTh.style.transform = `translateX(${pinShift.toFixed(2)}px)`;
+        firstHeaderTh.style.boxShadow = pinShift > 0 ? "2px 0 4px rgba(0,0,0,0.12)" : "none";
+      }
+
+      floatBar.style.left = `${clipLeft}px`;
+      floatBar.style.width = `${clipWidth}px`;
+      floatBar.style.height = `${Math.ceil(thead.getBoundingClientRect().height) + 2}px`;
+      floatBar.style.display = clipWidth > 0 ? "block" : "none";
+    }
+
     function syncUniformRowHeights() {
       ["tablePage1", "tablePage2"].forEach(tableId => {
         const table = document.getElementById(tableId);
@@ -756,6 +889,7 @@
           });
         }
       });
+      syncFloatingHeader();
     }
 
     function updateBlockRowspan(rowIds, totalRowId, nameCellId) {
@@ -982,6 +1116,10 @@
       });
       persistLocalAndScheduleSave();
     });
+
+    window.addEventListener("scroll", syncFloatingHeader, { passive: true });
+    document.getElementById("scrollPage1").addEventListener("scroll", syncFloatingHeader, { passive: true });
+    document.getElementById("scrollPage2").addEventListener("scroll", syncFloatingHeader, { passive: true });
 
     window.addEventListener("online", () => {
       if (isLocalDirty()) {
