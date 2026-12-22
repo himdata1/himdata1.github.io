@@ -113,19 +113,25 @@
             font-size: inherit;
             font-weight: inherit;
             font-family: inherit;
-            border: none;
-            background-color: transparent;
+            border: 1px solid #9ca3af;
+            background-color: #ffffff;
             outline: none;
             -webkit-appearance: none;
             -moz-appearance: none;
             appearance: none;
-            padding: 0 4px;
-            border-radius: 2px;
+            padding: 2px 30px 2px 10px;
+            border-radius: 4px;
+            vertical-align: baseline;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232563eb' d='M2.2 4.2a.75.75 0 0 1 1.06 0L6 6.94l2.74-2.74a.75.75 0 1 1 1.06 1.06L6.53 8.53a.75.75 0 0 1-1.06 0L2.2 5.26a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 9px center;
+            background-size: 12px 12px;
         }
 
         .leave-type-select:focus {
-            background-color: #f3f4f6;
-            border-radius: 3px;
+            background-color: #ffffff;
+            border-color: #2563eb;
+            border-radius: 4px;
         }
 
         .editable-label {
@@ -159,9 +165,10 @@
             font-size: 20px;
             color: #2563eb;
             line-height: 1.3;
-            border: none;
-            background-color: transparent;
-            padding: 0;
+            border: 1px solid #9ca3af;
+            background-color: #ffffff;
+            border-radius: 4px;
+            padding: 4px 28px 4px 8px;
             margin: 0;
             outline: none;
             font-family: Arial, sans-serif;
@@ -173,11 +180,38 @@
             -webkit-appearance: none;
             -moz-appearance: none;
             appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232563eb' d='M2.2 4.2a.75.75 0 0 1 1.06 0L6 6.94l2.74-2.74a.75.75 0 1 1 1.06 1.06L6.53 8.53a.75.75 0 0 1-1.06 0L2.2 5.26a.75.75 0 0 1 0-1.06z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 12px 12px;
         }
         
         .label-select-plain:focus {
+            background-color: #ffffff;
+            border-color: #2563eb;
+            border-radius: 4px;
+        }
+
+        .jbt-absence-select {
+            font-weight: 500;
+            font-size: 20px;
+            color: #2563eb;
+            line-height: 1.3;
+            border: 1px solid #9ca3af;
+            background-color: #ffffff;
+            border-radius: 4px;
+            padding: 1px 6px;
+            margin-left: 4px;
+            margin-top: 6px;
+            outline: none;
+            font-family: Arial, sans-serif;
+            cursor: pointer;
+            vertical-align: baseline;
+        }
+
+        .jbt-absence-select:focus {
+            border-color: #2563eb;
             background-color: #f3f4f6;
-            border-radius: 3px;
         }
 
         .colon-separator {
@@ -217,6 +251,14 @@
             cursor: not-allowed;
             user-select: none;
             color: #111827 !important;
+        }
+
+        .designation-other-input {
+            margin-top: 8px;
+        }
+
+        .print-combined-applicant-row {
+            display: none !important;
         }
 
         .print-signature-row {
@@ -434,6 +476,14 @@
                 display: none !important;
             }
 
+            .web-applicant-row {
+                display: none !important;
+            }
+
+            .print-combined-applicant-row {
+                display: flex !important;
+            }
+
             .form-container {
                 width: 100% !important;
                 max-width: 100% !important;
@@ -476,6 +526,12 @@
             .leave-type-select {
                 color: #000000 !important;
                 background: transparent !important;
+                background-image: none !important;
+                border: none !important;
+                padding: 0 !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                appearance: none !important;
             }
 
             .form-row {
@@ -503,6 +559,7 @@
                 font-size: 18pt !important;
                 border: none !important;
                 background-color: transparent !important;
+                background-image: none !important;
                 padding: 0 !important;
                 box-shadow: none !important;
                 color: #000000 !important;
@@ -510,6 +567,25 @@
                 -webkit-appearance: none !important;
                 -moz-appearance: none !important;
                 appearance: none !important;
+            }
+
+            .jbt-absence-select {
+                font-size: 18pt !important;
+                border: none !important;
+                background-color: transparent !important;
+                padding: 0 !important;
+                margin-left: 0 !important;
+                margin-top: 0 !important;
+                box-shadow: none !important;
+                color: #000000 !important;
+                line-height: 1.1 !important;
+                -webkit-appearance: none !important;
+                -moz-appearance: none !important;
+                appearance: none !important;
+            }
+
+            .jbt-absence-empty-print {
+                display: none !important;
             }
 
             .colon-separator {
@@ -642,11 +718,35 @@
                 <button type="button" id="btn-new-leave" class="btn-new-leave green">+ New Leave</button>
             </div>
 
-            <div class="form-row">
+            <!-- Print-only combined row (exact original layout) -->
+            <div class="form-row print-combined-applicant-row">
                 <div class="form-label">Name and Designation of the Applicant</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" value="Abc, JBT" onfocus="this.select()">
+                    <input type="text" id="print-name-designation" readonly tabindex="-1" value="Abc, JBT">
+                </div>
+            </div>
+
+            <!-- WebView split rows -->
+            <div class="form-row web-applicant-row">
+                <div class="form-label">Name of the Applicant</div>
+                <div class="colon-separator">:</div>
+                <div class="form-field">
+                    <input type="text" id="applicant-name-input" class="save-storage" value="Abc" onfocus="this.select()">
+                </div>
+            </div>
+
+            <div class="form-row web-applicant-row">
+                <div class="form-label">Designation</div>
+                <div class="colon-separator">:</div>
+                <div class="form-field">
+                    <select id="designation-select" class="save-storage">
+                        <option value="JBT" selected>JBT</option>
+                        <option value="HT">HT</option>
+                        <option value="CHT">CHT</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <input type="text" id="designation-other-input" class="save-storage designation-other-input" placeholder="Enter designation" value="" style="display: none;" onfocus="this.select()">
                 </div>
             </div>
 
@@ -736,8 +836,12 @@
             <div class="form-row">
                 <div class="form-label">
                     <select id="incharge-label-select" class="label-select-plain save-storage">
-                        <option value="Incharge of the School in my absence" selected>Incharge of the School in my absence</option>
+                        <option value="Incharge of the School" selected>Incharge of the School</option>
                         <option value="Whether Substitute required">Whether Substitute required</option>
+                    </select>
+                    <select id="jbt-absence-select" class="jbt-absence-select save-storage" style="display: none;">
+                        <option value="in my absence" selected>in my absence</option>
+                        <option value=""></option>
                     </select>
                 </div>
                 <div class="colon-separator">:</div>
@@ -892,6 +996,11 @@
         const standardLeaveView = document.getElementById("standard-leave-view");
         const earnedLeaveView = document.getElementById("earned-leave-view");
 
+        const applicantNameInput = document.getElementById("applicant-name-input");
+        const designationSelect = document.getElementById("designation-select");
+        const designationOtherInput = document.getElementById("designation-other-input");
+        const printNameDesignationInput = document.getElementById("print-name-designation");
+
         const totalInput = document.getElementById("total-leaves");
         const availedInput = document.getElementById("availed-leaves");
         const availableInput = document.getElementById("available-leaves");
@@ -901,8 +1010,69 @@
         const btnNewLeave = document.getElementById("btn-new-leave");
 
         const inchargeLabelSelect = document.getElementById("incharge-label-select");
+        const inchargeOption = inchargeLabelSelect.querySelector('option[value="Incharge of the School"]');
+        const jbtAbsenceSelect = document.getElementById("jbt-absence-select");
         const inchargeTextInput = document.getElementById("incharge-text-input");
         const substituteSelectInput = document.getElementById("substitute-select-input");
+
+        function syncJbtAbsencePrintState() {
+            const isJbt = designationSelect.value === "JBT";
+            const isSubstituteSelected = inchargeLabelSelect.value === "Whether Substitute required";
+            const shouldShow = isJbt && !isSubstituteSelected;
+
+            jbtAbsenceSelect.style.display = shouldShow ? "inline-block" : "none";
+            jbtAbsenceSelect.classList.toggle("jbt-absence-empty-print", shouldShow && jbtAbsenceSelect.value === "");
+        }
+
+        function syncInchargeLabelByDesignation() {
+            const isJbt = designationSelect.value === "JBT";
+            const isSubstituteSelected = inchargeLabelSelect.value === "Whether Substitute required";
+
+            if (inchargeOption) {
+                const baseLabel = isJbt
+                    ? "Incharge of the School"
+                    : "Incharge of the School in my absence";
+                inchargeOption.textContent = baseLabel;
+                inchargeOption.value = baseLabel;
+                if (!isSubstituteSelected) {
+                    inchargeLabelSelect.value = baseLabel;
+                }
+            }
+
+            syncJbtAbsencePrintState();
+        }
+
+        jbtAbsenceSelect.addEventListener("change", syncJbtAbsencePrintState);
+
+        function toggleDesignationOther() {
+            if (designationSelect.value === "Other") {
+                designationOtherInput.style.display = "block";
+            } else {
+                designationOtherInput.style.display = "none";
+            }
+        }
+
+        function syncPrintNameDesignation() {
+            const nameVal = applicantNameInput.value.trim();
+            const desigVal = designationSelect.value === "Other"
+                ? designationOtherInput.value.trim()
+                : designationSelect.value.trim();
+
+            if (nameVal && desigVal) {
+                printNameDesignationInput.value = `${nameVal}, ${desigVal}`;
+            } else {
+                printNameDesignationInput.value = nameVal || desigVal;
+            }
+        }
+
+        designationSelect.addEventListener("change", () => {
+            toggleDesignationOther();
+            syncInchargeLabelByDesignation();
+            syncPrintNameDesignation();
+        });
+
+        designationOtherInput.addEventListener("input", syncPrintNameDesignation);
+        applicantNameInput.addEventListener("input", syncPrintNameDesignation);
 
         function toggleInchargeField() {
             if (inchargeLabelSelect.value === "Whether Substitute required") {
@@ -912,6 +1082,7 @@
                 inchargeTextInput.style.display = "block";
                 substituteSelectInput.style.display = "none";
             }
+            syncInchargeLabelByDesignation();
         }
 
         inchargeLabelSelect.addEventListener("change", toggleInchargeField);
@@ -950,7 +1121,6 @@
         }
 
         function getActiveLeaveType() {
-            // Hamesha page khulte hi Casual Leave se shuru karega
             let val = localStorage.getItem("leave_form_heading_type");
             return val ? val : "Casual Leave";
         }
@@ -989,7 +1159,6 @@
         function loadFormData() {
             let leaveType = getActiveLeaveType();
 
-            // Sync all global selectors
             globalLeaveSelects.forEach(sel => {
                 sel.value = leaveType;
             });
@@ -999,7 +1168,6 @@
                 standardLeaveView.style.display = "none";
                 earnedLeaveView.classList.add("active");
                 
-                // Load Earned Leave local storage
                 const earnedFields = document.querySelectorAll(".earned-storage");
                 earnedFields.forEach(field => {
                     const key = field.getAttribute("data-key");
@@ -1059,12 +1227,23 @@
                 }
             });
 
+            toggleDesignationOther();
+            syncInchargeLabelByDesignation();
+            syncPrintNameDesignation();
             toggleInchargeField();
             calculateFields();
         }
 
         // Initial load
         loadFormData();
+
+        // Keep print combined value and label updated before printing
+        window.addEventListener("beforeprint", () => {
+            syncInchargeLabelByDesignation();
+            syncPrintNameDesignation();
+        });
+
+        window.addEventListener("afterprint", syncJbtAbsencePrintState);
 
         // Handle select changes globally
         globalLeaveSelects.forEach(sel => {
@@ -1082,7 +1261,6 @@
                 localStorage.setItem("earned_leave_field_v1_" + key, field.innerText);
             });
 
-            // Click/Focus karte hi poora text select ho jaye ga
             field.addEventListener("focus", () => {
                 const range = document.createRange();
                 range.selectNodeContents(field);
