@@ -240,13 +240,19 @@
     col.col-class  { width: 10.5%; }
     col.col-num    { width: 6.32%; }
 
+    /* Freeze 1st column (School Name) on horizontal scroll */
     .school-name-cell {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      background: #ffffff;
       font-weight: normal;
       font-size: 15.5px;
       padding: 0 !important;
       line-height: 1.3;
       border-top: 2px solid #000 !important;
       border-bottom: 2px solid #000 !important;
+      box-shadow: inset -1px 0 0 #000, 2px 0 4px rgba(0, 0, 0, 0.08);
     }
 
     .school-name-cell.grand-title {
@@ -425,6 +431,11 @@
         width: 210mm;
         margin: 0;
         overflow: visible;
+      }
+
+      .school-name-cell {
+        position: static;
+        box-shadow: none;
       }
 
       .page {
@@ -836,16 +847,23 @@
       floatTable.style.width = `${tableRect.width.toFixed(2)}px`;
       floatTable.style.marginLeft = "0px";
 
-      floatTable.querySelectorAll("th").forEach(th => {
-        th.style.width = "";
-      });
-
+      const firstColWidth = colWidths[0] || 0;
+      const firstHeaderTh = floatTable.querySelector("thead tr:first-child th:first-child");
       const clipLeft = Math.max(0, Math.floor(scrollRect.left));
       const clipRight = Math.min(window.innerWidth, Math.ceil(scrollRect.right));
       const clipWidth = Math.max(0, clipRight - clipLeft);
 
       const tableOffsetX = Math.round((tableRect.left - clipLeft) * 2) / 2;
       floatTable.style.transform = `translateX(${tableOffsetX}px)`;
+
+      if (firstHeaderTh && firstColWidth > 0) {
+        const pinShift = Math.max(0, clipLeft - tableRect.left);
+        firstHeaderTh.style.position = "relative";
+        firstHeaderTh.style.zIndex = "5";
+        firstHeaderTh.style.background = "#f8fafc";
+        firstHeaderTh.style.transform = `translateX(${pinShift.toFixed(2)}px)`;
+        firstHeaderTh.style.boxShadow = pinShift > 0 ? "2px 0 4px rgba(0,0,0,0.12)" : "none";
+      }
 
       floatBar.style.left = `${clipLeft}px`;
       floatBar.style.width = `${clipWidth}px`;
