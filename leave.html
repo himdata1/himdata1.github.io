@@ -268,8 +268,11 @@
         .form-field {
             flex-grow: 1;
             margin-left: 12px;
+            min-width: 0;
         }
-        .form-field input, .form-field select {
+        .form-field input,
+        .form-field textarea,
+        .form-field select {
             width: 100%;
             padding: 6px 10px;
             border: 1px solid #9ca3af;
@@ -282,13 +285,24 @@
             outline: none;
             font-family: Arial, sans-serif;
         }
-        .form-field input:focus, .form-field select:focus {
+        .form-field textarea.auto-wrap-input {
+            resize: none;
+            overflow-y: hidden;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            min-height: 40px;
+        }
+        .form-field input:focus,
+        .form-field textarea:focus,
+        .form-field select:focus {
             background-color: #ffffff;
             border-color: #2563eb;
             box-shadow: none;
         }
         
-        .form-field input[readonly] {
+        .form-field input[readonly],
+        .form-field textarea[readonly] {
             background-color: #f9fafb;
             cursor: not-allowed;
             user-select: none;
@@ -299,19 +313,22 @@
             display: flex;
             gap: 8px;
             margin-top: 8px;
-            align-items: center;
+            align-items: flex-start;
         }
 
         .designation-inline-wrap select {
             width: auto;
             min-width: 140px;
+            flex-shrink: 0;
         }
 
         .designation-other-input {
             flex: 1;
+            min-width: 0;
         }
 
-        .print-combined-value {
+        .print-combined-value,
+        .print-wrap-value {
             display: none;
         }
 
@@ -401,6 +418,7 @@
         .editable-field {
             display: inline-block;
             min-width: 100px;
+            max-width: 100%;
             padding: 4px 8px;
             border: 1px solid #9ca3af;
             background-color: #ffffff;
@@ -409,6 +427,10 @@
             font-weight: normal;
             font-size: 20px;
             color: #2563eb;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            box-sizing: border-box;
             transition: background-color 0.2s, border-color 0.2s;
         }
 
@@ -530,15 +552,24 @@
                 display: none !important;
             }
 
-            .web-applicant-controls {
+            .web-applicant-controls,
+            .form-field textarea.auto-wrap-input {
                 display: none !important;
             }
 
-            .print-combined-value {
+            .print-combined-value,
+            .print-wrap-value {
                 display: block !important;
                 font-size: 18pt !important;
                 color: #000000 !important;
-                line-height: 1.1 !important;
+                line-height: 1.15 !important;
+                white-space: pre-wrap !important;
+                overflow-wrap: anywhere !important;
+                word-break: break-word !important;
+            }
+
+            .print-wrap-value.bold-print {
+                font-weight: bold !important;
             }
 
             .form-container {
@@ -803,7 +834,7 @@
                 <div class="colon-separator">:</div>
                 <div class="form-field">
                     <div class="web-applicant-controls">
-                        <input type="text" id="applicant-name-input" class="save-storage" data-storage-key="applicant_name" value="Abc" onfocus="this.select()">
+                        <textarea id="applicant-name-input" rows="1" class="save-storage auto-wrap-input" data-storage-key="applicant_name" onfocus="this.select()">Abc</textarea>
                         <div class="designation-inline-wrap">
                             <select id="designation-select" class="save-storage" data-storage-key="designation">
                                 <option value="JBT" selected>JBT</option>
@@ -811,7 +842,7 @@
                                 <option value="CHT">CHT</option>
                                 <option value="Other">Other</option>
                             </select>
-                            <input type="text" id="designation-other-input" class="save-storage designation-other-input" data-storage-key="designation_other" placeholder="Enter designation" value="" style="display: none;" onfocus="this.select()">
+                            <textarea id="designation-other-input" rows="1" class="save-storage designation-other-input auto-wrap-input" data-storage-key="designation_other" placeholder="Enter designation" style="display: none;" onfocus="this.select()"></textarea>
                         </div>
                     </div>
                     <span id="print-name-designation" class="print-combined-value">Abc, JBT</span>
@@ -822,7 +853,8 @@
                 <div class="form-label">Name of the School</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" data-storage-key="school_name" value="GPS " onfocus="this.select()">
+                    <textarea rows="1" class="save-storage auto-wrap-input" data-storage-key="school_name" onfocus="this.select()">GPS </textarea>
+                    <span class="print-wrap-value" data-for-key="school_name">GPS </span>
                 </div>
             </div>
 
@@ -846,7 +878,8 @@
                 <div class="form-label"><span class="editable-label plural-label">Casual Leaves</span> available</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="available-leaves" readonly tabindex="-1" value="8 days">
+                    <textarea id="available-leaves" rows="1" class="auto-wrap-input" readonly tabindex="-1">8 days</textarea>
+                    <span class="print-wrap-value" data-for-id="available-leaves">8 days</span>
                 </div>
             </div>
 
@@ -862,7 +895,8 @@
                 <div class="form-label" style="font-weight: bold;">Date of <span class="editable-label singular-label">Casual Leave</span></div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="leave-date-input" class="save-storage" data-storage-key="leave_date" value="21/10/2026" style="font-weight: bold;" onfocus="this.select()">
+                    <textarea id="leave-date-input" rows="1" class="save-storage auto-wrap-input" data-storage-key="leave_date" style="font-weight: bold;" onfocus="this.select()">21/10/2026</textarea>
+                    <span class="print-wrap-value bold-print" data-for-key="leave_date">21/10/2026</span>
                 </div>
             </div>
 
@@ -870,7 +904,8 @@
                 <div class="form-label"><span id="reason-prefix">Reason for </span><span class="editable-label singular-label">Casual Leave</span></div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" data-storage-key="leave_reason" value="Urgent work" onfocus="this.select()">
+                    <textarea rows="1" class="save-storage auto-wrap-input" data-storage-key="leave_reason" onfocus="this.select()">Urgent work</textarea>
+                    <span class="print-wrap-value" data-for-key="leave_reason">Urgent work</span>
                 </div>
             </div>
 
@@ -878,7 +913,8 @@
                 <div class="form-label">Balance of <span class="editable-label plural-label">Casual Leaves</span></div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="balance-leaves" readonly tabindex="-1" value="7 days">
+                    <textarea id="balance-leaves" rows="1" class="auto-wrap-input" readonly tabindex="-1">7 days</textarea>
+                    <span class="print-wrap-value" data-for-id="balance-leaves">7 days</span>
                 </div>
             </div>
 
@@ -897,7 +933,8 @@
                 <div class="form-label">Period of Station Leave</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="station-period-input" value="21/10/2026" onfocus="this.select()">
+                    <textarea id="station-period-input" rows="1" class="auto-wrap-input" onfocus="this.select()">21/10/2026</textarea>
+                    <span class="print-wrap-value" data-for-id="station-period-input">21/10/2026</span>
                 </div>
             </div>
 
@@ -918,7 +955,8 @@
                 </div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="incharge-text-input" class="save-storage" data-storage-key="incharge_text" value="Xyz, JBT" onfocus="this.select()">
+                    <textarea id="incharge-text-input" rows="1" class="save-storage auto-wrap-input" data-storage-key="incharge_text" onfocus="this.select()">Xyz, JBT</textarea>
+                    <span class="print-wrap-value" data-for-key="incharge_text">Xyz, JBT</span>
                     <select id="substitute-select-input" class="save-storage" data-storage-key="substitute_required" style="display: none;">
                         <option value="Yes" selected>Yes</option>
                         <option value="No">No</option>
@@ -930,7 +968,8 @@
                 <div class="form-label">Date of Application</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="app-date-input" class="save-storage" data-storage-key="app_date" value="" onfocus="this.select()">
+                    <textarea id="app-date-input" rows="1" class="save-storage auto-wrap-input" data-storage-key="app_date" onfocus="this.select()"></textarea>
+                    <span class="print-wrap-value" data-for-key="app_date"></span>
                 </div>
             </div>
 
@@ -1093,7 +1132,41 @@
         const inchargeTextInput = document.getElementById("incharge-text-input");
         const substituteSelectInput = document.getElementById("substitute-select-input");
 
+        const autoWrapTextareas = document.querySelectorAll("textarea.auto-wrap-input");
+        const printWrapValues = document.querySelectorAll(".print-wrap-value");
+
         let stationPeriodManuallyEdited = false;
+
+        function autoResizeTextarea(el) {
+            if (!el) return;
+            el.style.height = "auto";
+            el.style.height = Math.max(40, el.scrollHeight) + "px";
+        }
+
+        function syncPrintWrapValues() {
+            printWrapValues.forEach((span) => {
+                const key = span.getAttribute("data-for-key");
+                const targetId = span.getAttribute("data-for-id");
+                let source = null;
+
+                if (key) {
+                    source = document.querySelector(`.save-storage[data-storage-key="${key}"]`);
+                } else if (targetId) {
+                    source = document.getElementById(targetId);
+                }
+
+                if (source) {
+                    span.textContent = source.value;
+                }
+            });
+        }
+
+        autoWrapTextareas.forEach((ta) => {
+            ta.addEventListener("input", () => {
+                autoResizeTextarea(ta);
+                syncPrintWrapValues();
+            });
+        });
 
         function getStorageKey(field, leaveTypeKey) {
             const key = field.getAttribute("data-storage-key") || field.id || "field";
@@ -1103,6 +1176,8 @@
         function syncStationPeriodDefault(force = false) {
             if (!stationPeriodManuallyEdited || force) {
                 stationPeriodInput.value = leaveDateInput.value;
+                autoResizeTextarea(stationPeriodInput);
+                syncPrintWrapValues();
             }
         }
 
@@ -1151,6 +1226,7 @@
         function toggleDesignationOther() {
             if (designationSelect.value === "Other") {
                 designationOtherInput.style.display = "block";
+                autoResizeTextarea(designationOtherInput);
             } else {
                 designationOtherInput.style.display = "none";
             }
@@ -1172,7 +1248,6 @@
         designationSelect.addEventListener("change", () => {
             toggleDesignationOther();
 
-            // HT/CHT ke liye by default "in my absence", JBT/Other ke liye blank ("")
             if (designationSelect.value === "HT" || designationSelect.value === "CHT") {
                 jbtAbsenceSelect.value = "in my absence";
             } else {
@@ -1198,6 +1273,7 @@
                 substituteSelectInput.style.display = "block";
             } else {
                 inchargeTextInput.style.display = "block";
+                autoResizeTextarea(inchargeTextInput);
                 substituteSelectInput.style.display = "none";
             }
             syncInchargeRowState();
@@ -1232,6 +1308,10 @@
 
             availableInput.value = available + " " + availSuffix;
             balanceInput.value = balance + " " + balanceSuffix;
+
+            autoResizeTextarea(availableInput);
+            autoResizeTextarea(balanceInput);
+            syncPrintWrapValues();
 
             let currentLeaveTypeKey = getActiveLeaveType().replace(/\s+/g, '_');
             localStorage.setItem("leave_form_available_calc_" + currentLeaveTypeKey, availableInput.value);
@@ -1327,7 +1407,7 @@
                 const savedValue = localStorage.getItem(getStorageKey(field, currentLeaveTypeKey));
                 
                 if (savedValue !== null) {
-                    if (field.tagName === "SELECT" || field.tagName === "INPUT") {
+                    if (field.tagName === "SELECT" || field.tagName === "INPUT" || field.tagName === "TEXTAREA") {
                         field.value = savedValue;
                     }
                 } else {
@@ -1345,36 +1425,38 @@
                 }
             });
 
-            // Ensure old merged value is normalized back to separate option
             if (inchargeLabelSelect.value === "Incharge of the School in my absence") {
                 inchargeLabelSelect.value = "Incharge of the School";
             }
 
-            // Reset Period of Station Leave to default leave date on load/leave-type switch
             stationPeriodManuallyEdited = false;
             syncStationPeriodDefault(true);
 
+            autoWrapTextareas.forEach(autoResizeTextarea);
             toggleDesignationOther();
             syncInchargeRowState();
             syncPrintNameDesignation();
             toggleInchargeField();
             syncStationPeriodVisibility();
             calculateFields();
+            syncPrintWrapValues();
         }
 
         // Initial load
         loadFormData();
 
-        // Keep print combined value, labels, and visibility updated before printing
+        // Keep print combined value, wrapped values, labels, and visibility updated before printing
         window.addEventListener("beforeprint", () => {
             syncInchargeRowState();
             syncPrintNameDesignation();
+            syncPrintWrapValues();
             syncStationPeriodVisibility();
         });
 
         window.addEventListener("afterprint", () => {
             syncJbtAbsencePrintState();
             syncStationPeriodVisibility();
+            autoWrapTextareas.forEach(autoResizeTextarea);
         });
 
         // Handle select changes globally
