@@ -171,6 +171,19 @@
             border-color: #2563eb;
         }
 
+        .incharge-combined-box.hidden-in-pdf {
+            border-style: dashed;
+            background-color: #f9fafb;
+        }
+
+        .incharge-pdf-hint {
+            display: block;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: 400;
+        }
+
         .incharge-combined-box .label-select-plain {
             border: none;
             background-color: transparent;
@@ -513,7 +526,7 @@
                 print-color-adjust: exact !important;
             }
 
-            .button-container, .action-button-container {
+            .button-container, .action-button-container, .incharge-pdf-hint {
                 display: none !important;
             }
 
@@ -586,7 +599,8 @@
                 page-break-inside: avoid !important;
             }
 
-            .form-row.station-period-hidden-print {
+            .form-row.station-period-hidden-print,
+            .form-row.incharge-row-hidden-print {
                 display: none !important;
                 margin-bottom: 0 !important;
             }
@@ -774,7 +788,7 @@
                     <option value="Earned Leave">Earned Leave</option>
                 </select>
             </h2>
-            <input type="text" id="form-subtitle" class="subtitle-input save-storage" value="(In Lieu of Election Duty Performed on Holidays)" spellcheck="false" onfocus="this.select()">
+            <input type="text" id="form-subtitle" class="subtitle-input save-storage" data-storage-key="subtitle" value="(In Lieu of Election Duty Performed on Holidays)" spellcheck="false" onfocus="this.select()">
         </div>
         
         <!-- Standard Leave View Container -->
@@ -789,15 +803,15 @@
                 <div class="colon-separator">:</div>
                 <div class="form-field">
                     <div class="web-applicant-controls">
-                        <input type="text" id="applicant-name-input" class="save-storage" value="Abc" onfocus="this.select()">
+                        <input type="text" id="applicant-name-input" class="save-storage" data-storage-key="applicant_name" value="Abc" onfocus="this.select()">
                         <div class="designation-inline-wrap">
-                            <select id="designation-select" class="save-storage">
+                            <select id="designation-select" class="save-storage" data-storage-key="designation">
                                 <option value="JBT" selected>JBT</option>
                                 <option value="HT">HT</option>
                                 <option value="CHT">CHT</option>
                                 <option value="Other">Other</option>
                             </select>
-                            <input type="text" id="designation-other-input" class="save-storage designation-other-input" placeholder="Enter designation" value="" style="display: none;" onfocus="this.select()">
+                            <input type="text" id="designation-other-input" class="save-storage designation-other-input" data-storage-key="designation_other" placeholder="Enter designation" value="" style="display: none;" onfocus="this.select()">
                         </div>
                     </div>
                     <span id="print-name-designation" class="print-combined-value">Abc, JBT</span>
@@ -808,7 +822,7 @@
                 <div class="form-label">Name of the School</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" value="GPS " onfocus="this.select()">
+                    <input type="text" class="save-storage" data-storage-key="school_name" value="GPS " onfocus="this.select()">
                 </div>
             </div>
 
@@ -816,7 +830,7 @@
                 <div class="form-label">Total No. of <span class="editable-label plural-label">Casual Leaves</span> in the Year</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="total-leaves" class="save-storage calc-trigger" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" value="12" onfocus="this.select()">
+                    <input type="text" id="total-leaves" class="save-storage calc-trigger" data-storage-key="total_leaves" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" value="12" onfocus="this.select()">
                 </div>
             </div>
 
@@ -824,7 +838,7 @@
                 <div class="form-label"><span class="editable-label plural-label">Casual Leaves</span> already availed</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="availed-leaves" class="save-storage calc-trigger" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" value="4" onfocus="this.select()">
+                    <input type="text" id="availed-leaves" class="save-storage calc-trigger" data-storage-key="availed_leaves" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" value="4" onfocus="this.select()">
                 </div>
             </div>
 
@@ -840,7 +854,7 @@
                 <div class="form-label" style="font-weight: bold;"><span class="editable-label plural-label">Casual Leaves</span> required</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="required-leaves" class="save-storage calc-trigger" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" value="1" style="font-weight: bold;" onfocus="this.select()">
+                    <input type="text" id="required-leaves" class="save-storage calc-trigger" data-storage-key="required_leaves" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" value="1" style="font-weight: bold;" onfocus="this.select()">
                 </div>
             </div>
 
@@ -848,7 +862,7 @@
                 <div class="form-label" style="font-weight: bold;">Date of <span class="editable-label singular-label">Casual Leave</span></div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" value="21/10/2026" style="font-weight: bold;" onfocus="this.select()">
+                    <input type="text" class="save-storage" data-storage-key="leave_date" value="21/10/2026" style="font-weight: bold;" onfocus="this.select()">
                 </div>
             </div>
 
@@ -856,7 +870,7 @@
                 <div class="form-label"><span id="reason-prefix">Reason for </span><span class="editable-label singular-label">Casual Leave</span></div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" value="Urgent work" onfocus="this.select()">
+                    <input type="text" class="save-storage" data-storage-key="leave_reason" value="Urgent work" onfocus="this.select()">
                 </div>
             </div>
 
@@ -872,7 +886,7 @@
                 <div class="form-label">Whether Station Leave required</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <select id="station-leave-select" class="save-storage">
+                    <select id="station-leave-select" class="save-storage" data-storage-key="station_leave">
                         <option value="Yes" selected>Yes</option>
                         <option value="No">No</option>
                     </select>
@@ -883,27 +897,29 @@
                 <div class="form-label">Period of Station Leave</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="station-period-input" class="save-storage" value="21/10/2026" onfocus="this.select()">
+                    <input type="text" id="station-period-input" class="save-storage" data-storage-key="station_period" value="21/10/2026" onfocus="this.select()">
                 </div>
             </div>
 
-            <div class="form-row">
+            <div class="form-row" id="incharge-row">
                 <div class="form-label">
                     <div class="incharge-combined-box" id="incharge-combined-box">
-                        <select id="incharge-label-select" class="label-select-plain save-storage">
+                        <select id="incharge-label-select" class="label-select-plain save-storage" data-storage-key="incharge_label">
                             <option value="Incharge of the School" selected>Incharge of the School</option>
                             <option value="Whether Substitute required">Whether Substitute required</option>
+                            <option value=""></option>
                         </select>
-                        <select id="jbt-absence-select" class="jbt-absence-select save-storage" style="display: none;">
+                        <select id="jbt-absence-select" class="jbt-absence-select save-storage" data-storage-key="jbt_absence" style="display: none;">
                             <option value="in my absence" selected>in my absence</option>
                             <option value=""></option>
                         </select>
+                        <span id="incharge-pdf-hint" class="incharge-pdf-hint" style="display: none;">Hidden in PDF</span>
                     </div>
                 </div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="incharge-text-input" class="save-storage" value="Xyz, JBT" onfocus="this.select()">
-                    <select id="substitute-select-input" class="save-storage" style="display: none;">
+                    <input type="text" id="incharge-text-input" class="save-storage" data-storage-key="incharge_text" value="Xyz, JBT" onfocus="this.select()">
+                    <select id="substitute-select-input" class="save-storage" data-storage-key="substitute_required" style="display: none;">
                         <option value="Yes" selected>Yes</option>
                         <option value="No">No</option>
                     </select>
@@ -914,7 +930,7 @@
                 <div class="form-label">Date of Application</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="app-date-input" class="save-storage" value="" onfocus="this.select()">
+                    <input type="text" id="app-date-input" class="save-storage" data-storage-key="app_date" value="" onfocus="this.select()">
                 </div>
             </div>
 
@@ -1067,11 +1083,19 @@
         const appDateInput = document.getElementById("app-date-input");
         const btnNewLeave = document.getElementById("btn-new-leave");
 
+        const inchargeRow = document.getElementById("incharge-row");
+        const inchargeCombinedBox = document.getElementById("incharge-combined-box");
+        const inchargePdfHint = document.getElementById("incharge-pdf-hint");
         const inchargeLabelSelect = document.getElementById("incharge-label-select");
         const inchargeOption = inchargeLabelSelect.querySelector('option[value="Incharge of the School"]');
         const jbtAbsenceSelect = document.getElementById("jbt-absence-select");
         const inchargeTextInput = document.getElementById("incharge-text-input");
         const substituteSelectInput = document.getElementById("substitute-select-input");
+
+        function getStorageKey(field, leaveTypeKey) {
+            const key = field.getAttribute("data-storage-key") || field.id || "field";
+            return "leave_form_field_v17_" + leaveTypeKey + "_" + key;
+        }
 
         function syncStationPeriodVisibility() {
             const leaveType = getActiveLeaveType();
@@ -1085,17 +1109,20 @@
         stationLeaveSelect.addEventListener("change", syncStationPeriodVisibility);
 
         function syncJbtAbsencePrintState() {
+            const isRowHiddenInPdf = inchargeLabelSelect.value === "";
             const isJbt = designationSelect.value === "JBT";
             const isSubstituteSelected = inchargeLabelSelect.value === "Whether Substitute required";
-            const shouldShow = isJbt && !isSubstituteSelected;
+            const shouldShow = !isRowHiddenInPdf && isJbt && !isSubstituteSelected;
 
             jbtAbsenceSelect.style.display = shouldShow ? "block" : "none";
             jbtAbsenceSelect.classList.toggle("jbt-absence-empty-print", shouldShow && jbtAbsenceSelect.value === "");
         }
 
         function syncInchargeLabelByDesignation() {
+            const selectedValue = inchargeLabelSelect.value;
+            const isBlankSelected = selectedValue === "";
             const isJbt = designationSelect.value === "JBT";
-            const isSubstituteSelected = inchargeLabelSelect.value === "Whether Substitute required";
+            const isSubstituteSelected = selectedValue === "Whether Substitute required";
 
             if (inchargeOption) {
                 const baseLabel = isJbt
@@ -1103,10 +1130,16 @@
                     : "Incharge of the School in my absence";
                 inchargeOption.textContent = baseLabel;
                 inchargeOption.value = baseLabel;
-                if (!isSubstituteSelected) {
+                if (!isSubstituteSelected && !isBlankSelected) {
                     inchargeLabelSelect.value = baseLabel;
                 }
             }
+
+            // Keep row visible in WebView so user can always switch options back; hide only in PDF/print
+            inchargeRow.style.display = "flex";
+            inchargeRow.classList.toggle("incharge-row-hidden-print", isBlankSelected);
+            inchargeCombinedBox.classList.toggle("hidden-in-pdf", isBlankSelected);
+            inchargePdfHint.style.display = isBlankSelected ? "block" : "none";
 
             syncJbtAbsencePrintState();
         }
@@ -1144,7 +1177,11 @@
         applicantNameInput.addEventListener("input", syncPrintNameDesignation);
 
         function toggleInchargeField() {
-            if (inchargeLabelSelect.value === "Whether Substitute required") {
+            const selectedValue = inchargeLabelSelect.value;
+            if (selectedValue === "") {
+                inchargeTextInput.style.display = "none";
+                substituteSelectInput.style.display = "none";
+            } else if (selectedValue === "Whether Substitute required") {
                 inchargeTextInput.style.display = "none";
                 substituteSelectInput.style.display = "block";
             } else {
@@ -1219,9 +1256,8 @@
 
             let currentLeaveTypeKey = getActiveLeaveType().replace(/\s+/g, '_');
             const fields = document.querySelectorAll(".save-storage");
-            fields.forEach((field, index) => {
-                const storageKey = "leave_form_field_v16_" + currentLeaveTypeKey + "_" + index;
-                localStorage.setItem(storageKey, field.value);
+            fields.forEach((field) => {
+                localStorage.setItem(getStorageKey(field, currentLeaveTypeKey), field.value);
             });
         });
 
@@ -1275,9 +1311,8 @@
             pluralLabels.forEach(el => { el.innerText = pluralText; });
 
             const fields = document.querySelectorAll(".save-storage");
-            fields.forEach((field, index) => {
-                const storageKey = "leave_form_field_v16_" + currentLeaveTypeKey + "_" + index;
-                const savedValue = localStorage.getItem(storageKey);
+            fields.forEach((field) => {
+                const savedValue = localStorage.getItem(getStorageKey(field, currentLeaveTypeKey));
                 
                 if (savedValue !== null) {
                     if (field.tagName === "SELECT" || field.tagName === "INPUT") {
@@ -1345,11 +1380,10 @@
         });
 
         const fields = document.querySelectorAll(".save-storage");
-        fields.forEach((field, index) => {
+        fields.forEach((field) => {
             const eventType = field.tagName === "SELECT" ? "change" : "input";
             field.addEventListener(eventType, () => {
                 let currentLeaveTypeKey = getActiveLeaveType().replace(/\s+/g, '_');
-                const storageKey = "leave_form_field_v16_" + currentLeaveTypeKey + "_" + index;
 
                 if (field.classList.contains("calc-trigger")) {
                     let cursorPos = field.selectionStart;
@@ -1366,8 +1400,7 @@
                     try { field.setSelectionRange(cursorPos, cursorPos); } catch(e) {}
                 }
 
-                let valueToSave = field.value;
-                localStorage.setItem(storageKey, valueToSave);
+                localStorage.setItem(getStorageKey(field, currentLeaveTypeKey), field.value);
                 if (field.classList.contains("calc-trigger")) {
                     calculateFields();
                 }
@@ -1384,8 +1417,7 @@
                     let suffix = (Math.abs(num - 1) < 0.001) ? "day" : "days";
                     field.value = num + " " + suffix;
                     let currentLeaveTypeKey = getActiveLeaveType().replace(/\s+/g, '_');
-                    const storageKey = "leave_form_field_v16_" + currentLeaveTypeKey + "_" + index;
-                    localStorage.setItem(storageKey, field.value);
+                    localStorage.setItem(getStorageKey(field, currentLeaveTypeKey), field.value);
                 });
             }
         });
