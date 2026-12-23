@@ -862,7 +862,7 @@
                 <div class="form-label" style="font-weight: bold;">Date of <span class="editable-label singular-label">Casual Leave</span></div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" data-storage-key="leave_date" value="21/10/2026" style="font-weight: bold;" onfocus="this.select()">
+                    <input type="text" id="leave-date-input" class="save-storage" data-storage-key="leave_date" value="21/10/2026" style="font-weight: bold;" onfocus="this.select()">
                 </div>
             </div>
 
@@ -897,7 +897,7 @@
                 <div class="form-label">Period of Station Leave</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="station-period-input" class="save-storage" data-storage-key="station_period" value="21/10/2026" onfocus="this.select()">
+                    <input type="text" id="station-period-input" value="21/10/2026" onfocus="this.select()">
                 </div>
             </div>
 
@@ -1078,8 +1078,10 @@
         const availableInput = document.getElementById("available-leaves");
         const requiredInput = document.getElementById("required-leaves");
         const balanceInput = document.getElementById("balance-leaves");
+        const leaveDateInput = document.getElementById("leave-date-input");
         const stationLeaveSelect = document.getElementById("station-leave-select");
         const stationPeriodRow = document.getElementById("station-period-row");
+        const stationPeriodInput = document.getElementById("station-period-input");
         const appDateInput = document.getElementById("app-date-input");
         const btnNewLeave = document.getElementById("btn-new-leave");
 
@@ -1092,10 +1094,26 @@
         const inchargeTextInput = document.getElementById("incharge-text-input");
         const substituteSelectInput = document.getElementById("substitute-select-input");
 
+        let stationPeriodManuallyEdited = false;
+
         function getStorageKey(field, leaveTypeKey) {
             const key = field.getAttribute("data-storage-key") || field.id || "field";
             return "leave_form_field_v17_" + leaveTypeKey + "_" + key;
         }
+
+        function syncStationPeriodDefault(force = false) {
+            if (!stationPeriodManuallyEdited || force) {
+                stationPeriodInput.value = leaveDateInput.value;
+            }
+        }
+
+        leaveDateInput.addEventListener("input", () => {
+            syncStationPeriodDefault(false);
+        });
+
+        stationPeriodInput.addEventListener("input", () => {
+            stationPeriodManuallyEdited = true;
+        });
 
         function syncStationPeriodVisibility() {
             const leaveType = getActiveLeaveType();
@@ -1135,7 +1153,6 @@
                 }
             }
 
-            // Keep row visible in WebView so user can always switch options back; hide only in PDF/print
             inchargeRow.style.display = "flex";
             inchargeRow.classList.toggle("incharge-row-hidden-print", isBlankSelected);
             inchargeCombinedBox.classList.toggle("hidden-in-pdf", isBlankSelected);
@@ -1330,6 +1347,10 @@
                     field.value = num + " " + suffix;
                 }
             });
+
+            // Reset Period of Station Leave to default leave date on load/leave-type switch
+            stationPeriodManuallyEdited = false;
+            syncStationPeriodDefault(true);
 
             toggleDesignationOther();
             syncInchargeLabelByDesignation();
