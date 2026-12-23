@@ -909,9 +909,9 @@
                             <option value="Whether Substitute required">Whether Substitute required</option>
                             <option value=""></option>
                         </select>
-                        <select id="jbt-absence-select" class="jbt-absence-select save-storage" data-storage-key="jbt_absence" style="display: none;">
-                            <option value="in my absence" selected>in my absence</option>
-                            <option value=""></option>
+                        <select id="jbt-absence-select" class="jbt-absence-select save-storage" data-storage-key="jbt_absence">
+                            <option value="in my absence">in my absence</option>
+                            <option value="" selected></option>
                         </select>
                         <span id="incharge-pdf-hint" class="incharge-pdf-hint" style="display: none;">Hidden in PDF</span>
                     </div>
@@ -1089,7 +1089,6 @@
         const inchargeCombinedBox = document.getElementById("incharge-combined-box");
         const inchargePdfHint = document.getElementById("incharge-pdf-hint");
         const inchargeLabelSelect = document.getElementById("incharge-label-select");
-        const inchargeOption = inchargeLabelSelect.querySelector('option[value="Incharge of the School"]');
         const jbtAbsenceSelect = document.getElementById("jbt-absence-select");
         const inchargeTextInput = document.getElementById("incharge-text-input");
         const substituteSelectInput = document.getElementById("substitute-select-input");
@@ -1128,30 +1127,16 @@
 
         function syncJbtAbsencePrintState() {
             const isRowHiddenInPdf = inchargeLabelSelect.value === "";
-            const isJbt = designationSelect.value === "JBT";
             const isSubstituteSelected = inchargeLabelSelect.value === "Whether Substitute required";
-            const shouldShow = !isRowHiddenInPdf && isJbt && !isSubstituteSelected;
+            const shouldShow = !isRowHiddenInPdf && !isSubstituteSelected;
 
             jbtAbsenceSelect.style.display = shouldShow ? "block" : "none";
             jbtAbsenceSelect.classList.toggle("jbt-absence-empty-print", shouldShow && jbtAbsenceSelect.value === "");
         }
 
-        function syncInchargeLabelByDesignation() {
+        function syncInchargeRowState() {
             const selectedValue = inchargeLabelSelect.value;
             const isBlankSelected = selectedValue === "";
-            const isJbt = designationSelect.value === "JBT";
-            const isSubstituteSelected = selectedValue === "Whether Substitute required";
-
-            if (inchargeOption) {
-                const baseLabel = isJbt
-                    ? "Incharge of the School"
-                    : "Incharge of the School in my absence";
-                inchargeOption.textContent = baseLabel;
-                inchargeOption.value = baseLabel;
-                if (!isSubstituteSelected && !isBlankSelected) {
-                    inchargeLabelSelect.value = baseLabel;
-                }
-            }
 
             inchargeRow.style.display = "flex";
             inchargeRow.classList.toggle("incharge-row-hidden-print", isBlankSelected);
@@ -1186,7 +1171,17 @@
 
         designationSelect.addEventListener("change", () => {
             toggleDesignationOther();
-            syncInchargeLabelByDesignation();
+
+            // HT/CHT ke liye by default "in my absence", JBT/Other ke liye blank ("")
+            if (designationSelect.value === "HT" || designationSelect.value === "CHT") {
+                jbtAbsenceSelect.value = "in my absence";
+            } else {
+                jbtAbsenceSelect.value = "";
+            }
+            let currentLeaveTypeKey = getActiveLeaveType().replace(/\s+/g, '_');
+            localStorage.setItem(getStorageKey(jbtAbsenceSelect, currentLeaveTypeKey), jbtAbsenceSelect.value);
+
+            syncInchargeRowState();
             syncPrintNameDesignation();
         });
 
@@ -1205,7 +1200,7 @@
                 inchargeTextInput.style.display = "block";
                 substituteSelectInput.style.display = "none";
             }
-            syncInchargeLabelByDesignation();
+            syncInchargeRowState();
         }
 
         inchargeLabelSelect.addEventListener("change", toggleInchargeField);
@@ -1338,6 +1333,8 @@
                 } else {
                     if (field.id === "app-date-input") {
                         field.value = getTodayFormatted();
+                    } else if (field.id === "jbt-absence-select") {
+                        field.value = (designationSelect.value === "HT" || designationSelect.value === "CHT") ? "in my absence" : "";
                     }
                 }
 
@@ -1348,12 +1345,17 @@
                 }
             });
 
+            // Ensure old merged value is normalized back to separate option
+            if (inchargeLabelSelect.value === "Incharge of the School in my absence") {
+                inchargeLabelSelect.value = "Incharge of the School";
+            }
+
             // Reset Period of Station Leave to default leave date on load/leave-type switch
             stationPeriodManuallyEdited = false;
             syncStationPeriodDefault(true);
 
             toggleDesignationOther();
-            syncInchargeLabelByDesignation();
+            syncInchargeRowState();
             syncPrintNameDesignation();
             toggleInchargeField();
             syncStationPeriodVisibility();
@@ -1365,7 +1367,7 @@
 
         // Keep print combined value, labels, and visibility updated before printing
         window.addEventListener("beforeprint", () => {
-            syncInchargeLabelByDesignation();
+            syncInchargeRowState();
             syncPrintNameDesignation();
             syncStationPeriodVisibility();
         });
