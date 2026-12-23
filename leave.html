@@ -159,6 +159,25 @@
             box-sizing: border-box;
         }
 
+        .incharge-combined-box {
+            border: 1px solid #9ca3af;
+            background-color: #ffffff;
+            border-radius: 4px;
+            padding: 6px 8px;
+            box-sizing: border-box;
+        }
+
+        .incharge-combined-box:focus-within {
+            border-color: #2563eb;
+        }
+
+        .incharge-combined-box .label-select-plain {
+            border: none;
+            background-color: transparent;
+            padding: 0 24px 0 0;
+            background-position: right 2px center;
+        }
+
         .label-select-plain {
             width: 100%;
             font-weight: 500;
@@ -190,6 +209,16 @@
             background-color: #ffffff;
             border-color: #2563eb;
             border-radius: 4px;
+        }
+
+        .incharge-combined-box .jbt-absence-select {
+            display: block;
+            width: 100%;
+            margin: 6px 0 0 0;
+            padding: 4px 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            background-color: #f9fafb;
         }
 
         .jbt-absence-select {
@@ -253,12 +282,24 @@
             color: #111827 !important;
         }
 
-        .designation-other-input {
+        .designation-inline-wrap {
+            display: flex;
+            gap: 8px;
             margin-top: 8px;
+            align-items: center;
         }
 
-        .print-combined-applicant-row {
-            display: none !important;
+        .designation-inline-wrap select {
+            width: auto;
+            min-width: 140px;
+        }
+
+        .designation-other-input {
+            flex: 1;
+        }
+
+        .print-combined-value {
+            display: none;
         }
 
         .print-signature-row {
@@ -476,12 +517,15 @@
                 display: none !important;
             }
 
-            .web-applicant-row {
+            .web-applicant-controls {
                 display: none !important;
             }
 
-            .print-combined-applicant-row {
-                display: flex !important;
+            .print-combined-value {
+                display: block !important;
+                font-size: 18pt !important;
+                color: #000000 !important;
+                line-height: 1.1 !important;
             }
 
             .form-container {
@@ -542,6 +586,11 @@
                 page-break-inside: avoid !important;
             }
 
+            .form-row.station-period-hidden-print {
+                display: none !important;
+                margin-bottom: 0 !important;
+            }
+
             .print-signature-row {
                 display: flex !important;
             }
@@ -553,6 +602,12 @@
                 margin-bottom: 0 !important;
                 padding-right: 0 !important;
                 color: #000000 !important;
+            }
+
+            .incharge-combined-box {
+                border: none !important;
+                background-color: transparent !important;
+                padding: 0 !important;
             }
 
             .label-select-plain {
@@ -567,6 +622,15 @@
                 -webkit-appearance: none !important;
                 -moz-appearance: none !important;
                 appearance: none !important;
+            }
+
+            .incharge-combined-box .jbt-absence-select {
+                display: inline !important;
+                width: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                background: transparent !important;
             }
 
             .jbt-absence-select {
@@ -584,6 +648,7 @@
                 appearance: none !important;
             }
 
+            .incharge-combined-box .jbt-absence-empty-print,
             .jbt-absence-empty-print {
                 display: none !important;
             }
@@ -718,35 +783,24 @@
                 <button type="button" id="btn-new-leave" class="btn-new-leave green">+ New Leave</button>
             </div>
 
-            <!-- Print-only combined row (exact original layout) -->
-            <div class="form-row print-combined-applicant-row">
+            <!-- Single row: WebView shows Name + Designation dropdown/input; Print/PDF shows "Name, Designation" -->
+            <div class="form-row">
                 <div class="form-label">Name and Designation of the Applicant</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" id="print-name-designation" readonly tabindex="-1" value="Abc, JBT">
-                </div>
-            </div>
-
-            <!-- WebView split rows -->
-            <div class="form-row web-applicant-row">
-                <div class="form-label">Name of the Applicant</div>
-                <div class="colon-separator">:</div>
-                <div class="form-field">
-                    <input type="text" id="applicant-name-input" class="save-storage" value="Abc" onfocus="this.select()">
-                </div>
-            </div>
-
-            <div class="form-row web-applicant-row">
-                <div class="form-label">Designation</div>
-                <div class="colon-separator">:</div>
-                <div class="form-field">
-                    <select id="designation-select" class="save-storage">
-                        <option value="JBT" selected>JBT</option>
-                        <option value="HT">HT</option>
-                        <option value="CHT">CHT</option>
-                        <option value="Other">Other</option>
-                    </select>
-                    <input type="text" id="designation-other-input" class="save-storage designation-other-input" placeholder="Enter designation" value="" style="display: none;" onfocus="this.select()">
+                    <div class="web-applicant-controls">
+                        <input type="text" id="applicant-name-input" class="save-storage" value="Abc" onfocus="this.select()">
+                        <div class="designation-inline-wrap">
+                            <select id="designation-select" class="save-storage">
+                                <option value="JBT" selected>JBT</option>
+                                <option value="HT">HT</option>
+                                <option value="CHT">CHT</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <input type="text" id="designation-other-input" class="save-storage designation-other-input" placeholder="Enter designation" value="" style="display: none;" onfocus="this.select()">
+                        </div>
+                    </div>
+                    <span id="print-name-designation" class="print-combined-value">Abc, JBT</span>
                 </div>
             </div>
 
@@ -818,31 +872,33 @@
                 <div class="form-label">Whether Station Leave required</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <select class="save-storage">
+                    <select id="station-leave-select" class="save-storage">
                         <option value="Yes" selected>Yes</option>
                         <option value="No">No</option>
                     </select>
                 </div>
             </div>
 
-            <div class="form-row">
+            <div class="form-row" id="station-period-row">
                 <div class="form-label">Period of Station Leave</div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
-                    <input type="text" class="save-storage" value="21/10/2026" onfocus="this.select()">
+                    <input type="text" id="station-period-input" class="save-storage" value="21/10/2026" onfocus="this.select()">
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-label">
-                    <select id="incharge-label-select" class="label-select-plain save-storage">
-                        <option value="Incharge of the School" selected>Incharge of the School</option>
-                        <option value="Whether Substitute required">Whether Substitute required</option>
-                    </select>
-                    <select id="jbt-absence-select" class="jbt-absence-select save-storage" style="display: none;">
-                        <option value="in my absence" selected>in my absence</option>
-                        <option value=""></option>
-                    </select>
+                    <div class="incharge-combined-box" id="incharge-combined-box">
+                        <select id="incharge-label-select" class="label-select-plain save-storage">
+                            <option value="Incharge of the School" selected>Incharge of the School</option>
+                            <option value="Whether Substitute required">Whether Substitute required</option>
+                        </select>
+                        <select id="jbt-absence-select" class="jbt-absence-select save-storage" style="display: none;">
+                            <option value="in my absence" selected>in my absence</option>
+                            <option value=""></option>
+                        </select>
+                    </div>
                 </div>
                 <div class="colon-separator">:</div>
                 <div class="form-field">
@@ -999,13 +1055,15 @@
         const applicantNameInput = document.getElementById("applicant-name-input");
         const designationSelect = document.getElementById("designation-select");
         const designationOtherInput = document.getElementById("designation-other-input");
-        const printNameDesignationInput = document.getElementById("print-name-designation");
+        const printNameDesignationEl = document.getElementById("print-name-designation");
 
         const totalInput = document.getElementById("total-leaves");
         const availedInput = document.getElementById("availed-leaves");
         const availableInput = document.getElementById("available-leaves");
         const requiredInput = document.getElementById("required-leaves");
         const balanceInput = document.getElementById("balance-leaves");
+        const stationLeaveSelect = document.getElementById("station-leave-select");
+        const stationPeriodRow = document.getElementById("station-period-row");
         const appDateInput = document.getElementById("app-date-input");
         const btnNewLeave = document.getElementById("btn-new-leave");
 
@@ -1015,12 +1073,23 @@
         const inchargeTextInput = document.getElementById("incharge-text-input");
         const substituteSelectInput = document.getElementById("substitute-select-input");
 
+        function syncStationPeriodVisibility() {
+            const leaveType = getActiveLeaveType();
+            const isStandardLeave = leaveType === "Casual Leave" || leaveType === "Restricted Holiday" || leaveType === "Compensatory Leave";
+            const hidePeriod = isStandardLeave && stationLeaveSelect.value === "No";
+
+            stationPeriodRow.style.display = hidePeriod ? "none" : "flex";
+            stationPeriodRow.classList.toggle("station-period-hidden-print", hidePeriod);
+        }
+
+        stationLeaveSelect.addEventListener("change", syncStationPeriodVisibility);
+
         function syncJbtAbsencePrintState() {
             const isJbt = designationSelect.value === "JBT";
             const isSubstituteSelected = inchargeLabelSelect.value === "Whether Substitute required";
             const shouldShow = isJbt && !isSubstituteSelected;
 
-            jbtAbsenceSelect.style.display = shouldShow ? "inline-block" : "none";
+            jbtAbsenceSelect.style.display = shouldShow ? "block" : "none";
             jbtAbsenceSelect.classList.toggle("jbt-absence-empty-print", shouldShow && jbtAbsenceSelect.value === "");
         }
 
@@ -1059,9 +1128,9 @@
                 : designationSelect.value.trim();
 
             if (nameVal && desigVal) {
-                printNameDesignationInput.value = `${nameVal}, ${desigVal}`;
+                printNameDesignationEl.textContent = `${nameVal}, ${desigVal}`;
             } else {
-                printNameDesignationInput.value = nameVal || desigVal;
+                printNameDesignationEl.textContent = nameVal || desigVal;
             }
         }
 
@@ -1231,19 +1300,24 @@
             syncInchargeLabelByDesignation();
             syncPrintNameDesignation();
             toggleInchargeField();
+            syncStationPeriodVisibility();
             calculateFields();
         }
 
         // Initial load
         loadFormData();
 
-        // Keep print combined value and label updated before printing
+        // Keep print combined value, labels, and visibility updated before printing
         window.addEventListener("beforeprint", () => {
             syncInchargeLabelByDesignation();
             syncPrintNameDesignation();
+            syncStationPeriodVisibility();
         });
 
-        window.addEventListener("afterprint", syncJbtAbsencePrintState);
+        window.addEventListener("afterprint", () => {
+            syncJbtAbsencePrintState();
+            syncStationPeriodVisibility();
+        });
 
         // Handle select changes globally
         globalLeaveSelects.forEach(sel => {
