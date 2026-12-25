@@ -23,7 +23,7 @@ body {
 
 .download-container {
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
@@ -32,7 +32,7 @@ body {
 }
 
 .year-select {
-    padding: 11px 16px;
+    padding: 10px 14px;
     font-size: 16px;
     font-weight: bold;
     border: 2px solid #007bff;
@@ -45,7 +45,7 @@ body {
 .btn-download {
     background-color: #27ae60;
     color: white;
-    padding: 12px 25px;
+    padding: 11px 22px;
     border: none;
     border-radius: 5px;
     cursor: pointer;
@@ -56,7 +56,7 @@ body {
 .btn-print {
     background-color: #007bff;
     color: white;
-    padding: 12px 25px;
+    padding: 11px 22px;
     border: none;
     border-radius: 5px;
     cursor: pointer;
@@ -66,7 +66,7 @@ body {
 
 #content-to-print {
     background: #fff;
-    padding: 12px;
+    padding: 10px;
     max-width: 1000px;
     margin: auto;
 }
@@ -75,11 +75,12 @@ table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
+    table-layout: fixed;
 }
 
 th, td {
     border: 0.5px solid black;
-    padding: 9px;
+    padding: 4px 6px;
     vertical-align: top;
 }
 
@@ -87,20 +88,33 @@ th {
     background: #eaf4ff;
     color: #000;
     text-transform: uppercase;
-    font-size: 16px;
+    font-size: 14px;
+    padding: 6px;
 }
 
 .date-col {
-    width: 12%;
+    width: 18%;
     font-weight: bold;
     color: #000;
+    white-space: nowrap;
+    line-height: 1.08;
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+.day-tag {
+    display: inline-block;
+    font-weight: normal;
+    font-size: 0.78em;
+    color: #444;
+    margin-top: 1px;
 }
 
 .note {
-    margin-top: 10px;
-    font-size: 13px;
+    margin-top: 8px;
+    font-size: 12.5px;
     background: #fff3cd;
-    padding: 10px;
+    padding: 7px 9px;
     border: 1px solid #ffeeba;
 }
 
@@ -112,24 +126,26 @@ th {
 @media print {
     body { margin: 0; background: #fff; }
     .download-container { display: none; }
-    
-    #content-to-print { 
-        max-width: 100%; 
-        margin: 0; 
-        padding: 10px; 
+
+    #content-to-print {
+        max-width: 100%;
+        margin: 0;
+        padding: 4px 6px;
     }
 
     th {
         background-color: #ffffff !important;
         color: #000000 !important;
         -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
-    table { 
-        font-size: 14px; 
-        line-height: 1.14; /* ~5% reduction from default ~1.2 */
+    table {
+        font-size: 12px;
+        line-height: 1.06;
         border-collapse: collapse;
         width: 100%;
+        table-layout: fixed;
     }
 
     table, th, td {
@@ -137,17 +153,24 @@ th {
     }
 
     th, td {
-        padding: 8.55px !important; /* ~5% reduction from 9px */
-        line-height: 1.14 !important;
+        padding: 3.5px 5px !important;
+        line-height: 1.06 !important;
     }
 
-    @page { 
-        size: A4; 
-        margin: 10mm 15mm 1mm 15mm; 
+    .date-col {
+        width: 18% !important;
+        white-space: nowrap;
+        line-height: 1.04 !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+    }
+
+    @page {
+        size: A4;
+        margin: 8mm 10mm 6mm 10mm;
     }
 }
 </style>
-
 </head>
 
 <body>
@@ -166,7 +189,7 @@ th {
 </div>
 
 <div id="content-to-print">
-    <h2 id="pdf-title" style="text-align:center; margin-top:0;">
+    <h2 id="pdf-title" style="text-align:center; margin:0 0 8px 0;">
         Himachal Pradesh Government Holidays - 2026
     </h2>
 
@@ -186,6 +209,35 @@ th {
 </div>
 
 <script>
+const monthMap = {
+    Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+    Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11
+};
+const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function getDayFull(dateStr, year) {
+    if (!dateStr) return "";
+    const parts = dateStr.trim().split(/\s+/);
+    if (parts.length < 2) return "";
+    const day = parseInt(parts[0], 10);
+    const month = monthMap[parts[1]];
+    if (Number.isNaN(day) || month === undefined) return "";
+    const d = new Date(Number(year), month, day);
+    return dayNames[d.getDay()];
+}
+
+function formatDateWithDayHtml(dateStr, year) {
+    if (!dateStr) return "";
+    const day = getDayFull(dateStr, year);
+    return `${dateStr}<br><span class="day-tag">(${day})</span>`;
+}
+
+function formatDateWithDayText(dateStr, year) {
+    if (!dateStr) return "";
+    const day = getDayFull(dateStr, year);
+    return `${dateStr}\n(${day})`;
+}
+
 const holidayData = {
     2026: {
         title: "Himachal Pradesh Government Holidays - 2026",
@@ -286,9 +338,9 @@ function renderHolidays() {
     const tbody = document.getElementById("holidays-tbody");
     tbody.innerHTML = data.rows.map(row => `
         <tr>
-            <td class="date-col">${row.gDate}</td>
+            <td class="date-col">${formatDateWithDayHtml(row.gDate, year)}</td>
             <td>${formatHolidayCell(row.gName)}</td>
-            <td class="date-col">${row.rDate}</td>
+            <td class="date-col">${formatDateWithDayHtml(row.rDate, year)}</td>
             <td>${formatHolidayCell(row.rName)}</td>
         </tr>
     `).join("");
@@ -300,50 +352,66 @@ function downloadVectorPDF() {
 
     const year = document.getElementById("year-select").value;
     const data = holidayData[year];
+    if (!data) return;
+
     const title = document.getElementById('pdf-title').innerText;
     const noteText = document.getElementById('pdf-note').innerText;
 
-    doc.setFont("helvetica", "bold"); 
-    doc.setFontSize(16);
-    doc.text(title, 105, 15, { align: 'center' });
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(15);
+    doc.text(title, 105, 13, { align: 'center' });
+
+    const bodyRows = data.rows.map(row => [
+        formatDateWithDayText(row.gDate, year),
+        row.gName,
+        formatDateWithDayText(row.rDate, year),
+        row.rName
+    ]);
 
     doc.autoTable({
-        html: '#holidays-table',
-        startY: 22,
+        head: [['Date', 'Gazetted Holidays', 'Date', 'Restricted Holidays']],
+        body: bodyRows,
+        startY: 18,
         margin: { left: 6, right: 6 },
         theme: 'grid',
-        styles: { 
-            fontSize: 13.5,
-            lineHeight: 1.09, // ~5% reduction from default ~1.15
-            cellPadding: [1.71, 1, 1.71, 2.5], // ~5% reduction from 1.8
+        styles: {
+            fontSize: 11.5,
+            lineHeight: 1.04,
+            cellPadding: [1.0, 1.2, 1.0, 1.8],
             lineColor: [0, 0, 0],
             lineWidth: 0.1,
             textColor: [0, 0, 0]
         },
-        headStyles: { 
-            fillColor: [255, 255, 255], 
-            textColor: [0, 0, 0], 
+        headStyles: {
+            fillColor: [255, 255, 255],
+            textColor: [0, 0, 0],
             fontStyle: 'bold',
-            fontSize: 14,
-            lineHeight: 1.09
+            fontSize: 12,
+            lineHeight: 1.05,
+            cellPadding: [1.3, 1.2, 1.3, 1.8]
         },
         columnStyles: {
-            0: { fontStyle: 'bold', cellWidth: 20 },
-            2: { fontStyle: 'bold', cellWidth: 20 }
+            0: { fontStyle: 'bold', cellWidth: 29 },
+            1: { cellWidth: 69 },
+            2: { fontStyle: 'bold', cellWidth: 29 },
+            3: { cellWidth: 71 }
         },
-        didParseCell: function(data) {
-            if (data.section === 'body' && data.cell.text && data.cell.text[0].includes('*')) {
-                data.cell.text[0] = data.cell.text[0].replace('*', '  ');
+        didParseCell: function(hookData) {
+            if (hookData.section === 'body' && (hookData.column.index === 1 || hookData.column.index === 3)) {
+                const raw = hookData.cell.raw || '';
+                if (raw.startsWith('*')) {
+                    hookData.cell.text = ['  ' + raw.slice(1)];
+                }
             }
         },
-        didDrawCell: function(data) {
-            if (data.section === 'body' && (data.column.index === 1 || data.column.index === 3)) {
-                const originalText = data.cell.raw.innerText || data.cell.raw.textContent;
-                if (originalText && originalText.includes('*')) {
+        didDrawCell: function(hookData) {
+            if (hookData.section === 'body' && (hookData.column.index === 1 || hookData.column.index === 3)) {
+                const raw = hookData.cell.raw || '';
+                if (raw.startsWith('*')) {
                     doc.setFontSize(10);
                     doc.setTextColor(255, 0, 0);
                     doc.setFont("helvetica", "bold");
-                    doc.text('*', data.cell.x + 2.5, data.cell.y + 5.2);
+                    doc.text('*', hookData.cell.x + 1.8, hookData.cell.y + 4.0);
                     doc.setTextColor(0, 0, 0);
                 }
             }
@@ -351,16 +419,16 @@ function downloadVectorPDF() {
     });
 
     const finalY = doc.lastAutoTable.finalY;
-    const margin = 12;
-    const maxWidth = 186;
+    const margin = 8;
+    const maxWidth = 194;
 
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    
-    const wrappedNote = doc.splitTextToSize(noteText, maxWidth);
-    doc.text(wrappedNote, margin, finalY + 10.5, { lineHeightFactor: 1.1 });
+    doc.setFontSize(9.5);
 
-    doc.save(data ? data.fileName : `HP Holidays ${year}.pdf`);
+    const wrappedNote = doc.splitTextToSize(noteText, maxWidth);
+    doc.text(wrappedNote, margin, finalY + 6.5, { lineHeightFactor: 1.1 });
+
+    doc.save(data.fileName || `HP Holidays ${year}.pdf`);
 }
 
 setDefaultCurrentYear();
