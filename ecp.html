@@ -75,11 +75,43 @@
       border: none;
       border-radius: 4px;
       cursor: pointer;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s, background 0.15s, transform 0.1s;
     }
 
-    button:hover {
-      opacity: 0.9;
+    button:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-history {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-history:hover:not(:disabled) {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    .btn-history:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: #fff5f5;
+      color: #ef4444;
+      border-color: #fecaca;
     }
 
     .btn-print {
@@ -524,6 +556,20 @@
       </div>
     </div>
     <div class="btn-group">
+      <button type="button" id="btnUndo" class="btn-history" title="Undo (Ctrl+Z)" onclick="undoAction()" disabled aria-label="Undo">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 14 4 9l5-5"/>
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>
+        </svg>
+        <span>Undo</span>
+      </button>
+      <button type="button" id="btnRedo" class="btn-history" title="Redo (Ctrl+Y)" onclick="redoAction()" disabled aria-label="Redo">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 14 5-5-5-5"/>
+          <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>
+        </svg>
+        <span>Redo</span>
+      </button>
       <button class="btn-print" onclick="window.print()">Print/ Save as PDF</button>
     </div>
   </div>
@@ -817,6 +863,82 @@
     let isSyncing = false;
     const hiddenClassRows = new Set();
 
+    // Undo / Redo History Stacks
+    const MAX_HISTORY = 80;
+    const undoStack = [];
+    const redoStack = [];
+    let isApplyingHistory = false;
+
+    function cloneSnapshot() {
+      return {
+        date: state.date,
+        schools: normalizeSchools(state.schools),
+        editsByDay: normalizeEditsByDay(state.editsByDay),
+        baselineByDay: normalizeBaselineByDay(state.baselineByDay, state.schools),
+        lastEditedAt: Number(state.lastEditedAt) || 0,
+        hiddenRows: Array.from(hiddenClassRows)
+      };
+    }
+
+    function updateHistoryButtons() {
+      const undoBtn = document.getElementById("btnUndo");
+      const redoBtn = document.getElementById("btnRedo");
+      if (undoBtn) undoBtn.disabled = undoStack.length === 0;
+      if (redoBtn) redoBtn.disabled = redoStack.length === 0;
+    }
+
+    function recordUndoSnapshot() {
+      if (isApplyingHistory) return;
+      undoStack.push(cloneSnapshot());
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      updateHistoryButtons();
+    }
+
+    function applyHiddenRowsLayout() {
+      ALL_SCHOOLS.forEach(s => {
+        const rowIds = CLASSES.map((_, idx) => `row_${s.id}_${idx}`);
+        updateBlockRowspan(rowIds, `row_${s.id}_total`, `sname_${s.id}`);
+      });
+
+      const gtRowIds = CLASSES.map((_, idx) => `gt_row_${idx}`);
+      updateBlockRowspan(gtRowIds, "gt_row_total", "sname_grand");
+
+      syncUniformRowHeights();
+    }
+
+    function applySnapshot(snap) {
+      isApplyingHistory = true;
+      state = {
+        date: snap.date || getTodayISO(),
+        schools: normalizeSchools(snap.schools),
+        editsByDay: normalizeEditsByDay(snap.editsByDay),
+        baselineByDay: normalizeBaselineByDay(snap.baselineByDay, snap.schools),
+        lastEditedAt: Number(snap.lastEditedAt) || 0
+      };
+      hiddenClassRows.clear();
+      (snap.hiddenRows || []).forEach(r => hiddenClassRows.add(Number(r)));
+      applyHiddenRowsLayout();
+      populateInputsFromState(true);
+      updateHistoryButtons();
+      persistLocalAndScheduleSave();
+      isApplyingHistory = false;
+    }
+
+    function undoAction() {
+      if (undoStack.length === 0) return;
+      redoStack.push(cloneSnapshot());
+      const prev = undoStack.pop();
+      applySnapshot(prev);
+    }
+
+    function redoAction() {
+      if (redoStack.length === 0) return;
+      undoStack.push(cloneSnapshot());
+      const next = redoStack.pop();
+      applySnapshot(next);
+    }
+
     function markCellEditedToday(schoolId, r, c) {
       const { key, start, end } = getDayBoundsMs();
       const nowMs = Date.now();
@@ -1084,17 +1206,10 @@
     }
 
     function deleteClassRow(r) {
+      if (hiddenClassRows.has(r)) return;
+      recordUndoSnapshot();
       hiddenClassRows.add(r);
-
-      ALL_SCHOOLS.forEach(s => {
-        const rowIds = CLASSES.map((_, idx) => `row_${s.id}_${idx}`);
-        updateBlockRowspan(rowIds, `row_${s.id}_total`, `sname_${s.id}`);
-      });
-
-      const gtRowIds = CLASSES.map((_, idx) => `gt_row_${idx}`);
-      updateBlockRowspan(gtRowIds, "gt_row_total", "sname_grand");
-
-      syncUniformRowHeights();
+      applyHiddenRowsLayout();
       recalculateAll();
     }
 
@@ -1116,6 +1231,7 @@
         inp.addEventListener("focus", e => {
           const el = e.target;
           el.dataset.prev = el.value;
+          el.dataset.editSnapshotSaved = "0";
           el.placeholder = el.value;
           el.value = "";
         });
@@ -1127,8 +1243,12 @@
           const rIdx = Number(row);
           const cIdx = Number(col);
           const oldVal = state.schools[school][rIdx][cIdx];
-          state.schools[school][rIdx][cIdx] = val;
           if (oldVal !== val) {
+            if (e.target.dataset.editSnapshotSaved !== "1") {
+              recordUndoSnapshot();
+              e.target.dataset.editSnapshotSaved = "1";
+            }
+            state.schools[school][rIdx][cIdx] = val;
             markCellEditedToday(school, rIdx, cIdx);
             applyTodayHighlights();
           }
@@ -1147,6 +1267,7 @@
             const val = state.schools[school][Number(row)][Number(col)] || 0;
             el.value = fmt2(val);
           }
+          el.dataset.editSnapshotSaved = "0";
           el.placeholder = "";
         });
       });
@@ -1302,7 +1423,11 @@
     }
 
     document.getElementById("reportDate").addEventListener("change", e => {
-      state.date = e.target.value || getTodayISO();
+      const nextDate = e.target.value || getTodayISO();
+      if (nextDate !== state.date) {
+        recordUndoSnapshot();
+      }
+      state.date = nextDate;
       e.target.value = state.date;
       state.lastEditedAt = Date.now();
       document.querySelectorAll(".date-label").forEach(el => {
@@ -1310,6 +1435,22 @@
       });
       updateLastEditedDisplay();
       persistLocalAndScheduleSave();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        if (undoStack.length > 0) {
+          e.preventDefault();
+          undoAction();
+        }
+      } else if ((key === "y") || (key === "z" && e.shiftKey)) {
+        if (redoStack.length > 0) {
+          e.preventDefault();
+          redoAction();
+        }
+      }
     });
 
     window.addEventListener("scroll", syncFloatingHeader, { passive: true });
@@ -1336,6 +1477,7 @@
 
     buildTables();
     populateInputsFromState(true);
+    updateHistoryButtons();
     writeLocalCache(state);
 
     if (!navigator.onLine) {
