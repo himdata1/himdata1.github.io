@@ -464,7 +464,7 @@ const firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const dbRef = firebase.database().ref("Cluster Pathiar");
-const LOCAL_CACHE_KEY = "cluster_pathiar_xlsx_cache_v1";
+const LOCAL_CACHE_KEY = "cluster_pathiar_xlsx_cache_v2";
 const rowsEl = document.getElementById("schoolRows");
 const grandRowEl = document.getElementById("grandRow");
 const undoBtn = document.getElementById("undoBtn");
@@ -478,7 +478,7 @@ let applyingRemote = false;
 let pendingWrites = 0;
 
 let editsByDay = {};
-let baselineSchools = null;
+let activeDayKey = getTodayISO();
 let lastEditedAt = 0;
 
 // Undo / Redo history
@@ -488,11 +488,16 @@ let isRestoringHistory = false;
 let historyTimer = null;
 const MAX_HISTORY = 100;
 
-function getTodayISO() {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
+function getTodayISO(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const y = parts.find(p => p.type === "year").value;
+  const m = parts.find(p => p.type === "month").value;
+  const d = parts.find(p => p.type === "day").value;
   return `${y}-${m}-${d}`;
 }
 
@@ -512,12 +517,6 @@ function syncPrintDateText() {
 
 asOnDateEl.value = getTodayISO();
 syncPrintDateText();
-
-function getDayBoundsMs(now = new Date()) {
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
-  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0).getTime();
-  return { key: getTodayISO(), start, end };
-}
 
 function formatTimeIST(ms) {
   const num = Number(ms);
@@ -672,7 +671,6 @@ function writeLocalCache(schools) {
       schools,
       asOnDate: asOnDateEl.value || todayKey,
       editsByDay: editsByDay[todayKey] ? { [todayKey]: editsByDay[todayKey] } : {},
-      baselineSchools: baselineSchools || schools,
       lastEditedAt
     }));
   } catch (e) {}
@@ -688,25 +686,23 @@ function readLocalCache() {
 }
 
 function markCellEdited(rowIndex, field) {
-  const { key, start, end } = getDayBoundsMs();
+  const todayKey = getTodayISO();
   const nowMs = Date.now();
+  activeDayKey = todayKey;
   lastEditedAt = nowMs;
-  if (nowMs >= start && nowMs < end) {
-    if (!editsByDay[key]) editsByDay[key] = {};
-    editsByDay[key][`${rowIndex + 1}_${field}`] = nowMs;
-  }
+  if (!editsByDay[todayKey]) editsByDay[todayKey] = {};
+  editsByDay[todayKey][`${rowIndex + 1}_${field}`] = nowMs;
   updateLastEditedDisplay();
 }
 
-function applyHighlights(schools) {
-  const { key, start, end } = getDayBoundsMs();
-  const dayMap = editsByDay[key] || {};
+// Highlight resets strictly at midnight (12:00 AM IST calendar day change)
+function applyHighlights() {
+  const todayKey = getTodayISO();
+  activeDayKey = todayKey;
+  const dayMap = editsByDay[todayKey] || {};
 
   [...rowsEl.rows].forEach((tr, i) => {
     const rowKey = String(i + 1);
-    const rec = (schools && schools[rowKey]) || {};
-    const baseRec = (baselineSchools && baselineSchools[rowKey]) || {};
-
     for (let g = 0; g < 8; g++) {
       ["b", "g"].forEach(sex => {
         const field = `grade${g}_${sex}`;
@@ -714,10 +710,8 @@ function applyHighlights(schools) {
         const td = inp ? inp.closest("td") : null;
         if (!td) return;
         const ts = Number(dayMap[`${rowKey}_${field}`] || 0);
-        const loggedToday = ts >= start && ts < end;
-        const curNum = rec[field] == null ? 0 : Number(rec[field]) || 0;
-        const baseNum = baseRec[field] == null ? 0 : Number(baseRec[field]) || 0;
-        td.classList.toggle("edited-24h", loggedToday || curNum !== baseNum);
+        const loggedToday = ts > 0 && getTodayISO(new Date(ts)) === todayKey;
+        td.classList.toggle("edited-24h", loggedToday);
       });
     }
   });
@@ -772,7 +766,7 @@ function applyStateObject(schools, syncToFirebase = false) {
     }
   });
   calculate();
-  applyHighlights(schools);
+  applyHighlights();
   updateLastEditedDisplay();
   syncPrintDateText();
   writeLocalCache(schools);
@@ -941,7 +935,7 @@ rowsEl.addEventListener("input", event => {
       target.dataset.editSnapshotSaved = "1";
     }
     markCellEdited(rowIndex, field);
-    applyHighlights(getCurrentState());
+    applyHighlights();
   }
   writeLocalCache(getCurrentState());
   saveField(rowIndex, field, value);
@@ -954,7 +948,6 @@ function applySnapshot(data) {
   const todayKey = getTodayISO();
   if (!data || !data.schools) {
     editsByDay = {};
-    baselineSchools = null;
     lastEditedAt = 0;
     asOnDateEl.value = todayKey;
     syncPrintDateText();
@@ -966,9 +959,6 @@ function applySnapshot(data) {
   const schools = data.schools;
   const remoteEdits = (data.editsByDay && data.editsByDay[todayKey]) || {};
   editsByDay = { [todayKey]: { ...remoteEdits } };
-  if (!baselineSchools) {
-    baselineSchools = JSON.parse(JSON.stringify(schools));
-  }
   lastEditedAt = Math.max(Number(data.lastEditedAt) || 0, getLatestEditMs(editsByDay));
   if (document.activeElement !== asOnDateEl) {
     asOnDateEl.value = todayKey;
@@ -984,10 +974,12 @@ function applySnapshot(data) {
 
 const cached = readLocalCache();
 if (cached && cached.schools) {
-  editsByDay = cached.editsByDay || {};
-  baselineSchools = cached.baselineSchools || cached.schools;
+  const todayKey = getTodayISO();
+  editsByDay = cached.editsByDay && cached.editsByDay[todayKey]
+    ? { [todayKey]: { ...cached.editsByDay[todayKey] } }
+    : {};
   lastEditedAt = Number(cached.lastEditedAt) || 0;
-  asOnDateEl.value = getTodayISO();
+  asOnDateEl.value = todayKey;
   syncPrintDateText();
   applyStateObject(cached.schools, false);
 }
@@ -998,6 +990,21 @@ dbRef.on("value", snapshot => {
 }, error => {
   setStatus("Firebase error: " + error.message, "err");
 });
+
+// Auto-reset highlights when IST calendar day crosses midnight (12:00 AM)
+setInterval(() => {
+  const todayKey = getTodayISO();
+  if (todayKey !== activeDayKey) {
+    editsByDay = {};
+    activeDayKey = todayKey;
+    if (document.activeElement !== asOnDateEl) {
+      asOnDateEl.value = todayKey;
+      syncPrintDateText();
+    }
+    applyHighlights();
+    writeLocalCache(getCurrentState());
+  }
+}, 60 * 1000);
 
 undoBtn.addEventListener("click", undo);
 redoBtn.addEventListener("click", redo);
