@@ -510,7 +510,6 @@ function pushHistoryState(state) {
   const serialized = JSON.stringify(state);
   if (historyIndex >= 0 && historyStack[historyIndex] === serialized) return;
 
-  // Discard redo branch if a new edit happens
   if (historyIndex < historyStack.length - 1) {
     historyStack.splice(historyIndex + 1);
   }
@@ -566,7 +565,6 @@ function applyStateObject(schools, syncToFirebase = false) {
 
 function undo() {
   clearTimeout(historyTimer);
-  // Ensure latest unsaved state is captured before stepping back
   const currentSerialized = JSON.stringify(getCurrentState());
   if (historyIndex >= 0 && historyStack[historyIndex] !== currentSerialized) {
     pushHistoryState(JSON.parse(currentSerialized));
@@ -689,7 +687,6 @@ dbRef.on("value", snapshot => {
   setStatus("Firebase error: " + error.message, "err");
 });
 
-// Undo / Redo button clicks & keyboard shortcuts
 undoBtn.addEventListener("click", undo);
 redoBtn.addEventListener("click", redo);
 
@@ -704,7 +701,7 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// Export as XLSX with borders using ExcelJS
+// Export as XLSX with borders AND live Excel formulas using ExcelJS
 async function exportToXLSX() {
   if (typeof ExcelJS === "undefined") {
     alert("ExcelJS library load nahi ho saki. Please internet connection check karein.");
@@ -781,15 +778,21 @@ async function exportToXLSX() {
     }
   });
 
-  // Data Rows
+  const firstDataRow = 6;
+  const lastDataRow = firstDataRow + rowsEl.rows.length - 1;
+
+  // Data Rows with row-level formulas
   [...rowsEl.rows].forEach((tr, i) => {
-    const excelRowNum = 6 + i;
-    const row = sheet.getRow(excelRowNum);
+    const r = firstDataRow + i;
+    const row = sheet.getRow(r);
     row.getCell(1).value = i + 1;
     row.getCell(2).value = tr.querySelector('[data-field="name"]').value || "";
 
     let rowB = 0;
     let rowG = 0;
+    const bRefs = [];
+    const gRefs = [];
+
     for (let g = 0; g < 8; g++) {
       const b = numericValue(tr.querySelector(`[data-field="grade${g}_b"]`));
       const gr = numericValue(tr.querySelector(`[data-field="grade${g}_g"]`));
@@ -798,14 +801,25 @@ async function exportToXLSX() {
       rowG += gr;
 
       const col = 3 + g * 3;
-      row.getCell(col).value = b;
-      row.getCell(col + 1).value = gr;
-      row.getCell(col + 2).value = t;
+      const bCell = row.getCell(col);
+      const gCell = row.getCell(col + 1);
+      const tCell = row.getCell(col + 2);
+
+      bCell.value = b;
+      gCell.value = gr;
+      tCell.value = { formula: `SUM(${bCell.address}:${gCell.address})`, result: t };
+
+      bRefs.push(bCell.address);
+      gRefs.push(gCell.address);
     }
 
-    row.getCell(27).value = rowB;
-    row.getCell(28).value = rowG;
-    row.getCell(29).value = rowB + rowG;
+    const totBCell = row.getCell(27);
+    const totGCell = row.getCell(28);
+    const totTCell = row.getCell(29);
+
+    totBCell.value = { formula: `SUM(${bRefs.join(",")})`, result: rowB };
+    totGCell.value = { formula: `SUM(${gRefs.join(",")})`, result: rowG };
+    totTCell.value = { formula: `SUM(${totBCell.address}:${totGCell.address})`, result: rowB + rowG };
 
     row.height = 22;
     for (let c = 1; c <= 29; c++) {
@@ -814,12 +828,10 @@ async function exportToXLSX() {
       cell.alignment = c === 2 ? leftAlign : centerAlign;
       cell.font = { size: 10 };
 
-      // Grade Total columns (T)
       if (c >= 5 && c <= 26 && (c - 2) % 3 === 0) {
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8F9FA" } };
         cell.font = { bold: true, size: 10 };
       }
-      // Overall Total columns (B, G, T)
       if (c >= 27) {
         cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFF1F2" } };
         cell.font = { bold: true, size: 10, color: { argb: "FFC52233" } };
@@ -827,8 +839,8 @@ async function exportToXLSX() {
     }
   });
 
-  // Grand Total Row
-  const totalRowNum = 6 + rowsEl.rows.length;
+  // Grand Total Row with column SUM formulas
+  const totalRowNum = lastDataRow + 1;
   sheet.mergeCells(totalRowNum, 1, totalRowNum, 2);
   const totalRow = sheet.getRow(totalRowNum);
   totalRow.getCell(1).value = "Total";
@@ -836,13 +848,40 @@ async function exportToXLSX() {
 
   for (let g = 0; g < 8; g++) {
     const col = 3 + g * 3;
-    totalRow.getCell(col).value = Number(document.getElementById("gb" + g).textContent) || 0;
-    totalRow.getCell(col + 1).value = Number(document.getElementById("gg" + g).textContent) || 0;
-    totalRow.getCell(col + 2).value = Number(document.getElementById("gt" + g).textContent) || 0;
+    const bCol = sheet.getColumn(col).letter;
+    const gCol = sheet.getColumn(col + 1).letter;
+    const tCol = sheet.getColumn(col + 2).letter;
+
+    totalRow.getCell(col).value = {
+      formula: `SUM(${bCol}${firstDataRow}:${bCol}${lastDataRow})`,
+      result: Number(document.getElementById("gb" + g).textContent) || 0
+    };
+    totalRow.getCell(col + 1).value = {
+      formula: `SUM(${gCol}${firstDataRow}:${gCol}${lastDataRow})`,
+      result: Number(document.getElementById("gg" + g).textContent) || 0
+    };
+    totalRow.getCell(col + 2).value = {
+      formula: `SUM(${tCol}${firstDataRow}:${tCol}${lastDataRow})`,
+      result: Number(document.getElementById("gt" + g).textContent) || 0
+    };
   }
-  totalRow.getCell(27).value = Number(document.getElementById("grandB").textContent) || 0;
-  totalRow.getCell(28).value = Number(document.getElementById("grandG").textContent) || 0;
-  totalRow.getCell(29).value = Number(document.getElementById("grandT").textContent) || 0;
+
+  const grandBCol = sheet.getColumn(27).letter;
+  const grandGCol = sheet.getColumn(28).letter;
+  const grandTCol = sheet.getColumn(29).letter;
+
+  totalRow.getCell(27).value = {
+    formula: `SUM(${grandBCol}${firstDataRow}:${grandBCol}${lastDataRow})`,
+    result: Number(document.getElementById("grandB").textContent) || 0
+  };
+  totalRow.getCell(28).value = {
+    formula: `SUM(${grandGCol}${firstDataRow}:${grandGCol}${lastDataRow})`,
+    result: Number(document.getElementById("grandG").textContent) || 0
+  };
+  totalRow.getCell(29).value = {
+    formula: `SUM(${grandTCol}${firstDataRow}:${grandTCol}${lastDataRow})`,
+    result: Number(document.getElementById("grandT").textContent) || 0
+  };
 
   for (let c = 1; c <= 29; c++) {
     const cell = totalRow.getCell(c);
@@ -871,14 +910,13 @@ async function exportToXLSX() {
 
   // Page setup for Landscape printing inside Excel
   sheet.pageSetup = {
-    paperSize: 9, // A4
+    paperSize: 9,
     orientation: "landscape",
     fitToPage: true,
     fitToWidth: 1,
     fitToHeight: 1
   };
 
-  // Download file
   const buffer = await workbook.xlsx.writeBuffer();
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
