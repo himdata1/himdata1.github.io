@@ -87,6 +87,21 @@
       color: #fff;
     }
 
+    .sync-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .last-edited {
+      font-size: 11px;
+      color: #475569;
+      padding-left: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
     .sync-status {
       display: inline-flex;
       align-items: center;
@@ -349,6 +364,12 @@
       color: #0000ff;
     }
 
+    /* Web-only 24h (12 AM -> next 12 AM) edit highlight */
+    td.edited-24h {
+      background: #fef08a !important;
+      box-shadow: inset 0 0 0 1.5px #d97706;
+    }
+
     input.num-input {
       width: 100%;
       height: 100%;
@@ -366,6 +387,11 @@
       color: #111;
       display: block;
       -moz-appearance: textfield;
+    }
+
+    input.num-input::placeholder {
+      color: #94a3b8;
+      opacity: 0.7;
     }
 
     input.num-input::-webkit-outer-spin-button,
@@ -411,6 +437,11 @@
         margin: 0;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+      }
+
+      td.edited-24h {
+        background: transparent !important;
+        box-shadow: none !important;
       }
 
       .toolbar,
@@ -479,15 +510,18 @@
     <div class="toolbar-left">
       <label for="reportDate">As on Date:</label>
       <input type="date" id="reportDate" />
-      <span id="syncStatus" class="sync-status">
-        <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-          <path d="M3 3v5h5"/>
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-          <path d="M16 16h5v5"/>
-        </svg>
-        <span id="syncText">Connecting...</span>
-      </span>
+      <div class="sync-wrap">
+        <span id="syncStatus" class="sync-status">
+          <svg class="sync-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+          <span id="syncText">Connecting...</span>
+        </span>
+        <span id="lastEditedText" class="last-edited">Last edited at --</span>
+      </div>
     </div>
     <div class="btn-group">
       <button class="btn-print" onclick="window.print()">Print/ Save as PDF</button>
@@ -541,6 +575,46 @@
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function getDayBoundsMs(now = new Date()) {
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0).getTime();
+      return { key: getTodayISO(), start, end };
+    }
+
+    function formatTimeIST(ms) {
+      const num = Number(ms);
+      if (!Number.isFinite(num) || num <= 0) return "";
+      const timeStr = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      }).format(new Date(num));
+      return timeStr.toLowerCase();
+    }
+
+    function getLatestEditMsFromMap(editsObj) {
+      let maxTs = 0;
+      if (!editsObj || typeof editsObj !== "object") return maxTs;
+      Object.values(editsObj).forEach(dayMap => {
+        if (dayMap && typeof dayMap === "object") {
+          Object.values(dayMap).forEach(ts => {
+            const num = Number(ts);
+            if (Number.isFinite(num) && num > maxTs) maxTs = num;
+          });
+        }
+      });
+      return maxTs;
+    }
+
+    function updateLastEditedDisplay() {
+      const el = document.getElementById("lastEditedText");
+      if (!el) return;
+      const ts = Number(state.lastEditedAt) || getLatestEditMsFromMap(state.editsByDay);
+      const formatted = formatTimeIST(ts);
+      el.textContent = formatted ? `Last edited at ${formatted}` : "Last edited at --";
     }
 
     const CLASSES = ["Nursery", "LKG", "UKG", "I", "II", "III", "IV", "V"];
@@ -612,7 +686,10 @@
           [0,0, 0,0, 1,1, 0,1],
           [0,1, 0,0, 0,0, 0,1]
         ]
-      }
+      },
+      editsByDay: {},
+      baselineByDay: {},
+      lastEditedAt: 0
     };
 
     function normalizeSchools(schoolsObj) {
@@ -627,15 +704,60 @@
       return normalized;
     }
 
+    function normalizeEditsByDay(editsObj) {
+      const clean = {};
+      if (!editsObj || typeof editsObj !== "object") return clean;
+      const todayKey = getTodayISO();
+      if (editsObj[todayKey] && typeof editsObj[todayKey] === "object") {
+        clean[todayKey] = {};
+        Object.entries(editsObj[todayKey]).forEach(([cellKey, ts]) => {
+          const numTs = Number(ts);
+          if (Number.isFinite(numTs) && numTs > 0) clean[todayKey][cellKey] = numTs;
+        });
+      }
+      return clean;
+    }
+
+    function normalizeBaselineByDay(baseObj, currentSchools) {
+      const clean = {};
+      const todayKey = getTodayISO();
+      if (baseObj && typeof baseObj === "object" && baseObj[todayKey] && typeof baseObj[todayKey] === "object") {
+        clean[todayKey] = normalizeSchools(baseObj[todayKey]);
+      } else if (currentSchools) {
+        clean[todayKey] = normalizeSchools(currentSchools);
+      }
+      return clean;
+    }
+
+    function mergeEditsMaps(a, b) {
+      const out = {};
+      const todayKey = getTodayISO();
+      const mapA = (a && a[todayKey]) || {};
+      const mapB = (b && b[todayKey]) || {};
+      const keys = new Set([...Object.keys(mapA), ...Object.keys(mapB)]);
+      if (keys.size > 0) {
+        out[todayKey] = {};
+        keys.forEach(k => {
+          out[todayKey][k] = Math.max(Number(mapA[k]) || 0, Number(mapB[k]) || 0);
+        });
+      }
+      return out;
+    }
+
     function readLocalCache() {
       try {
         const raw = localStorage.getItem(LOCAL_CACHE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.schools) return null;
+        const normSchools = normalizeSchools(parsed.schools);
+        const normEdits = normalizeEditsByDay(parsed.editsByDay);
         return {
           date: parsed.date || getTodayISO(),
-          schools: normalizeSchools(parsed.schools),
+          schools: normSchools,
+          editsByDay: normEdits,
+          baselineByDay: normalizeBaselineByDay(parsed.baselineByDay, normSchools),
+          lastEditedAt: Number(parsed.lastEditedAt) || getLatestEditMsFromMap(normEdits) || 0,
           updatedAt: parsed.updatedAt || 0
         };
       } catch (e) {
@@ -645,9 +767,14 @@
 
     function writeLocalCache(dataObj) {
       try {
+        const normSchools = normalizeSchools(dataObj.schools);
+        const normEdits = normalizeEditsByDay(dataObj.editsByDay);
         localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
           date: dataObj.date || getTodayISO(),
-          schools: normalizeSchools(dataObj.schools),
+          schools: normSchools,
+          editsByDay: normEdits,
+          baselineByDay: normalizeBaselineByDay(dataObj.baselineByDay, normSchools),
+          lastEditedAt: Number(dataObj.lastEditedAt) || getLatestEditMsFromMap(normEdits) || 0,
           updatedAt: Date.now()
         }));
       } catch (e) {
@@ -672,10 +799,14 @@
 
     const cachedOnLoad = readLocalCache();
     const dirtyOnLoad = isLocalDirty();
+    const initialSchools = normalizeSchools(cachedOnLoad ? cachedOnLoad.schools : DEFAULT_DATA.schools);
 
     let state = {
       date: getTodayISO(),
-      schools: normalizeSchools(cachedOnLoad ? cachedOnLoad.schools : DEFAULT_DATA.schools)
+      schools: initialSchools,
+      editsByDay: normalizeEditsByDay(cachedOnLoad ? cachedOnLoad.editsByDay : {}),
+      baselineByDay: normalizeBaselineByDay(cachedOnLoad ? cachedOnLoad.baselineByDay : {}, initialSchools),
+      lastEditedAt: cachedOnLoad ? (Number(cachedOnLoad.lastEditedAt) || 0) : 0
     };
     if (dirtyOnLoad && cachedOnLoad && cachedOnLoad.date) {
       state.date = cachedOnLoad.date;
@@ -685,6 +816,36 @@
     let initialLoadDone = false;
     let isSyncing = false;
     const hiddenClassRows = new Set();
+
+    function markCellEditedToday(schoolId, r, c) {
+      const { key, start, end } = getDayBoundsMs();
+      const nowMs = Date.now();
+      state.lastEditedAt = nowMs;
+      if (nowMs >= start && nowMs < end) {
+        if (!state.editsByDay[key]) state.editsByDay[key] = {};
+        state.editsByDay[key][`${schoolId}_${r}_${c}`] = nowMs;
+      }
+      updateLastEditedDisplay();
+    }
+
+    function applyTodayHighlights() {
+      const { key, start, end } = getDayBoundsMs();
+      const dayMap = (state.editsByDay && state.editsByDay[key]) || {};
+      const baseSchools = state.baselineByDay && state.baselineByDay[key];
+
+      document.querySelectorAll("input.num-input").forEach(inp => {
+        const { school, row, col } = inp.dataset;
+        const rIdx = Number(row);
+        const cIdx = Number(col);
+        const ts = Number(dayMap[`${school}_${rIdx}_${cIdx}`] || 0);
+        const loggedToday = ts >= start && ts < end;
+        const curVal = (state.schools[school] && state.schools[school][rIdx] && state.schools[school][rIdx][cIdx]) || 0;
+        const baseVal = (baseSchools && baseSchools[school] && baseSchools[school][rIdx] && baseSchools[school][rIdx][cIdx]);
+        const changedSinceBaseline = typeof baseVal === "number" && curVal !== baseVal;
+        const td = inp.closest("td");
+        if (td) td.classList.toggle("edited-24h", loggedToday || changedSinceBaseline);
+      });
+    }
 
     function fmt2(n) {
       return String(parseInt(n, 10) || 0).padStart(2, "0");
@@ -952,19 +1113,41 @@
       requestAnimationFrame(syncUniformRowHeights);
 
       document.querySelectorAll(".num-input").forEach(inp => {
-        inp.addEventListener("focus", e => e.target.select());
+        inp.addEventListener("focus", e => {
+          const el = e.target;
+          el.dataset.prev = el.value;
+          el.placeholder = el.value;
+          el.value = "";
+        });
         inp.addEventListener("input", e => {
           const clean = e.target.value.replace(/[^0-9]/g, "");
+          e.target.value = clean;
           const val = clean === "" ? 0 : parseInt(clean, 10);
           const { school, row, col } = e.target.dataset;
-          state.schools[school][Number(row)][Number(col)] = val;
+          const rIdx = Number(row);
+          const cIdx = Number(col);
+          const oldVal = state.schools[school][rIdx][cIdx];
+          state.schools[school][rIdx][cIdx] = val;
+          if (oldVal !== val) {
+            markCellEditedToday(school, rIdx, cIdx);
+            applyTodayHighlights();
+          }
           recalculateAll();
           persistLocalAndScheduleSave();
         });
         inp.addEventListener("blur", e => {
-          const { school, row, col } = e.target.dataset;
-          const val = state.schools[school][Number(row)][Number(col)] || 0;
-          e.target.value = fmt2(val);
+          const el = e.target;
+          const { school, row, col } = el.dataset;
+          if (el.value.trim() === "") {
+            const prevVal = parseInt(el.dataset.prev, 10) || 0;
+            state.schools[school][Number(row)][Number(col)] = prevVal;
+            el.value = fmt2(prevVal);
+            recalculateAll();
+          } else {
+            const val = state.schools[school][Number(row)][Number(col)] || 0;
+            el.value = fmt2(val);
+          }
+          el.placeholder = "";
         });
       });
     }
@@ -990,6 +1173,8 @@
           });
         });
       });
+      applyTodayHighlights();
+      updateLastEditedDisplay();
       recalculateAll();
     }
 
@@ -1070,6 +1255,8 @@
     }
 
     function persistLocalAndScheduleSave() {
+      state.editsByDay = normalizeEditsByDay(state.editsByDay);
+      state.baselineByDay = normalizeBaselineByDay(state.baselineByDay, state.schools);
       writeLocalCache(state);
       setLocalDirty(true);
       if (!navigator.onLine) {
@@ -1089,14 +1276,20 @@
       }
       isSyncing = true;
       setStatus("Saving...", "saving");
+      const normSchools = normalizeSchools(state.schools);
+      const normEdits = normalizeEditsByDay(state.editsByDay);
       const payload = {
         date: state.date || getTodayISO(),
-        schools: normalizeSchools(state.schools)
+        schools: normSchools,
+        editsByDay: normEdits,
+        baselineByDay: normalizeBaselineByDay(state.baselineByDay, normSchools),
+        lastEditedAt: Number(state.lastEditedAt) || getLatestEditMsFromMap(normEdits) || Date.now()
       };
       db.ref(DB_PATH).set(payload)
         .then(() => {
           setLocalDirty(false);
           writeLocalCache(payload);
+          updateLastEditedDisplay();
           setStatus("Synced", "ok");
         })
         .catch(err => {
@@ -1111,9 +1304,11 @@
     document.getElementById("reportDate").addEventListener("change", e => {
       state.date = e.target.value || getTodayISO();
       e.target.value = state.date;
+      state.lastEditedAt = Date.now();
       document.querySelectorAll(".date-label").forEach(el => {
         el.textContent = formatDisplayDate(state.date);
       });
+      updateLastEditedDisplay();
       persistLocalAndScheduleSave();
     });
 
@@ -1164,9 +1359,25 @@
 
       if (val && val.schools) {
         const preservedDate = initialLoadDone ? state.date : getTodayISO();
+        const remoteSchools = normalizeSchools(val.schools);
+        const todayKey = getTodayISO();
+        const mergedEdits = mergeEditsMaps(state.editsByDay, val.editsByDay);
+        const remoteBase = val.baselineByDay && val.baselineByDay[todayKey];
+        const localBase = state.baselineByDay && state.baselineByDay[todayKey];
+        const latestTs = Math.max(
+          Number(state.lastEditedAt) || 0,
+          Number(val.lastEditedAt) || 0,
+          getLatestEditMsFromMap(mergedEdits)
+        );
+
         state = {
           date: preservedDate,
-          schools: normalizeSchools(val.schools)
+          schools: remoteSchools,
+          editsByDay: mergedEdits,
+          baselineByDay: {
+            [todayKey]: normalizeSchools(remoteBase || localBase || remoteSchools)
+          },
+          lastEditedAt: latestTs
         };
         writeLocalCache(state);
         populateInputsFromState(!initialLoadDone);
@@ -1184,6 +1395,7 @@
     });
 
     setInterval(() => {
+      applyTodayHighlights();
       if (navigator.onLine && isLocalDirty() && !isSyncing) {
         saveToFirebase();
       }
