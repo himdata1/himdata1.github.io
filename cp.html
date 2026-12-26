@@ -28,7 +28,36 @@ body {
 }
 
 h2 { text-align: center; margin: 0 0 5px; }
-.subtitle { text-align: center; margin-bottom: 12px; }
+.subtitle {
+  text-align: center;
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 15px;
+}
+
+.subtitle input[type="date"] {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 3px 8px;
+  border: 1px solid #9aa0a6;
+  border-radius: 6px;
+  background: #fff;
+  color: #202124;
+  cursor: pointer;
+}
+
+.subtitle input[type="date"]:focus {
+  outline: 2px solid #1a73e8;
+  border-color: #1a73e8;
+}
+
+.print-date-text {
+  display: none;
+}
 
 .status-wrap {
   display: flex;
@@ -276,6 +305,16 @@ tfoot td.row-total-cell {
     padding: 0 !important;
   }
 
+  .subtitle input[type="date"] {
+    display: none !important;
+  }
+
+  .print-date-text {
+    display: inline !important;
+    font-size: 10pt !important;
+    color: #000 !important;
+  }
+
   td.edited-24h {
     background: transparent !important;
     box-shadow: none !important;
@@ -342,7 +381,11 @@ tfoot td.row-total-cell {
 <body>
 <div class="container">
   <h2>Enrollment Cluster Pathiar</h2>
-  <div class="subtitle">As on 19/12/2026</div>
+  <div class="subtitle">
+    <label for="asOnDate">As on</label>
+    <input type="date" id="asOnDate" aria-label="As on date">
+    <span class="print-date-text" id="printDateText"></span>
+  </div>
   <div class="status-wrap">
     <div class="status" id="status">
       <svg class="sync-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -428,6 +471,8 @@ const undoBtn = document.getElementById("undoBtn");
 const redoBtn = document.getElementById("redoBtn");
 const exportXlsxBtn = document.getElementById("exportXlsxBtn");
 const lastEditedEl = document.getElementById("lastEditedText");
+const asOnDateEl = document.getElementById("asOnDate");
+const printDateTextEl = document.getElementById("printDateText");
 const grades = ["Nursery", "LKG", "UKG", "1st", "2nd", "3rd", "4th", "5th"];
 let applyingRemote = false;
 let pendingWrites = 0;
@@ -450,6 +495,23 @@ function getTodayISO() {
   const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
+
+function formatDisplayDate(isoDate) {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+    isoDate = getTodayISO();
+  }
+  const [y, m, d] = isoDate.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function syncPrintDateText() {
+  if (printDateTextEl) {
+    printDateTextEl.textContent = formatDisplayDate(asOnDateEl.value);
+  }
+}
+
+asOnDateEl.value = getTodayISO();
+syncPrintDateText();
 
 function getDayBoundsMs(now = new Date()) {
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
@@ -608,6 +670,7 @@ function writeLocalCache(schools) {
     const todayKey = getTodayISO();
     localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
       schools,
+      asOnDate: asOnDateEl.value || todayKey,
       editsByDay: editsByDay[todayKey] ? { [todayKey]: editsByDay[todayKey] } : {},
       baselineSchools: baselineSchools || schools,
       lastEditedAt
@@ -711,6 +774,7 @@ function applyStateObject(schools, syncToFirebase = false) {
   calculate();
   applyHighlights(schools);
   updateLastEditedDisplay();
+  syncPrintDateText();
   writeLocalCache(schools);
   applyingRemote = false;
 
@@ -720,6 +784,7 @@ function applyStateObject(schools, syncToFirebase = false) {
     const todayKey = getTodayISO();
     dbRef.update({
       schools,
+      asOnDate: asOnDateEl.value || todayKey,
       lastEditedAt,
       [`editsByDay/${todayKey}`]: editsByDay[todayKey] || null
     })
@@ -809,6 +874,7 @@ function saveField(rowIndex, field, value) {
   const todayKey = getTodayISO();
   const updates = {
     [`schools/${rowIndex + 1}/${field}`]: value,
+    asOnDate: asOnDateEl.value || todayKey,
     lastEditedAt
   };
   if (field !== "name" && editsByDay[todayKey] && editsByDay[todayKey][`${rowIndex + 1}_${field}`]) {
@@ -825,6 +891,30 @@ function saveField(rowIndex, field, value) {
       setStatus("Firebase sync error: " + error.message, "err");
     });
 }
+
+asOnDateEl.addEventListener("change", () => {
+  const todayKey = getTodayISO();
+  if (!asOnDateEl.value) asOnDateEl.value = todayKey;
+  syncPrintDateText();
+  lastEditedAt = Date.now();
+  updateLastEditedDisplay();
+  writeLocalCache(getCurrentState());
+
+  pendingWrites++;
+  setStatus("Saving changes...", "saving");
+  dbRef.update({
+    asOnDate: asOnDateEl.value,
+    lastEditedAt
+  })
+    .then(() => {
+      pendingWrites = Math.max(0, pendingWrites - 1);
+      if (pendingWrites === 0) setStatus("Connected - changes synced", "ok");
+    })
+    .catch(error => {
+      pendingWrites = Math.max(0, pendingWrites - 1);
+      setStatus("Firebase sync error: " + error.message, "err");
+    });
+});
 
 rowsEl.addEventListener("input", event => {
   const target = event.target;
@@ -866,6 +956,8 @@ function applySnapshot(data) {
     editsByDay = {};
     baselineSchools = null;
     lastEditedAt = 0;
+    asOnDateEl.value = todayKey;
+    syncPrintDateText();
     try { localStorage.removeItem(LOCAL_CACHE_KEY); } catch (e) {}
     applyStateObject({}, false);
     return;
@@ -878,6 +970,10 @@ function applySnapshot(data) {
     baselineSchools = JSON.parse(JSON.stringify(schools));
   }
   lastEditedAt = Math.max(Number(data.lastEditedAt) || 0, getLatestEditMs(editsByDay));
+  if (document.activeElement !== asOnDateEl) {
+    asOnDateEl.value = todayKey;
+  }
+  syncPrintDateText();
 
   applyStateObject(schools, false);
 
@@ -891,6 +987,8 @@ if (cached && cached.schools) {
   editsByDay = cached.editsByDay || {};
   baselineSchools = cached.baselineSchools || cached.schools;
   lastEditedAt = Number(cached.lastEditedAt) || 0;
+  asOnDateEl.value = getTodayISO();
+  syncPrintDateText();
   applyStateObject(cached.schools, false);
 }
 
@@ -924,6 +1022,7 @@ async function exportToXLSX() {
 
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("Enrollment Cluster Pathiar");
+  const formattedAsOn = formatDisplayDate(asOnDateEl.value);
 
   const thinBorder = {
     top: { style: "thin", color: { argb: "FF000000" } },
@@ -945,7 +1044,7 @@ async function exportToXLSX() {
 
   sheet.mergeCells(2, 1, 2, 29);
   const subTitleCell = sheet.getCell(2, 1);
-  subTitleCell.value = "As on 19/12/2026";
+  subTitleCell.value = `As on ${formattedAsOn}`;
   subTitleCell.font = { size: 11, italic: true };
   subTitleCell.alignment = centerAlign;
   sheet.getRow(2).height = 18;
@@ -1148,12 +1247,16 @@ async function exportToXLSX() {
 exportXlsxBtn.addEventListener("click", exportToXLSX);
 
 document.getElementById("printBtn").addEventListener("click", () => {
+  syncPrintDateText();
   resizeAllNameTextareas();
   window.print();
 });
 
 window.addEventListener("resize", resizeAllNameTextareas);
-window.addEventListener("beforeprint", resizeAllNameTextareas);
+window.addEventListener("beforeprint", () => {
+  syncPrintDateText();
+  resizeAllNameTextareas();
+});
 
 resizeAllNameTextareas();
 calculate();
