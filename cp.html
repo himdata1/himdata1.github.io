@@ -32,7 +32,9 @@ h2 { text-align: center; margin: 0 0 5px; }
 
 .status-wrap {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   margin-bottom: 14px;
 }
 
@@ -46,6 +48,12 @@ h2 { text-align: center; margin: 0 0 5px; }
   border-radius: 999px;
   background: #f1f3f4;
   color: #374151;
+}
+
+.last-edited {
+  font-size: 11.5px;
+  color: #4b5563;
+  line-height: 1.25;
 }
 
 .status.ok {
@@ -129,6 +137,11 @@ th {
   font-size: 12px;
 }
 
+td.edited-24h {
+  background: #fef08a !important;
+  box-shadow: inset 0 0 0 1.5px #d97706;
+}
+
 td input,
 td textarea {
   display: block;
@@ -144,14 +157,12 @@ td textarea {
   background: transparent;
 }
 
-td input { text-align: center; }
-
-td input::-webkit-outer-spin-button,
-td input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+td input {
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
-td input[type="number"] { -moz-appearance: textfield; }
 
 td.name-cell { padding: 4px 5px; }
 
@@ -265,6 +276,11 @@ tfoot td.row-total-cell {
     padding: 0 !important;
   }
 
+  td.edited-24h {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
   table {
     width: calc(100% - 1.5px) !important;
     min-width: 0 !important;
@@ -337,6 +353,7 @@ tfoot td.row-total-cell {
       </svg>
       <span id="statusText">Connecting to Firebase...</span>
     </div>
+    <div class="last-edited" id="lastEditedText">Last edited at --</div>
   </div>
 
   <div class="table-scroll">
@@ -404,14 +421,20 @@ const firebaseConfig = {
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 
 const dbRef = firebase.database().ref("Cluster Pathiar");
+const LOCAL_CACHE_KEY = "cluster_pathiar_xlsx_cache_v1";
 const rowsEl = document.getElementById("schoolRows");
 const grandRowEl = document.getElementById("grandRow");
 const undoBtn = document.getElementById("undoBtn");
 const redoBtn = document.getElementById("redoBtn");
 const exportXlsxBtn = document.getElementById("exportXlsxBtn");
+const lastEditedEl = document.getElementById("lastEditedText");
 const grades = ["Nursery", "LKG", "UKG", "1st", "2nd", "3rd", "4th", "5th"];
 let applyingRemote = false;
 let pendingWrites = 0;
+
+let editsByDay = {};
+let baselineSchools = null;
+let lastEditedAt = 0;
 
 // Undo / Redo history
 const historyStack = [];
@@ -419,6 +442,51 @@ let historyIndex = -1;
 let isRestoringHistory = false;
 let historyTimer = null;
 const MAX_HISTORY = 100;
+
+function getTodayISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function getDayBoundsMs(now = new Date()) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0).getTime();
+  return { key: getTodayISO(), start, end };
+}
+
+function formatTimeIST(ms) {
+  const num = Number(ms);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  }).format(new Date(num)).toLowerCase();
+}
+
+function getLatestEditMs(editsObj) {
+  let maxTs = 0;
+  if (!editsObj || typeof editsObj !== "object") return maxTs;
+  Object.values(editsObj).forEach(dayMap => {
+    if (dayMap && typeof dayMap === "object") {
+      Object.values(dayMap).forEach(ts => {
+        const num = Number(ts);
+        if (Number.isFinite(num) && num > maxTs) maxTs = num;
+      });
+    }
+  });
+  return maxTs;
+}
+
+function updateLastEditedDisplay() {
+  const ts = Number(lastEditedAt) || getLatestEditMs(editsByDay);
+  const formatted = formatTimeIST(ts);
+  lastEditedEl.textContent = formatted ? `Last edited at ${formatted}` : "Last edited at --";
+}
 
 function setStatus(message, state = "") {
   const el = document.getElementById("status");
@@ -460,12 +528,12 @@ function makeRow(i) {
     </td>
     ${grades.map((label, g) => `
       <td>
-        <input type="number" min="0" step="1" inputmode="numeric"
+        <input type="text" inputmode="numeric" maxlength="4"
                placeholder="0" data-field="grade${g}_b"
                aria-label="School ${i + 1}, ${label} Boys">
       </td>
       <td>
-        <input type="number" min="0" step="1" inputmode="numeric"
+        <input type="text" inputmode="numeric" maxlength="4"
                placeholder="0" data-field="grade${g}_g"
                aria-label="School ${i + 1}, ${label} Girls">
       </td>
@@ -479,6 +547,40 @@ function makeRow(i) {
 }
 
 for (let i = 0; i < 5; i++) makeRow(i);
+
+// Numeric inputs: typing-only (no copy/paste), focus-to-clear, blur-to-restore if empty
+rowsEl.querySelectorAll('input[inputmode="numeric"]').forEach(inp => {
+  ["paste", "copy", "cut", "drop", "contextmenu"].forEach(evtName => {
+    inp.addEventListener(evtName, e => e.preventDefault());
+  });
+
+  inp.addEventListener("focus", e => {
+    const el = e.target;
+    el.dataset.prev = el.value;
+    el.dataset.editSnapshotSaved = "0";
+    el.placeholder = el.value || "0";
+    el.value = "";
+  });
+
+  inp.addEventListener("blur", e => {
+    const el = e.target;
+    const rowIndex = [...rowsEl.rows].indexOf(el.closest("tr"));
+    const field = el.dataset.field;
+
+    if (el.value.trim() === "") {
+      const prevVal = el.dataset.prev || "";
+      el.value = prevVal;
+      calculate();
+      if (rowIndex >= 0 && field) {
+        const restoreValue = prevVal === "" ? null : Math.max(0, Number.parseInt(prevVal, 10) || 0);
+        writeLocalCache(getCurrentState());
+        saveField(rowIndex, field, restoreValue);
+      }
+    }
+    el.dataset.editSnapshotSaved = "0";
+    el.placeholder = "0";
+  });
+});
 
 function numericValue(input) {
   const n = Number.parseInt(input.value, 10);
@@ -499,6 +601,63 @@ function getCurrentState() {
     schools[String(i + 1)] = rec;
   });
   return schools;
+}
+
+function writeLocalCache(schools) {
+  try {
+    const todayKey = getTodayISO();
+    localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+      schools,
+      editsByDay: editsByDay[todayKey] ? { [todayKey]: editsByDay[todayKey] } : {},
+      baselineSchools: baselineSchools || schools,
+      lastEditedAt
+    }));
+  } catch (e) {}
+}
+
+function readLocalCache() {
+  try {
+    const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function markCellEdited(rowIndex, field) {
+  const { key, start, end } = getDayBoundsMs();
+  const nowMs = Date.now();
+  lastEditedAt = nowMs;
+  if (nowMs >= start && nowMs < end) {
+    if (!editsByDay[key]) editsByDay[key] = {};
+    editsByDay[key][`${rowIndex + 1}_${field}`] = nowMs;
+  }
+  updateLastEditedDisplay();
+}
+
+function applyHighlights(schools) {
+  const { key, start, end } = getDayBoundsMs();
+  const dayMap = editsByDay[key] || {};
+
+  [...rowsEl.rows].forEach((tr, i) => {
+    const rowKey = String(i + 1);
+    const rec = (schools && schools[rowKey]) || {};
+    const baseRec = (baselineSchools && baselineSchools[rowKey]) || {};
+
+    for (let g = 0; g < 8; g++) {
+      ["b", "g"].forEach(sex => {
+        const field = `grade${g}_${sex}`;
+        const inp = tr.querySelector(`[data-field="${field}"]`);
+        const td = inp ? inp.closest("td") : null;
+        if (!td) return;
+        const ts = Number(dayMap[`${rowKey}_${field}`] || 0);
+        const loggedToday = ts >= start && ts < end;
+        const curNum = rec[field] == null ? 0 : Number(rec[field]) || 0;
+        const baseNum = baseRec[field] == null ? 0 : Number(baseRec[field]) || 0;
+        td.classList.toggle("edited-24h", loggedToday || curNum !== baseNum);
+      });
+    }
+  });
 }
 
 function updateUndoRedoButtons() {
@@ -539,19 +698,31 @@ function applyStateObject(schools, syncToFirebase = false) {
     for (let g = 0; g < 8; g++) {
       const bVal = record[`grade${g}_b`];
       const gVal = record[`grade${g}_g`];
-      tr.querySelector(`[data-field="grade${g}_b"]`).value =
-        bVal === null || bVal === undefined ? "" : bVal;
-      tr.querySelector(`[data-field="grade${g}_g"]`).value =
-        gVal === null || gVal === undefined ? "" : gVal;
+      const bInp = tr.querySelector(`[data-field="grade${g}_b"]`);
+      const gInp = tr.querySelector(`[data-field="grade${g}_g"]`);
+      if (document.activeElement !== bInp) {
+        bInp.value = bVal === null || bVal === undefined ? "" : String(bVal);
+      }
+      if (document.activeElement !== gInp) {
+        gInp.value = gVal === null || gVal === undefined ? "" : String(gVal);
+      }
     }
   });
   calculate();
+  applyHighlights(schools);
+  updateLastEditedDisplay();
+  writeLocalCache(schools);
   applyingRemote = false;
 
   if (syncToFirebase) {
     pendingWrites++;
     setStatus("Saving changes...", "saving");
-    dbRef.child("schools").set(schools)
+    const todayKey = getTodayISO();
+    dbRef.update({
+      schools,
+      lastEditedAt,
+      [`editsByDay/${todayKey}`]: editsByDay[todayKey] || null
+    })
       .then(() => {
         pendingWrites = Math.max(0, pendingWrites - 1);
         if (pendingWrites === 0) setStatus("Connected - changes synced", "ok");
@@ -635,10 +806,16 @@ function saveField(rowIndex, field, value) {
   pendingWrites++;
   setStatus("Saving changes...", "saving");
 
-  dbRef.child("schools")
-    .child(String(rowIndex + 1))
-    .child(field)
-    .set(value)
+  const todayKey = getTodayISO();
+  const updates = {
+    [`schools/${rowIndex + 1}/${field}`]: value,
+    lastEditedAt
+  };
+  if (field !== "name" && editsByDay[todayKey] && editsByDay[todayKey][`${rowIndex + 1}_${field}`]) {
+    updates[`editsByDay/${todayKey}/${rowIndex + 1}_${field}`] = editsByDay[todayKey][`${rowIndex + 1}_${field}`];
+  }
+
+  dbRef.update(updates)
     .then(() => {
       pendingWrites = Math.max(0, pendingWrites - 1);
       if (pendingWrites === 0) setStatus("Connected - changes synced", "ok");
@@ -655,6 +832,9 @@ rowsEl.addEventListener("input", event => {
 
   if (target.matches('textarea[data-field="name"]')) {
     autoResizeTextarea(target);
+  } else if (target.matches('input[inputmode="numeric"]')) {
+    const digitsOnly = target.value.replace(/[^0-9]/g, "");
+    if (target.value !== digitsOnly) target.value = digitsOnly;
   }
 
   calculate();
@@ -665,6 +845,15 @@ rowsEl.addEventListener("input", event => {
     ? target.value
     : (target.value === "" ? null : Math.max(0, Number.parseInt(target.value, 10) || 0));
 
+  if (!applyingRemote && field !== "name") {
+    if (target.dataset.editSnapshotSaved !== "1") {
+      pushHistoryState(getCurrentState());
+      target.dataset.editSnapshotSaved = "1";
+    }
+    markCellEdited(rowIndex, field);
+    applyHighlights(getCurrentState());
+  }
+  writeLocalCache(getCurrentState());
   saveField(rowIndex, field, value);
   if (!applyingRemote && !isRestoringHistory) {
     scheduleHistoryPush();
@@ -672,12 +861,37 @@ rowsEl.addEventListener("input", event => {
 });
 
 function applySnapshot(data) {
-  const schools = data && data.schools ? data.schools : {};
+  const todayKey = getTodayISO();
+  if (!data || !data.schools) {
+    editsByDay = {};
+    baselineSchools = null;
+    lastEditedAt = 0;
+    try { localStorage.removeItem(LOCAL_CACHE_KEY); } catch (e) {}
+    applyStateObject({}, false);
+    return;
+  }
+
+  const schools = data.schools;
+  const remoteEdits = (data.editsByDay && data.editsByDay[todayKey]) || {};
+  editsByDay = { [todayKey]: { ...remoteEdits } };
+  if (!baselineSchools) {
+    baselineSchools = JSON.parse(JSON.stringify(schools));
+  }
+  lastEditedAt = Math.max(Number(data.lastEditedAt) || 0, getLatestEditMs(editsByDay));
+
   applyStateObject(schools, false);
 
   if (historyIndex === -1) {
     pushHistoryState(getCurrentState());
   }
+}
+
+const cached = readLocalCache();
+if (cached && cached.schools) {
+  editsByDay = cached.editsByDay || {};
+  baselineSchools = cached.baselineSchools || cached.schools;
+  lastEditedAt = Number(cached.lastEditedAt) || 0;
+  applyStateObject(cached.schools, false);
 }
 
 dbRef.on("value", snapshot => {
@@ -943,6 +1157,7 @@ window.addEventListener("beforeprint", resizeAllNameTextareas);
 
 resizeAllNameTextareas();
 calculate();
+updateLastEditedDisplay();
 </script>
 </body>
 </html>
