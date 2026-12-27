@@ -546,7 +546,7 @@
 <div class="toolbar">
     <button class="btn btn-success" onclick="rollOverBalances()">Carry Forward Closing Balance as Opening Balance for Next Month</button>
     <button class="btn btn-pdf" onclick="downloadVectorPDF()">Download PDF</button>
-    <button class="btn" onclick="triggerPrintOrBridge()">Print / Save as PDF</button>
+    <button class="btn" onclick="window.print()">Print / Save as PDF</button>
 </div>
 
 <div id="exportContainer" class="page-container">
@@ -1879,24 +1879,8 @@
         document.getElementById('reg_all_close').innerText = allClose.toFixed(2);
     }
 
-    function getAndroidBridge() {
-        return window.Android || window.AndroidInterface || window.WebAppInterface || null;
-    }
-
-    function triggerPrintOrBridge() {
-        const month = document.getElementById('select_month').value;
-        const year = document.getElementById('select_year').value;
-        const jobName = `MDCF ${month} ${year}`;
-        const bridge = getAndroidBridge();
-        if (bridge && typeof bridge.printCurrentPage === 'function') {
-            bridge.printCurrentPage(jobName);
-            return;
-        }
-        window.print();
-    }
-
     // =========================================================================
-    // TRUE VECTOR, SEARCHABLE PDF GENERATOR (ONLY THIS BUTTON'S PDF CHANGES)
+    // TRUE VECTOR, SEARCHABLE PDF GENERATOR (HTML-ONLY FALLBACKS)
     // =========================================================================
     function downloadVectorPDF() {
         const month = document.getElementById('select_month').value;
@@ -2484,31 +2468,44 @@
         });
 
         const blob = pdf.buildBlob();
-        const bridge = getAndroidBridge();
-        if (bridge && typeof bridge.saveBase64Pdf === 'function') {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const res = String(reader.result || '');
-                const base64 = res.includes(',') ? res.split(',')[1] : '';
-                try {
-                    bridge.saveBase64Pdf(base64, filename);
-                } catch (err) {
-                    alert('Bridge save error: ' + err.message);
-                }
-            };
-            reader.onerror = () => alert('PDF encode failed');
-            reader.readAsDataURL(blob);
+
+        // 1) Try any JS bridge if present (without changing Java)
+        const bridges = [window.Android, window.AndroidInterface, window.WebAppInterface, window.PrintInterface];
+        for (const b of bridges) {
+            if (!b) continue;
+            if (typeof b.saveBase64Pdf === 'function') {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64 = String(reader.result || '').split(',')[1] || '';
+                    b.saveBase64Pdf(base64, filename);
+                };
+                reader.readAsDataURL(blob);
+                return;
+            }
+            if (typeof b.printCurrentPage === 'function') {
+                document.title = filename.replace(/\.pdf$/i, '');
+                b.printCurrentPage(filename);
+                return;
+            }
+        }
+
+        // 2) Standard browser download
+        const isWebView = /wv|WebView/i.test(navigator.userAgent);
+        if (!isWebView) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
             return;
         }
 
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        // 3) HTML-only WebView fallback -> Print / Save as PDF dialog
+        document.title = filename.replace(/\.pdf$/i, '');
+        window.print();
     }
 </script>
 
