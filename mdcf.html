@@ -1880,7 +1880,7 @@
     }
 
     // =========================================================================
-    // TRUE VECTOR, SEARCHABLE PDF GENERATOR (HTML-ONLY FALLBACKS)
+    // TRUE VECTOR, SEARCHABLE PDF GENERATOR
     // =========================================================================
     function downloadVectorPDF() {
         const month = document.getElementById('select_month').value;
@@ -2074,7 +2074,7 @@
         const blk = [0, 0, 0];
 
         // =====================================================================
-        // PAGE 1 (Top +3mm -> y=23.0)
+        // PAGE 1
         // =====================================================================
         pdf.addPage();
         pdf.setStroke(0, 0, 0);
@@ -2224,7 +2224,7 @@
         });
 
         // =====================================================================
-        // PAGE 2 (Top +3mm -> y=23.5)
+        // PAGE 2
         // =====================================================================
         pdf.addPage();
         pdf.setStroke(0, 0, 0);
@@ -2367,7 +2367,7 @@
         pdf.text('Signature of Head Teacher/ MDM Incharge', L + W * 0.55 + (W * 0.45) / 2, sigY + 6.0, { size: 10.0 + fontBoost, bold: true, align: 'center' });
 
         // =====================================================================
-        // PAGE 3 (Register Summary - All White, Bright Red)
+        // PAGE 3
         // =====================================================================
         pdf.addPage();
         pdf.setStroke(0, 0, 0);
@@ -2468,44 +2468,25 @@
         });
 
         const blob = pdf.buildBlob();
-
-        // 1) Try any JS bridge if present (without changing Java)
-        const bridges = [window.Android, window.AndroidInterface, window.WebAppInterface, window.PrintInterface];
-        for (const b of bridges) {
-            if (!b) continue;
-            if (typeof b.saveBase64Pdf === 'function') {
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                    const base64 = String(reader.result || '').split(',')[1] || '';
-                    b.saveBase64Pdf(base64, filename);
-                };
-                reader.readAsDataURL(blob);
-                return;
-            }
-            if (typeof b.printCurrentPage === 'function') {
-                document.title = filename.replace(/\.pdf$/i, '');
-                b.printCurrentPage(filename);
-                return;
-            }
-        }
-
-        // 2) Standard browser download
-        const isWebView = /wv|WebView/i.test(navigator.userAgent);
-        if (!isWebView) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        const bridge = window.AndroidBridge || window.Android || window.AndroidInterface || window.WebAppInterface;
+        if (bridge && typeof bridge.saveBase64Pdf === 'function') {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const base64 = String(reader.result || '').split(',')[1] || '';
+                bridge.saveBase64Pdf(base64, filename);
+            };
+            reader.readAsDataURL(blob);
             return;
         }
 
-        // 3) HTML-only WebView fallback -> Print / Save as PDF dialog
-        document.title = filename.replace(/\.pdf$/i, '');
-        window.print();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 </script>
 
