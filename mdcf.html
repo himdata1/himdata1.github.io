@@ -18,7 +18,7 @@
         touch-action: manipulation;
         line-height: 1.3;
     }
-    
+
     .toolbar {
         width: 210mm;
         max-width: 100%;
@@ -65,6 +65,14 @@
 
     .btn-success:hover {
         background-color: #218838;
+    }
+
+    .btn-pdf {
+        background-color: #dc3545;
+    }
+
+    .btn-pdf:hover {
+        background-color: #b02a37;
     }
 
     .page-container {
@@ -124,7 +132,7 @@
         line-height: 1.3;
     }
 
-    .page:not(.register-page) th, 
+    .page:not(.register-page) th,
     .page:not(.register-page) td {
         border: 1px solid #000;
         padding: 6px 5px;
@@ -135,7 +143,7 @@
 
     .page:not(.register-page) th {
         font-weight: bold;
-        background-color: #f9f9f9;
+        background-color: #fff;
         text-align: left;
     }
 
@@ -148,14 +156,14 @@
 
     .register-page th, .register-page td {
         border: 1px solid #000;
-        padding: 0 4px; 
+        padding: 0 4px;
         text-align: left;
         vertical-align: middle;
     }
 
     .register-page th {
         font-weight: bold;
-        background-color: #f9f9f9;
+        background-color: #fff;
         text-align: left;
     }
 
@@ -178,13 +186,13 @@
         padding: 6px 5px;
         line-height: 1.3;
     }
-    
+
     .expand-table-lg th, .expand-table-lg td {
-        padding: 9px 6px; 
+        padding: 9px 6px;
         line-height: 1.3;
     }
 
-    .page:not(.register-page) input[type="text"], 
+    .page:not(.register-page) input[type="text"],
     .page:not(.register-page) select {
         width: 100%;
         box-sizing: border-box;
@@ -215,7 +223,7 @@
         appearance: none;
     }
 
-    .register-page input[type="text"], 
+    .register-page input[type="text"],
     .register-page select {
         width: 100%;
         box-sizing: border-box;
@@ -244,7 +252,6 @@
         appearance: none;
     }
 
-    /* Date Picker Field */
     .date-field {
         display: inline-flex;
         align-items: center;
@@ -272,8 +279,7 @@
         border-color: #007bff;
     }
 
-    /* Light Green Background for specific input boxes & dropdowns */
-    #days_pre, 
+    #days_pre,
     #meals_pre, #meals_pri,
     #fg_pre_rec, #fg_pri_rec,
     #mc_pre_rec, #mc_pri_rec,
@@ -307,26 +313,25 @@
     }
 
     input.calc-field {
-        background-color: #f0f0f0 !important;
+        background-color: #fff !important;
         font-weight: bold;
         border: 1px solid #aaa;
     }
 
     input.locked-cook-field {
-        background-color: #f0f0f0 !important;
+        background-color: #fff !important;
         border: 1px solid #ccc;
         color: #666;
     }
 
     #cookTable td.locked-cook-cell {
-        background-color: #f0f0f0;
+        background-color: #fff;
     }
 
-    /* Utility Alignment Classes */
     .text-left { text-align: left !important; }
     .text-center, input.text-center { text-align: center !important; }
     .text-right, input.text-right { text-align: right !important; padding-right: 6px !important; }
-    .text-red, input.text-red { color: #d9534f; font-weight: bold; }
+    .text-red, input.text-red { color: #DB0D0D; font-weight: bold; }
 
     .signatures {
         margin-top: 130px;
@@ -344,7 +349,6 @@
         padding-top: 6px;
     }
 
-    /* Date Picker Modal */
     .date-picker-backdrop {
         display: none;
         position: fixed;
@@ -386,7 +390,7 @@
         border-radius: 4px;
         font-size: 11px;
         font-weight: bold;
-        background: #f8fafc;
+        background: #fff;
         color: #000;
         outline: none;
         cursor: pointer;
@@ -425,7 +429,7 @@
         box-sizing: border-box;
         border: 1px solid transparent;
         border-radius: 3px;
-        background: #f1f5f9;
+        background: #fff;
         color: #000;
         font-size: 10px;
         font-weight: bold;
@@ -476,8 +480,9 @@
     }
 
     .dp-close {
-        background: #e2e8f0;
+        background: #fff;
         color: #0f172a;
+        border: 1px solid #cbd5e1;
     }
 
     @media print {
@@ -540,6 +545,7 @@
 
 <div class="toolbar">
     <button class="btn btn-success" onclick="rollOverBalances()">Carry Forward Closing Balance as Opening Balance for Next Month</button>
+    <button class="btn btn-pdf" onclick="downloadVectorPDF()">Download PDF</button>
     <button class="btn" onclick="window.print()">Print / Save as PDF</button>
 </div>
 
@@ -794,81 +800,81 @@
     <div class="page-content">
         <div>
             <!-- 6. Cook-cum-Helper payment Details -->
-<div class="section-title">6. Cook-cum-Helper payment Details</div>
-<table id="cookTable" class="expand-table-lg" style="margin-bottom: 20px;">
-    <thead>
-        <tr>
-            <th class="text-center" style="width: 8%;">Sr. No.</th>
-            <th class="text-center" style="width: 27%;">Name of Cook</th>
-            <th class="text-center" style="width: 12%;">Gender<br>M/F</th>
-            <th class="text-center" style="width: 18%;">Category<br>SC/ ST/ OBC/ Gen.</th>
-            <th class="text-center" style="width: 18%;">Amount received during the month</th>
-            <th class="text-center" style="width: 17%;">Payment Mode<br>Cash/ Bank</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td><input type="text" id="cook_1_sr" value="" class="text-center calc-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_1_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(1)"></td>
-            <td class="locked-cook-cell">
-                <select id="cook_1_gender" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-            </td>
-            <td class="locked-cook-cell">
-                <select id="cook_1_cat" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                    <option value="OBC">OBC</option>
-                    <option value="Gen.">Gen.</option>
-                </select>
-            </td>
-            <td><input type="text" id="cook_1_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_1_mode" value="" class="text-center locked-cook-field" readonly></td>
-        </tr>
-        <tr>
-            <td><input type="text" id="cook_2_sr" value="" class="text-center calc-field" readonly></td>
-            <td><input type="text" id="cook_2_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(2)" readonly class="locked-cook-field"></td>
-            <td class="locked-cook-cell">
-                <select id="cook_2_gender" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-            </td>
-            <td class="locked-cook-cell">
-                <select id="cook_2_cat" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                    <option value="OBC">OBC</option>
-                    <option value="Gen.">Gen.</option>
-                </select>
-            </td>
-            <td><input type="text" id="cook_2_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_2_mode" value="" class="text-center locked-cook-field" readonly></td>
-        </tr>
-        <tr>
-            <td><input type="text" id="cook_3_sr" value="" class="text-center calc-field" readonly></td>
-            <td><input type="text" id="cook_3_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(3)" readonly class="locked-cook-field"></td>
-            <td class="locked-cook-cell">
-                <select id="cook_3_gender" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-            </td>
-            <td class="locked-cook-cell">
-                <select id="cook_3_cat" class="text-center" style="text-align: center; visibility: hidden;">
-                    <option value="SC">SC</option>
-                    <option value="ST">ST</option>
-                    <option value="OBC">OBC</option>
-                    <option value="Gen.">Gen.</option>
-                </select>
-            </td>
-            <td><input type="text" id="cook_3_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
-            <td><input type="text" id="cook_3_mode" value="" class="text-center locked-cook-field" readonly></td>
-        </tr>
-    </tbody>
-</table>
+            <div class="section-title">6. Cook-cum-Helper payment Details</div>
+            <table id="cookTable" class="expand-table-lg" style="margin-bottom: 20px;">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 8%;">Sr. No.</th>
+                        <th class="text-center" style="width: 27%;">Name of Cook</th>
+                        <th class="text-center" style="width: 12%;">Gender<br>(M/F)</th>
+                        <th class="text-center" style="width: 18%;">Category<br>(SC/ ST/ OBC/ Gen.)</th>
+                        <th class="text-center" style="width: 18%;">Amount received during the month</th>
+                        <th class="text-center" style="width: 17%;">Payment Mode<br>(Cash/ Bank)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><input type="text" id="cook_1_sr" value="" class="text-center calc-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_1_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(1)"></td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_1_gender" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_1_cat" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="OBC">OBC</option>
+                                <option value="Gen.">Gen.</option>
+                            </select>
+                        </td>
+                        <td><input type="text" id="cook_1_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_1_mode" value="" class="text-center locked-cook-field" readonly></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" id="cook_2_sr" value="" class="text-center calc-field" readonly></td>
+                        <td><input type="text" id="cook_2_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(2)" readonly class="locked-cook-field"></td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_2_gender" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_2_cat" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="OBC">OBC</option>
+                                <option value="Gen.">Gen.</option>
+                            </select>
+                        </td>
+                        <td><input type="text" id="cook_2_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_2_mode" value="" class="text-center locked-cook-field" readonly></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" id="cook_3_sr" value="" class="text-center calc-field" readonly></td>
+                        <td><input type="text" id="cook_3_name" value="" style="text-align: left;" autocapitalize="words" oninput="toggleCookRowDropdowns(3)" readonly class="locked-cook-field"></td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_3_gender" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </td>
+                        <td class="locked-cook-cell">
+                            <select id="cook_3_cat" class="text-center" style="text-align: center; visibility: hidden;">
+                                <option value="SC">SC</option>
+                                <option value="ST">ST</option>
+                                <option value="OBC">OBC</option>
+                                <option value="Gen.">Gen.</option>
+                            </select>
+                        </td>
+                        <td><input type="text" id="cook_3_amt" value="" class="text-center locked-cook-field" inputmode="numeric" readonly></td>
+                        <td><input type="text" id="cook_3_mode" value="" class="text-center locked-cook-field" readonly></td>
+                    </tr>
+                </tbody>
+            </table>
 
             <!-- 7. School Inspection -->
             <div class="section-title">7. School Inspection</div>
@@ -884,7 +890,7 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="text-left" style="font-weight: bold; background-color: #f9f9f9;">Number of Visits</td>
+                        <td class="text-left" style="font-weight: bold; background-color: #fff;">Number of Visits</td>
                         <td><input type="text" id="insp_tf" class="text-center" value="0" inputmode="numeric"></td>
                         <td><input type="text" id="insp_dist" class="text-center" value="0" inputmode="numeric"></td>
                         <td><input type="text" id="insp_block" class="text-center" value="0" inputmode="numeric"></td>
@@ -1655,10 +1661,10 @@
     function calcFoodGrains() {
         var mealsPre = num('meals_pre');
         var mealsPri = num('meals_pri');
-        
+
         var preCon = mealsPre * 0.100;
         var priCon = mealsPri * 0.100;
-        
+
         setVal('fg_pre_con', preCon, 3);
         setVal('fg_pri_con', priCon, 3);
 
@@ -1871,6 +1877,605 @@
         document.getElementById('reg_all_rec').innerText = allRec.toFixed(2);
         document.getElementById('reg_all_exp').innerText = allExp.toFixed(2);
         document.getElementById('reg_all_close').innerText = allClose.toFixed(2);
+    }
+
+    // =========================================================================
+    // TRUE VECTOR, SEARCHABLE PDF GENERATOR (ONLY THIS BUTTON'S PDF CHANGES)
+    // =========================================================================
+    function downloadVectorPDF() {
+        const month = document.getElementById('select_month').value;
+        const year = document.getElementById('select_year').value;
+        const filename = `MDCF ${month} ${year}.pdf`;
+        const fontBoost = 1;
+
+        const val = (id) => {
+            const el = document.getElementById(id);
+            if (!el) return '';
+            if (el.tagName === 'INPUT' || el.tagName === 'SELECT') return el.value.trim();
+            return el.innerText.trim();
+        };
+        const mm2pt = (mm) => mm * 2.83464567;
+        const escPdf = (str) => String(str)
+            .replace(/\\/g, '\\\\')
+            .replace(/\(/g, '\\(')
+            .replace(/\)/g, '\\)')
+            .replace(/[^\x20-\x7E]/g, ' ');
+
+        class VectorPDF {
+            constructor() {
+                this.pages = [];
+                this.current = null;
+                this.pageW = mm2pt(210);
+                this.pageH = mm2pt(297);
+            }
+            addPage() {
+                this.current = {
+                    w: this.pageW,
+                    h: this.pageH,
+                    cmds: []
+                };
+                this.pages.push(this.current);
+            }
+            setFill(r, g, b) {
+                this.current.cmds.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg`);
+            }
+            setStroke(r, g, b) {
+                this.current.cmds.push(`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} RG`);
+            }
+            setLineWidth(w) {
+                this.current.cmds.push(`${w.toFixed(2)} w`);
+            }
+            rect(xMm, yMm, wMm, hMm, style = 'S') {
+                const x = mm2pt(xMm);
+                const y = this.current.h - mm2pt(yMm) - mm2pt(hMm);
+                const w = mm2pt(wMm);
+                const h = mm2pt(hMm);
+                const op = style === 'FD' ? 'B' : style === 'F' ? 'f' : 'S';
+                this.current.cmds.push(`${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${op}`);
+            }
+            line(x1Mm, y1Mm, x2Mm, y2Mm, dashed = false) {
+                const x1 = mm2pt(x1Mm), y1 = this.current.h - mm2pt(y1Mm);
+                const x2 = mm2pt(x2Mm), y2 = this.current.h - mm2pt(y2Mm);
+                if (dashed) this.current.cmds.push('[3 2] 0 d');
+                this.current.cmds.push(`${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`);
+                if (dashed) this.current.cmds.push('[] 0 d');
+            }
+            wrapText(content, maxWidthMm, size = 10, bold = false) {
+                const rawLines = Array.isArray(content) ? content : String(content).split('\n');
+                const avgCharMm = (size * (bold ? 0.52 : 0.48)) * 0.352778;
+                const maxChars = Math.max(4, Math.floor((maxWidthMm - 2.6) / avgCharMm));
+                const out = [];
+
+                rawLines.forEach(raw => {
+                    const text = String(raw).trim();
+                    if (!text) {
+                        out.push('');
+                        return;
+                    }
+                    const words = text.split(/\s+/);
+                    let cur = '';
+                    words.forEach(word => {
+                        if (word.length > maxChars) {
+                            if (cur) { out.push(cur); cur = ''; }
+                            for (let i = 0; i < word.length; i += maxChars) {
+                                out.push(word.slice(i, i + maxChars));
+                            }
+                            return;
+                        }
+                        const candidate = cur ? `${cur} ${word}` : word;
+                        if (candidate.length <= maxChars) {
+                            cur = candidate;
+                        } else {
+                            if (cur) out.push(cur);
+                            cur = word;
+                        }
+                    });
+                    if (cur) out.push(cur);
+                });
+                return out;
+            }
+            text(str, xMm, yMm, opts = {}) {
+                const {
+                    size = 10.5,
+                    bold = false,
+                    align = 'left',
+                    color = [0, 0, 0]
+                } = opts;
+                const clean = escPdf(str);
+                const fontKey = bold ? '/F2' : '/F1';
+                const avgCharW = size * (bold ? 0.52 : 0.48);
+                const estW = clean.length * avgCharW;
+                let x = mm2pt(xMm);
+                if (align === 'center') x -= estW / 2;
+                else if (align === 'right') x -= estW;
+                const y = this.current.h - mm2pt(yMm);
+                this.setFill(color[0], color[1], color[2]);
+                this.current.cmds.push(`BT ${fontKey} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${clean}) Tj ET`);
+            }
+            drawWrappedText(lines, xMm, yMm, wMm, hMm, opts = {}) {
+                const { size = 10.5, bold = false, align = 'center', color = [0, 0, 0], lineHeightMm = 4.0, padYMm = 0.5 } = opts;
+                const totalH = lines.length * lineHeightMm;
+                let startY = yMm + Math.max(padYMm, (hMm - totalH) / 2) + lineHeightMm * 0.72;
+                const tx = align === 'center' ? xMm + wMm / 2 : align === 'right' ? xMm + wMm - 1.3 : xMm + 1.3;
+                lines.forEach((ln, i) => {
+                    this.text(ln, tx, startY + i * lineHeightMm, { size, bold, align, color });
+                });
+            }
+            drawCell(x, y, w, h, content, opts = {}) {
+                const {
+                    bg = null,
+                    border = true,
+                    bold = false,
+                    size = 10.5,
+                    align = 'left',
+                    color = [0, 0, 0],
+                    lineHeightMm = 3.9,
+                    padYMm = 0.5,
+                    wrap = true
+                } = opts;
+                if (bg) {
+                    this.setFill(bg[0], bg[1], bg[2]);
+                    this.rect(x, y, w, h, border ? 'FD' : 'F');
+                } else if (border) {
+                    this.rect(x, y, w, h, 'S');
+                }
+                const lines = wrap
+                    ? this.wrapText(content, w, size, bold)
+                    : (Array.isArray(content) ? content : String(content).split('\n'));
+                const effectiveLh = lines.length > 2 ? Math.min(lineHeightMm, (h - padYMm * 2) / lines.length) : lineHeightMm;
+                this.drawWrappedText(lines, x, y, w, h, { size, bold, align, color, lineHeightMm: effectiveLh, padYMm });
+            }
+            buildBlob() {
+                const objs = [];
+                const addObj = (body) => {
+                    objs.push(body);
+                    return objs.length;
+                };
+
+                const f1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+                const f2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+                const pagesId = addObj('');
+                const pageIds = [];
+
+                for (const p of this.pages) {
+                    const stream = p.cmds.join('\n');
+                    const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+                    const pageId = addObj(
+                        `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${p.w.toFixed(2)} ${p.h.toFixed(2)}] ` +
+                        `/Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${contentId} 0 R >>`
+                    );
+                    pageIds.push(pageId);
+                }
+
+                objs[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+                const catalogId = addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+
+                let pdf = '%PDF-1.4\n';
+                const offsets = [0];
+                for (let i = 0; i < objs.length; i++) {
+                    offsets.push(pdf.length);
+                    pdf += `${i + 1} 0 obj\n${objs[i]}\nendobj\n`;
+                }
+                const xrefPos = pdf.length;
+                pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+                for (let i = 1; i <= objs.length; i++) {
+                    pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+                }
+                pdf += `trailer\n<< /Size ${objs.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+                return new Blob([pdf], { type: 'application/pdf' });
+            }
+        }
+
+        const pdf = new VectorPDF();
+        const L = 12;
+        const W = 186;
+        const hdrBg = [1, 1, 1];
+        const red = [0.86, 0.05, 0.05];
+        const blk = [0, 0, 0];
+
+        // =====================================================================
+        // PAGE 1 (Top +3mm -> y=23.0)
+        // =====================================================================
+        pdf.addPage();
+        pdf.setStroke(0, 0, 0);
+        pdf.setLineWidth(0.55);
+
+        let y = 23.0;
+        pdf.text('School Monthly Data Capture Format (MDCF)', 105, y, { size: 17.5 + fontBoost, bold: true, align: 'center' });
+        y += 7.8;
+
+        pdf.text('1. School Details', L, y, { size: 11.5 + fontBoost, bold: true });
+        y += 2.5;
+        const t1 = [W * 0.18, W * 0.24, W * 0.30, W * 0.09, W * 0.09, W * 0.10];
+        let x = L;
+        pdf.drawCell(x, y, t1[0], 9.0, 'School Name', { bg: hdrBg, bold: true, size: 10.2 + fontBoost }); x += t1[0];
+        pdf.drawCell(x, y, t1[1], 9.0, val('school_name'), { size: 10.2 + fontBoost }); x += t1[1];
+        pdf.drawCell(x, y, t1[2], 9.0, 'Enrollment', { bg: hdrBg, bold: true, align: 'center', size: 10.2 + fontBoost }); x += t1[2];
+        pdf.drawCell(x, y, t1[3], 9.0, 'Boys', { bg: hdrBg, bold: true, align: 'center', size: 10.2 + fontBoost }); x += t1[3];
+        pdf.drawCell(x, y, t1[4], 9.0, 'Girls', { bg: hdrBg, bold: true, align: 'center', size: 10.2 + fontBoost }); x += t1[4];
+        pdf.drawCell(x, y, t1[5], 9.0, 'Total', { bg: hdrBg, bold: true, align: 'center', color: red, size: 10.2 + fontBoost });
+        y += 9.0; x = L;
+        pdf.drawCell(x, y, t1[0], 9.0, 'Month/ Year', { bg: hdrBg, bold: true, size: 10.2 + fontBoost }); x += t1[0];
+        pdf.drawCell(x, y, t1[1], 9.0, `${month} ${year}`, { size: 10.2 + fontBoost }); x += t1[1];
+        pdf.drawCell(x, y, t1[2], 9.0, 'Total Enrollment Pre-Primary', { bg: hdrBg, bold: true, size: 9.2 + fontBoost }); x += t1[2];
+        pdf.drawCell(x, y, t1[3], 9.0, val('pre_b'), { align: 'center', size: 10.2 + fontBoost }); x += t1[3];
+        pdf.drawCell(x, y, t1[4], 9.0, val('pre_g'), { align: 'center', size: 10.2 + fontBoost }); x += t1[4];
+        pdf.drawCell(x, y, t1[5], 9.0, val('pre_tot'), { bold: true, align: 'center', color: red, size: 10.2 + fontBoost });
+        y += 9.0; x = L;
+        pdf.drawCell(x, y, t1[0], 9.0, 'UDISE Code', { bg: hdrBg, bold: true, size: 10.2 + fontBoost }); x += t1[0];
+        pdf.drawCell(x, y, t1[1], 9.0, val('udise_code'), { size: 10.2 + fontBoost }); x += t1[1];
+        pdf.drawCell(x, y, t1[2], 9.0, 'Total Enrollment Primary (1st to 5th)', { bg: hdrBg, bold: true, size: 8.8 + fontBoost, lineHeightMm: 3.6 }); x += t1[2];
+        pdf.drawCell(x, y, t1[3], 9.0, val('pri_b'), { align: 'center', size: 10.2 + fontBoost }); x += t1[3];
+        pdf.drawCell(x, y, t1[4], 9.0, val('pri_g'), { align: 'center', size: 10.2 + fontBoost }); x += t1[4];
+        pdf.drawCell(x, y, t1[5], 9.0, val('pri_tot'), { bold: true, align: 'center', color: red, size: 10.2 + fontBoost });
+        y += 14.5;
+
+        const t2 = [W * 0.64, W * 0.18, W * 0.18];
+        x = L;
+        pdf.drawCell(x, y, t2[0], 8.9, '2. Meals Availed Status', { bg: hdrBg, bold: true, size: 10.8 + fontBoost }); x += t2[0];
+        pdf.drawCell(x, y, t2[1], 8.9, 'Pre-Primary', { bg: hdrBg, bold: true, align: 'center', size: 10.2 + fontBoost }); x += t2[1];
+        pdf.drawCell(x, y, t2[2], 8.9, 'Primary', { bg: hdrBg, bold: true, align: 'center', size: 10.2 + fontBoost });
+        y += 8.9;
+        [
+            ['i) Number of School days during the month', 'days_pre', 'days_pri'],
+            ['ii) Actual number of days Mid-Day Meal served', 'mdm_days_pre', 'mdm_days_pri'],
+            ['iii) Total Meals served during the month', 'meals_pre', 'meals_pri']
+        ].forEach(([lbl, id1, id2]) => {
+            x = L;
+            pdf.drawCell(x, y, t2[0], 8.9, lbl, { size: 10.2 + fontBoost }); x += t2[0];
+            pdf.drawCell(x, y, t2[1], 8.9, val(id1), { align: 'center', size: 10.2 + fontBoost }); x += t2[1];
+            pdf.drawCell(x, y, t2[2], 8.9, val(id2), { align: 'center', size: 10.2 + fontBoost });
+            y += 8.9;
+        });
+        y += 7.0;
+
+        pdf.drawCell(L, y, W * 0.45, 8.9, '3. Details of food grains (in Kgs.)', { bg: hdrBg, bold: true, size: 10.8 + fontBoost });
+        pdf.drawCell(L + W * 0.45, y, W * 0.55, 8.9, '(100 gms to Pre-Primary and 1st to 5th per student)', { bg: hdrBg, size: 9.4 + fontBoost });
+        y += 8.9;
+        const t3 = [W * 0.16, W * 0.16, W * 0.22, W * 0.14, W * 0.18, W * 0.14];
+        x = L;
+        ['Wing', 'Opening balance', 'Food grains received during the month', 'Total', 'Consumption during the month', 'Closing balance']
+            .forEach((h, i) => {
+                pdf.drawCell(x, y, t3[i], 12.2, h, { bg: hdrBg, bold: true, align: 'center', size: 8.8 + fontBoost, lineHeightMm: 3.6 });
+                x += t3[i];
+            });
+        y += 12.2;
+        [
+            ['Pre-Primary', 'fg_pre_open', 'fg_pre_rec', 'fg_pre_tot', 'fg_pre_con', 'fg_pre_close'],
+            ['Primary', 'fg_pri_open', 'fg_pri_rec', 'fg_pri_tot', 'fg_pri_con', 'fg_pri_close']
+        ].forEach(row => {
+            x = L;
+            pdf.drawCell(x, y, t3[0], 8.9, row[0], { bold: true, size: 9.8 + fontBoost }); x += t3[0];
+            for (let i = 1; i <= 5; i++) {
+                pdf.drawCell(x, y, t3[i], 8.9, val(row[i]), { align: 'right', bold: i >= 3, size: 10.2 + fontBoost });
+                x += t3[i];
+            }
+            y += 8.9;
+        });
+        y += 7.0;
+
+        pdf.drawCell(L, y, W * 0.45, 8.9, '4. Material cost Details', { bg: hdrBg, bold: true, size: 10.8 + fontBoost });
+        pdf.drawCell(L + W * 0.45, y, W * 0.55, 8.9, '(Rs.6.78 to Pre-Primary and 1st to 5th per student)', { bg: hdrBg, size: 9.4 + fontBoost });
+        y += 8.9;
+        const t4 = [W * 0.18, W * 0.14, W * 0.17, W * 0.17, W * 0.17, W * 0.17];
+        x = L;
+        ['Wing', 'Category', 'Opening Balance', 'Amount received during the month', 'Expenditure during the month', 'Closing balance']
+            .forEach((h, i) => {
+                pdf.drawCell(x, y, t4[i], 12.2, h, { bg: hdrBg, bold: true, align: 'center', size: 8.8 + fontBoost, lineHeightMm: 3.6 });
+                x += t4[i];
+            });
+        y += 12.2;
+        [
+            ['Pre-Primary', 'Cooking cost', 'mc_pre_open', 'mc_pre_rec', 'mc_pre_exp', 'mc_pre_close', blk, false],
+            ['Primary (1st to 5th)', 'Cooking cost', 'mc_pri_open', 'mc_pri_rec', 'mc_pri_exp', 'mc_pri_close', blk, false],
+            ['Total', 'Cooking cost', 'mc_tot_open', 'mc_tot_rec', 'mc_tot_exp', 'mc_tot_close', red, true]
+        ].forEach(([w, c, o, r, e, cl, col, bld]) => {
+            x = L;
+            pdf.drawCell(x, y, t4[0], 8.7, w, { color: col, bold: bld, size: 9.2 + fontBoost }); x += t4[0];
+            pdf.drawCell(x, y, t4[1], 8.7, c, { color: col, bold: bld, size: 9.2 + fontBoost }); x += t4[1];
+            [o, r, e, cl].forEach((id, idx) => {
+                pdf.drawCell(x, y, t4[idx + 2], 8.7, val(id), { align: 'right', color: col, bold: bld || idx >= 2, size: 10.0 + fontBoost });
+                x += t4[idx + 2];
+            });
+            y += 8.7;
+        });
+        [
+            ['School MME Expenses', 'mme'],
+            ['Bank Interest', 'bi'],
+            ['Transportation (@ Rs.268 per Metric Ton)', 'tr'],
+            ['LPG Subsidy', 'lpg']
+        ].forEach(([lbl, pfx]) => {
+            x = L;
+            pdf.drawCell(x, y, t4[0] + t4[1], 8.7, lbl, { size: 9.3 + fontBoost, lineHeightMm: 3.5 }); x += t4[0] + t4[1];
+            ['open', 'rec', 'exp', 'close'].forEach((sfx, idx) => {
+                pdf.drawCell(x, y, t4[idx + 2], 8.7, val(`${pfx}_${sfx}`), { align: 'right', bold: sfx === 'close', size: 10.0 + fontBoost });
+                x += t4[idx + 2];
+            });
+            y += 8.7;
+        });
+        y += 7.5;
+
+        pdf.text('5. Supplementary Nutrition Items (Mukhya Mantri Bal Paushtik Aahar Yojna)', L, y, { size: 10.8 + fontBoost, bold: true });
+        y += 2.4;
+        const t5 = [W * 0.14, W * 0.186, W * 0.08, W * 0.12, W * 0.12, W * 0.12, W * 0.114, W * 0.12];
+        x = L;
+        ['Wing', 'No. of students eaten eggs & fruits in the month', 'No. of Weeks', 'Opening balance', 'Amount received', 'Total', 'Expenditure', 'Closing balance']
+            .forEach((h, i) => {
+                pdf.drawCell(x, y, t5[i], 14.5, h, { bg: hdrBg, bold: true, align: 'center', size: 8.1 + fontBoost, lineHeightMm: 3.3 });
+                x += t5[i];
+            });
+        y += 14.5;
+        [
+            ['Pre-Primary', 'mm_stud_pre', 'mm_wk_pre', 'mm_pre_open', 'mm_pre_rec', 'mm_pre_tot', 'mm_pre_exp', 'mm_pre_close'],
+            ['Primary', 'mm_stud_pri', 'mm_wk_pri', 'mm_pri_open', 'mm_pri_rec', 'mm_pri_tot', 'mm_pri_exp', 'mm_pri_close']
+        ].forEach(row => {
+            x = L;
+            pdf.drawCell(x, y, t5[0], 9.0, row[0], { bold: true, size: 9.2 + fontBoost }); x += t5[0];
+            for (let i = 1; i <= 7; i++) {
+                const isCenter = i <= 2;
+                pdf.drawCell(x, y, t5[i], 9.0, val(row[i]), {
+                    align: isCenter ? 'center' : 'right',
+                    bold: i === 5 || i === 7,
+                    size: 9.8 + fontBoost
+                });
+                x += t5[i];
+            }
+            y += 9.0;
+        });
+
+        // =====================================================================
+        // PAGE 2 (Top +3mm -> y=23.5)
+        // =====================================================================
+        pdf.addPage();
+        pdf.setStroke(0, 0, 0);
+        pdf.setLineWidth(0.55);
+        y = 23.5;
+
+        pdf.text('6. Cook-cum-Helper payment Details', L, y, { size: 11.5 + fontBoost, bold: true });
+        y += 2.5;
+        const t6 = [W * 0.08, W * 0.27, W * 0.12, W * 0.18, W * 0.18, W * 0.17];
+        x = L;
+        const t6Headers = [
+            'Sr. No.',
+            'Name of Cook',
+            'Gender\n(M/F)',
+            'Category (SC/ ST/ OBC/ Gen.)',
+            'Amount received during the month',
+            'Payment Mode\n(Cash/ Bank)'
+        ];
+        const t6HdrSize = 8.8 + fontBoost;
+
+        t6Headers.forEach((h, i) => {
+            if (i === 2 || i === 5) {
+                pdf.drawCell(x, y, t6[i], 13.6, '', { bg: hdrBg, bold: true });
+                const cx = x + t6[i] / 2;
+                const lineGap = 4.2;
+                const baseY = y + 13.6 / 2 - lineGap * 0.35;
+                const [line1, line2] = h.split('\n');
+                const drawExactCenter = (str, ty) => {
+                    const units = [...str].reduce((sum, ch) => {
+                        if (ch === '(' || ch === ')' || ch === '/') return sum + 0.34;
+                        if (ch === 'i' || ch === 'l') return sum + 0.28;
+                        if (ch === 'M' || ch === 'W') return sum + 0.82;
+                        return sum + 0.56;
+                    }, 0);
+                    const estPt = units * t6HdrSize;
+                    const ptX = mm2pt(cx) - estPt / 2;
+                    const ptY = pdf.current.h - mm2pt(ty);
+                    pdf.setFill(0, 0, 0);
+                    pdf.current.cmds.push(`BT /F2 ${t6HdrSize} Tf ${ptX.toFixed(2)} ${ptY.toFixed(2)} Td (${escPdf(str)}) Tj ET`);
+                };
+                drawExactCenter(line1, baseY);
+                drawExactCenter(line2, baseY + lineGap);
+            } else {
+                pdf.drawCell(x, y, t6[i], 13.6, h, {
+                    bg: hdrBg,
+                    bold: true,
+                    align: 'center',
+                    size: t6HdrSize,
+                    lineHeightMm: 3.7
+                });
+            }
+            x += t6[i];
+        });
+
+        y += 13.6;
+        for (let r = 1; r <= 3; r++) {
+            const name = val(`cook_${r}_name`);
+            const hasName = name.length > 0;
+            x = L;
+            pdf.drawCell(x, y, t6[0], 11.2, hasName ? val(`cook_${r}_sr`) : '', { align: 'center', bold: true, size: 10.0 + fontBoost }); x += t6[0];
+            pdf.drawCell(x, y, t6[1], 11.2, name, { size: 10.0 + fontBoost }); x += t6[1];
+            pdf.drawCell(x, y, t6[2], 11.2, hasName ? val(`cook_${r}_gender`) : '', { align: 'center', size: 10.0 + fontBoost }); x += t6[2];
+            pdf.drawCell(x, y, t6[3], 11.2, hasName ? val(`cook_${r}_cat`) : '', { align: 'center', size: 10.0 + fontBoost }); x += t6[3];
+            pdf.drawCell(x, y, t6[4], 11.2, hasName ? val(`cook_${r}_amt`) : '', { align: 'center', size: 10.0 + fontBoost }); x += t6[4];
+            pdf.drawCell(x, y, t6[5], 11.2, hasName ? val(`cook_${r}_mode`) : '', { align: 'center', size: 10.0 + fontBoost });
+            y += 11.2;
+        }
+        y += 9.5;
+
+        pdf.text('7. School Inspection', L, y, { size: 11.5 + fontBoost, bold: true });
+        y += 2.5;
+        const t7 = [W * 0.22, W * 0.18, W * 0.22, W * 0.20, W * 0.18];
+        x = L;
+        ['Inspected by', 'Member of Task Force', 'District Officials', 'Block/ Taluka level officials', 'SMC Members']
+            .forEach((h, i) => {
+                pdf.drawCell(x, y, t7[i], 13.6, h, { bg: hdrBg, bold: true, align: i === 0 ? 'left' : 'center', size: 8.9 + fontBoost, lineHeightMm: 3.7 });
+                x += t7[i];
+            });
+        y += 13.6; x = L;
+        pdf.drawCell(x, y, t7[0], 11.2, 'Number of Visits', { bg: hdrBg, bold: true, size: 9.8 + fontBoost }); x += t7[0];
+        ['insp_tf', 'insp_dist', 'insp_block', 'insp_smc'].forEach((id, i) => {
+            pdf.drawCell(x, y, t7[i + 1], 11.2, val(id), { align: 'center', size: 10.0 + fontBoost });
+            x += t7[i + 1];
+        });
+        y += 11.2 + 9.5;
+
+        pdf.text('8. MDM Incharge', L, y, { size: 11.5 + fontBoost, bold: true });
+        y += 2.5;
+        const t8 = [W * 0.40, W * 0.60];
+        pdf.drawCell(L, y, t8[0], 11.2, 'Name of MDM Incharge', { bg: hdrBg, bold: true, size: 10.0 + fontBoost });
+        pdf.drawCell(L + t8[0], y, t8[1], 11.2, 'Contact Number', { bg: hdrBg, bold: true, size: 10.0 + fontBoost });
+        y += 11.2;
+        pdf.drawCell(L, y, t8[0], 11.2, val('incharge_name'), { size: 10.0 + fontBoost });
+        pdf.drawCell(L + t8[0], y, t8[1], 11.2, val('incharge_contact'), { size: 10.0 + fontBoost });
+        y += 11.2 + 9.5;
+
+        pdf.text('9. Health Checkup and IFA Tablets Details', L, y, { size: 11.5 + fontBoost, bold: true });
+        y += 2.5;
+        const t9 = [W * 0.14, W * 0.08, W * 0.08, W * 0.18, W * 0.08, W * 0.08, W * 0.09, W * 0.09, W * 0.10, W * 0.10];
+        x = L;
+        pdf.drawCell(x, y, t9[0], 21.0, 'Wing', { bg: hdrBg, bold: true, align: 'left', size: 9.5 + fontBoost }); x += t9[0];
+        pdf.drawCell(x, y, t9[1] + t9[2], 13.0, 'Health checkup carried out (No. of students)', { bg: hdrBg, bold: true, align: 'center', size: 7.9 + fontBoost, lineHeightMm: 3.4 }); x += t9[1] + t9[2];
+        pdf.drawCell(x, y, t9[3], 21.0, 'Date of Health Checkup', { bg: hdrBg, bold: true, align: 'center', size: 9.0 + fontBoost, lineHeightMm: 4.0 }); x += t9[3];
+        pdf.drawCell(x, y, t9[4] + t9[5], 13.0, 'IFA Tablets (No. of students covered)', { bg: hdrBg, bold: true, align: 'center', size: 7.9 + fontBoost, lineHeightMm: 3.4 }); x += t9[4] + t9[5];
+        pdf.drawCell(x, y, t9[6] + t9[7], 13.0, 'Deworming tablets (No. of students covered)', { bg: hdrBg, bold: true, align: 'center', size: 7.9 + fontBoost, lineHeightMm: 3.4 }); x += t9[6] + t9[7];
+        pdf.drawCell(x, y, t9[8] + t9[9], 13.0, 'No. of students received Vitamin A supplementation', { bg: hdrBg, bold: true, align: 'center', size: 7.7 + fontBoost, lineHeightMm: 3.3 });
+
+        x = L + t9[0];
+        [1, 2, 4, 5, 6, 7, 8, 9].forEach(idx => {
+            if (idx === 4) x += t9[3];
+            pdf.drawCell(x, y + 13.0, t9[idx], 8.0, (idx % 2 === 1 && idx < 3) || idx === 4 || idx === 6 || idx === 8 ? 'Boys' : 'Girls', { bg: hdrBg, bold: true, align: 'center', size: 8.5 + fontBoost });
+            x += t9[idx];
+        });
+        y += 21.0;
+
+        const hcDateTxt = val('hc_date') || '-';
+        [
+            ['Pre-Primary', 'pre'],
+            ['Primary', 'pri']
+        ].forEach(([lbl, pfx], rIdx) => {
+            x = L;
+            pdf.drawCell(x, y, t9[0], 11.2, lbl, { bold: true, size: 8.9 + fontBoost }); x += t9[0];
+            pdf.drawCell(x, y, t9[1], 11.2, val(`hc_${pfx}_b`), { align: 'center', size: 10.0 + fontBoost }); x += t9[1];
+            pdf.drawCell(x, y, t9[2], 11.2, val(`hc_${pfx}_g`), { align: 'center', size: 10.0 + fontBoost }); x += t9[2];
+            if (rIdx === 0) {
+                pdf.drawCell(x, y, t9[3], 22.4, hcDateTxt, { align: 'center', size: 10.0 + fontBoost });
+            }
+            x += t9[3];
+            ['ifa', 'dw', 'vit'].forEach((k, kIdx) => {
+                pdf.drawCell(x, y, t9[4 + kIdx * 2], 11.2, val(`${k}_${pfx}_b`), { align: 'center', size: 10.0 + fontBoost }); x += t9[4 + kIdx * 2];
+                pdf.drawCell(x, y, t9[5 + kIdx * 2], 11.2, val(`${k}_${pfx}_g`), { align: 'center', size: 10.0 + fontBoost }); x += t9[5 + kIdx * 2];
+            });
+            y += 11.2;
+        });
+
+        const sigY = y + 38.0;
+        pdf.line(L, sigY, L + W * 0.45, sigY, true);
+        pdf.text('Signature of SMC Chairperson/ Gram Pradhan', L + (W * 0.45) / 2, sigY + 6.0, { size: 10.0 + fontBoost, bold: true, align: 'center' });
+        pdf.line(L + W * 0.55, sigY, L + W, sigY, true);
+        pdf.text('Signature of Head Teacher/ MDM Incharge', L + W * 0.55 + (W * 0.45) / 2, sigY + 6.0, { size: 10.0 + fontBoost, bold: true, align: 'center' });
+
+        // =====================================================================
+        // PAGE 3 (Register Summary - All White, Bright Red)
+        // =====================================================================
+        pdf.addPage();
+        pdf.setStroke(0, 0, 0);
+        pdf.setLineWidth(0.45);
+        const rL = 10;
+        const rW = 190;
+        const rRowH = 4.72;
+        const rPadY = 0;
+        y = 9.0;
+
+        pdf.text('Rice', rL, y, { size: 10.8, bold: true });
+        pdf.text(`No. of working days= ${val('reg_days')}`, rL + 118, y, { size: 10.8, bold: true, align: 'left' });
+        pdf.text(`${val('reg_month')} ${val('reg_year')}`, rL + rW - 1.5, y, { size: 10.8, bold: true, align: 'right' });
+        y += 1.5;
+
+        const tr1 = [rW * 0.16, rW * 0.12, rW * 0.14, rW * 0.14, rW * 0.14, rW * 0.16, rW * 0.14];
+        x = rL;
+        ['Wing', 'Diets', 'Opening Bal.', 'Received', 'Total', 'Consumption', 'Closing Bal.']
+            .forEach((h, i) => {
+                pdf.drawCell(x, y, tr1[i], rRowH, h, { bg: hdrBg, bold: true, align: 'center', size: 10.4, lineHeightMm: 3.3, padYMm: rPadY });
+                x += tr1[i];
+            });
+        y += rRowH;
+        [
+            ['Pre-Primary', 'r_pre', blk, false],
+            ['Primary', 'r_pri', blk, false],
+            ['Total', 'r_tot', red, true]
+        ].forEach(([lbl, pfx, col, bld]) => {
+            x = rL;
+            pdf.drawCell(x, y, tr1[0], rRowH, lbl, { bold: true, color: col, align: 'left', size: 10.4, lineHeightMm: 3.3, padYMm: rPadY }); x += tr1[0];
+            pdf.drawCell(x, y, tr1[1], rRowH, val(`${pfx}_diet`), { align: 'center', color: col, bold: bld, size: 10.4, lineHeightMm: 3.3, padYMm: rPadY }); x += tr1[1];
+            ['open', 'rec', 'tot', 'con', 'close'].forEach((s, idx) => {
+                pdf.drawCell(x, y, tr1[idx + 2], rRowH, val(`${pfx}_${s}`), { align: 'right', color: col, bold: bld, size: 10.4, lineHeightMm: 3.3, padYMm: rPadY });
+                x += tr1[idx + 2];
+            });
+            y += rRowH;
+        });
+
+        y += 3.3;
+        pdf.text('Cooking Cost', rL, y, { size: 10.8, bold: true });
+        y += 1.4;
+
+        const tr2 = [rW * 0.22, rW * 0.08, rW * 0.14, rW * 0.14, rW * 0.14, rW * 0.14, rW * 0.14];
+        x = rL;
+        ['Wing', 'Diets', 'Category', 'Opening Bal.', 'Received', 'Expenditure', 'Closing Bal.']
+            .forEach((h, i) => {
+                pdf.drawCell(x, y, tr2[i], rRowH, h, { bg: hdrBg, bold: true, align: 'center', size: 10.4, lineHeightMm: 3.3, padYMm: rPadY });
+                x += tr2[i];
+            });
+        y += rRowH;
+
+        [
+            ['Pre-Primary', 'cc_pre', 'Cooking Cost', blk, false],
+            ['Primary', 'cc_pri', 'Cooking Cost', blk, false],
+            ['Total', 'cc_tot', 'Cooking Cost', red, true]
+        ].forEach(([lbl, pfx, cat, col, bld]) => {
+            x = rL;
+            pdf.drawCell(x, y, tr2[0], rRowH, lbl, { bold: true, color: col, align: 'left', size: 10.4, lineHeightMm: 3.3, padYMm: rPadY }); x += tr2[0];
+            pdf.drawCell(x, y, tr2[1], rRowH, val(`${pfx}_diet`), { align: 'center', color: col, bold: bld, size: 10.4, lineHeightMm: 3.3, padYMm: rPadY }); x += tr2[1];
+            pdf.drawCell(x, y, tr2[2], rRowH, cat, { color: col, bold: bld, align: 'left', size: 10.2, lineHeightMm: 3.3, padYMm: rPadY }); x += tr2[2];
+            ['open', 'rec', 'exp', 'close'].forEach((s, idx) => {
+                pdf.drawCell(x, y, tr2[idx + 3], rRowH, val(`${pfx}_${s}`), { align: 'right', color: col, bold: bld, size: 10.4, lineHeightMm: 3.3, padYMm: rPadY });
+                x += tr2[idx + 3];
+            });
+            y += rRowH;
+        });
+
+        pdf.drawCell(rL, y, tr2[0], rRowH * 3, 'MMBPAY', { bg: hdrBg, bold: true, align: 'left', size: 10.6, lineHeightMm: 3.3, padYMm: rPadY });
+        [
+            ['Pre-Primary', 'mm_reg_pre', blk, false],
+            ['Primary', 'mm_reg_pri', blk, false],
+            ['Total', 'mm_reg_tot', red, true]
+        ].forEach(([lbl, pfx, col, bld]) => {
+            x = rL + tr2[0];
+            pdf.drawCell(x, y, tr2[1] + tr2[2], rRowH, lbl, { bg: hdrBg, bold: true, color: col, align: 'left', size: 10.4, lineHeightMm: 3.3, padYMm: rPadY }); x += tr2[1] + tr2[2];
+            ['open', 'rec', 'exp', 'close'].forEach((s, idx) => {
+                pdf.drawCell(x, y, tr2[idx + 3], rRowH, val(`${pfx}_${s}`), { align: 'right', color: col, bold: bld, size: 10.4, lineHeightMm: 3.3, padYMm: rPadY });
+                x += tr2[idx + 3];
+            });
+            y += rRowH;
+        });
+
+        [
+            ['School MME Expenses', 'reg_mme', blk, false],
+            ['LPG Subsidy', 'reg_lpg', blk, false],
+            ['Bank Interest', 'reg_bi', blk, false],
+            ['Transportation', 'reg_tr', blk, false],
+            ['All Total', 'reg_all', red, true]
+        ].forEach(([lbl, pfx, col, bld]) => {
+            x = rL;
+            pdf.drawCell(x, y, tr2[0] + tr2[1] + tr2[2], rRowH, lbl, { bg: hdrBg, bold: true, color: col, align: 'left', size: 10.4, lineHeightMm: 3.3, padYMm: rPadY });
+            x += tr2[0] + tr2[1] + tr2[2];
+            ['open', 'rec', 'exp', 'close'].forEach((s, idx) => {
+                pdf.drawCell(x, y, tr2[idx + 3], rRowH, val(`${pfx}_${s}`), { align: 'right', color: col, bold: bld, size: 10.4, lineHeightMm: 3.3, padYMm: rPadY });
+                x += tr2[idx + 3];
+            });
+            y += rRowH;
+        });
+
+        const blob = pdf.buildBlob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 </script>
 
