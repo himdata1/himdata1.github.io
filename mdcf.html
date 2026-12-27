@@ -2073,9 +2073,7 @@
         const red = [0.86, 0.05, 0.05];
         const blk = [0, 0, 0];
 
-        // =====================================================================
         // PAGE 1
-        // =====================================================================
         pdf.addPage();
         pdf.setStroke(0, 0, 0);
         pdf.setLineWidth(0.55);
@@ -2223,9 +2221,7 @@
             y += 9.0;
         });
 
-        // =====================================================================
         // PAGE 2
-        // =====================================================================
         pdf.addPage();
         pdf.setStroke(0, 0, 0);
         pdf.setLineWidth(0.55);
@@ -2366,9 +2362,7 @@
         pdf.line(L + W * 0.55, sigY, L + W, sigY, true);
         pdf.text('Signature of Head Teacher/ MDM Incharge', L + W * 0.55 + (W * 0.45) / 2, sigY + 6.0, { size: 10.0 + fontBoost, bold: true, align: 'center' });
 
-        // =====================================================================
         // PAGE 3
-        // =====================================================================
         pdf.addPage();
         pdf.setStroke(0, 0, 0);
         pdf.setLineWidth(0.45);
@@ -2468,14 +2462,21 @@
         });
 
         const blob = pdf.buildBlob();
-        const bridge = window.AndroidBridge || window.Android || window.AndroidInterface || window.WebAppInterface;
+        const bridge = window.WebAppInterface || window.AndroidInterface || window.Android;
         if (bridge && typeof bridge.saveBase64Pdf === 'function') {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const base64 = String(reader.result || '').split(',')[1] || '';
-                bridge.saveBase64Pdf(base64, filename);
-            };
-            reader.readAsDataURL(blob);
+            blob.arrayBuffer().then((buf) => {
+                const bytes = new Uint8Array(buf);
+                let binary = '';
+                const chunk = 0x8000;
+                for (let i = 0; i < bytes.length; i += chunk) {
+                    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+                }
+                bridge.saveBase64Pdf(btoa(binary), filename);
+            }).catch((err) => {
+                if (typeof bridge.showToast === 'function') {
+                    bridge.showToast('PDF export failed: ' + err.message);
+                }
+            });
             return;
         }
 
