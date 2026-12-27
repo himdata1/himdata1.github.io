@@ -807,9 +807,9 @@
                         <th class="text-center" style="width: 8%;">Sr. No.</th>
                         <th class="text-center" style="width: 27%;">Name of Cook</th>
                         <th class="text-center" style="width: 12%;">Gender<br>(M/F)</th>
-                        <th class="text-center" style="width: 18%;">Category<br>(SC/ ST/ OBC/ Gen.)</th>
+                        <th class="text-center" style="width: 18%;">Category<br>SC/ ST/ OBC/ Gen.</th>
                         <th class="text-center" style="width: 18%;">Amount received during the month</th>
-                        <th class="text-center" style="width: 17%;">Payment Mode<br>(Cash/ Bank)</th>
+                        <th class="text-center" style="width: 17%;">Payment Mode<br>Cash/ Bank</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -2468,6 +2468,17 @@
         });
 
         const blob = pdf.buildBlob();
+        const bridge = window.Android || window.AndroidInterface || window.WebAppInterface;
+        if (bridge && typeof bridge.saveBase64Pdf === 'function') {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const base64 = String(reader.result || '').split(',')[1] || '';
+                bridge.saveBase64Pdf(base64, filename);
+            };
+            reader.readAsDataURL(blob);
+            return;
+        }
+
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
