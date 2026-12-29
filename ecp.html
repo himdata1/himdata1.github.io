@@ -1522,7 +1522,7 @@
         doc.setDrawColor(0, 0, 0);
         doc.setLineWidth(0.35);
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(9);
+        doc.setFontSize(12);
         doc.setTextColor(0, 0, 0);
 
         doc.rect(marginX, startY, tableW, h2);
@@ -1566,7 +1566,7 @@
         doc.rect(colX[0], startY, colSchoolW, blockH);
 
         doc.setFont("helvetica", isGrandTotal ? "bold" : "normal");
-        doc.setFontSize(10.5);
+        doc.setFontSize(11.5);
         if (isGrandTotal) doc.setTextColor(255, 0, 0);
         else doc.setTextColor(0, 0, 0);
 
@@ -1586,7 +1586,7 @@
           const isPrePrimary = r <= 2;
           const vals = getRowValues(r);
 
-          doc.setFontSize(9.5);
+          doc.setFontSize(12);
           for (let c = 1; c < 13; c++) {
             doc.setLineWidth(0.2);
             doc.rect(colX[c], y, colWidths[c], rowH);
@@ -1607,7 +1607,7 @@
 
         const ty = startY + visibleClassIndices.length * rowH;
         const totVals = getTotalValues();
-        doc.setFontSize(9.8);
+        doc.setFontSize(12);
         doc.setTextColor(255, 0, 0);
         doc.setFont("helvetica", "bold");
 
@@ -1683,7 +1683,7 @@
         doc.rect(marginX, tableTop, tableW, totalRows * rowH);
 
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
+        doc.setFontSize(9);
         doc.setTextColor(34, 34, 34);
         doc.text(`${pageNum}/2`, pageW / 2, pageH - bottomMargin + 1, { align: "center" });
       }
