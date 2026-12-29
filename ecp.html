@@ -560,7 +560,7 @@
           </svg>
           <span id="syncText">Connecting...</span>
         </span>
-        <span id="lastEditedText" class="last-edited">Last edited at --</span>
+        <span id="lastEditedText" class="last-edited">Last edited on --</span>
       </div>
     </div>
     <div class="btn-group">
@@ -639,16 +639,23 @@
       return { key: getTodayISO(), start, end };
     }
 
-    function formatTimeIST(ms) {
+    function formatDateTimeIST(ms) {
       const num = Number(ms);
       if (!Number.isFinite(num) || num <= 0) return "";
+      const d = new Date(num);
+      const dateStr = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).format(d);
       const timeStr = new Intl.DateTimeFormat("en-IN", {
         timeZone: "Asia/Kolkata",
         hour: "numeric",
         minute: "2-digit",
         hour12: true
-      }).format(new Date(num));
-      return timeStr.toLowerCase();
+      }).format(d).toLowerCase();
+      return `${dateStr}, ${timeStr}`;
     }
 
     function getLatestEditMsFromMap(editsObj) {
@@ -669,8 +676,8 @@
       const el = document.getElementById("lastEditedText");
       if (!el) return;
       const ts = Number(state.lastEditedAt) || getLatestEditMsFromMap(state.editsByDay);
-      const formatted = formatTimeIST(ts);
-      el.textContent = formatted ? `Last edited at ${formatted}` : "Last edited at --";
+      const formatted = formatDateTimeIST(ts);
+      el.textContent = formatted ? `Last edited on ${formatted}` : "Last edited on --";
     }
 
     const CLASSES = ["Nursery", "LKG", "UKG", "I", "II", "III", "IV", "V"];
