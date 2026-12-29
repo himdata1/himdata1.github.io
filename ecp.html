@@ -11,6 +11,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
+  <!-- jsPDF for direct searchable vector A4 PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <style>
     * {
       box-sizing: border-box;
@@ -112,6 +115,11 @@
       background: #fff5f5;
       color: #ef4444;
       border-color: #fecaca;
+    }
+
+    .btn-download {
+      background: #16a34a;
+      color: #fff;
     }
 
     .btn-print {
@@ -570,7 +578,8 @@
         </svg>
         <span>Redo</span>
       </button>
-      <button class="btn-print" onclick="window.print()">Print/ Save as PDF</button>
+      <button type="button" class="btn-download" onclick="downloadSearchablePDF()">Download PDF</button>
+      <button type="button" class="btn-print" onclick="printWithTitle()">Print/ Save as PDF</button>
     </div>
   </div>
 
@@ -614,6 +623,7 @@
     const DB_PATH = "Enrollment Cluster Pathiar";
     const LOCAL_CACHE_KEY = "ecp_cache_v1";
     const LOCAL_DIRTY_KEY = "ecp_dirty_v1";
+    const BASE_TITLE = "Enrollment Cluster Pathiar";
 
     function getTodayISO() {
       const now = new Date();
@@ -979,6 +989,50 @@
       return `${d}/${m}/${y}`;
     }
 
+    function formatFileDate(isoDate) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}-${m}-${y}`;
+    }
+
+    function getReportTitleText() {
+      const activeDate = document.getElementById("reportDate").value || state.date || getTodayISO();
+      const displayDate = formatDisplayDate(activeDate);
+      return `${BASE_TITLE} as on ${displayDate}`;
+    }
+
+    function getReportFileTitleText() {
+      const activeDate = document.getElementById("reportDate").value || state.date || getTodayISO();
+      const fileDate = formatFileDate(activeDate);
+      return sanitizeFilename(`${BASE_TITLE} as on ${fileDate}`);
+    }
+
+    function sanitizeFilename(name) {
+      return name.replace(/[\\/:*?"<>|]/g, "-").trim();
+    }
+
+    function syncDocumentTitleToReport() {
+      document.title = getReportFileTitleText();
+    }
+
+    function printWithTitle() {
+      const prevTitle = document.title;
+      const reportFileTitle = getReportFileTitleText();
+      document.title = reportFileTitle;
+
+      // Also notify native Android WebView PrintManager if present
+      if (window.WebAppInterface && typeof window.WebAppInterface.setPrintJobName === "function") {
+        try {
+          window.WebAppInterface.setPrintJobName(reportFileTitle);
+        } catch (e) {}
+      }
+
+      window.print();
+      setTimeout(() => {
+        document.title = prevTitle || BASE_TITLE;
+      }, 1000);
+    }
+
     function buildColGroup() {
       let html = `<colgroup>
         <col class="col-school" />
@@ -1282,6 +1336,7 @@
       document.querySelectorAll(".date-label").forEach(el => {
         el.textContent = formatDisplayDate(activeDate);
       });
+      syncDocumentTitleToReport();
 
       ALL_SCHOOLS.forEach(s => {
         CLASSES.forEach((cls, r) => {
@@ -1422,6 +1477,235 @@
         });
     }
 
+    function downloadSearchablePDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("PDF library load nahi hui. Internet check karein ya 'Print/ Save as PDF' use karein.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+      });
+
+      const titleText = getReportTitleText();
+      const fileTitle = getReportFileTitleText();
+      doc.setProperties({
+        title: fileTitle,
+        subject: titleText
+      });
+
+      const pageW = 210;
+      const pageH = 297;
+      const marginX = 10;
+      const marginTop = 15;
+      const tableW = pageW - marginX * 2; // 190mm
+
+      // Column widths in mm (proportional to print CSS: 16.5%, 11.5%, 6.54%*11)
+      const colSchoolW = tableW * 0.165;
+      const colClassW  = tableW * 0.115;
+      const colNumW    = (tableW - colSchoolW - colClassW) / 11;
+      const colWidths  = [colSchoolW, colClassW, ...Array(11).fill(colNumW)];
+
+      const colX = [marginX];
+      for (let i = 0; i < colWidths.length; i++) {
+        colX.push(colX[i] + colWidths[i]);
+      }
+
+      const visibleClassIndices = CLASSES.map((_, i) => i).filter(i => !hiddenClassRows.has(i));
+      const rowsPerBlock = visibleClassIndices.length + 1;
+
+      function drawHeader(startY, rowH) {
+        const h2 = rowH * 2;
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.35);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(0, 0, 0);
+
+        doc.rect(marginX, startY, tableW, h2);
+        doc.line(colX[1], startY, colX[1], startY + h2);
+        doc.line(colX[2], startY, colX[2], startY + h2);
+
+        doc.text(["Name of the", "School"], colX[0] + colSchoolW / 2, startY + h2 / 2 - 1.2, { align: "center", baseline: "middle" });
+        doc.text("CLASS", colX[1] + colClassW / 2, startY + h2 / 2, { align: "center", baseline: "middle" });
+
+        const groups = [
+          { label: "SC",   start: 2, span: 2 },
+          { label: "ST",   start: 4, span: 2 },
+          { label: "OBC",  start: 6, span: 2 },
+          { label: "Gen.", start: 8, span: 2 },
+          { label: "All",  start: 10, span: 3 }
+        ];
+
+        doc.line(colX[2], startY + rowH, colX[13], startY + rowH);
+        groups.forEach(g => {
+          const gx = colX[g.start];
+          const gw = colX[g.start + g.span] - gx;
+          doc.line(gx, startY, gx, startY + h2);
+          doc.text(g.label, gx + gw / 2, startY + rowH / 2 + 0.5, { align: "center", baseline: "middle" });
+        });
+
+        const subLabels = ["B", "G", "B", "G", "B", "G", "B", "G", "B", "G", "T"];
+        subLabels.forEach((lbl, idx) => {
+          const cIdx = idx + 2;
+          doc.line(colX[cIdx], startY + rowH, colX[cIdx], startY + h2);
+          doc.text(lbl, colX[cIdx] + colNumW / 2, startY + rowH + rowH / 2 + 0.5, { align: "center", baseline: "middle" });
+        });
+
+        return startY + h2;
+      }
+
+      function drawBlock(startY, rowH, labelLines, isGrandTotal, getRowValues, getTotalValues) {
+        const blockH = rowsPerBlock * rowH;
+
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.35);
+        doc.rect(colX[0], startY, colSchoolW, blockH);
+
+        doc.setFont("helvetica", isGrandTotal ? "bold" : "normal");
+        doc.setFontSize(10.5);
+        if (isGrandTotal) doc.setTextColor(255, 0, 0);
+        else doc.setTextColor(0, 0, 0);
+
+        const midY = startY + blockH / 2;
+        if (labelLines.length === 1) {
+          doc.text(labelLines[0], colX[0] + colSchoolW / 2, midY, { align: "center", baseline: "middle" });
+        } else {
+          const lineStep = 4.5;
+          const topY = midY - ((labelLines.length - 1) * lineStep) / 2;
+          labelLines.forEach((ln, i) => {
+            doc.text(ln, colX[0] + colSchoolW / 2, topY + i * lineStep, { align: "center", baseline: "middle" });
+          });
+        }
+
+        visibleClassIndices.forEach((r, visIdx) => {
+          const y = startY + visIdx * rowH;
+          const isPrePrimary = r <= 2;
+          const vals = getRowValues(r);
+
+          doc.setFontSize(9.5);
+          for (let c = 1; c < 13; c++) {
+            doc.setLineWidth(0.2);
+            doc.rect(colX[c], y, colWidths[c], rowH);
+          }
+
+          if (isPrePrimary) doc.setTextColor(0, 0, 255);
+          else doc.setTextColor(0, 0, 0);
+
+          doc.setFont("helvetica", "normal");
+          doc.text(CLASSES[r], colX[1] + colClassW / 2, y + rowH / 2 + 0.3, { align: "center", baseline: "middle" });
+
+          vals.forEach((v, idx) => {
+            const isAllCol = idx >= 8;
+            doc.setFont("helvetica", isAllCol ? "bold" : "normal");
+            doc.text(fmt2(v), colX[idx + 2] + colNumW / 2, y + rowH / 2 + 0.3, { align: "center", baseline: "middle" });
+          });
+        });
+
+        const ty = startY + visibleClassIndices.length * rowH;
+        const totVals = getTotalValues();
+        doc.setFontSize(9.8);
+        doc.setTextColor(255, 0, 0);
+        doc.setFont("helvetica", "bold");
+
+        for (let c = 1; c < 13; c++) {
+          doc.setLineWidth(0.25);
+          doc.rect(colX[c], ty, colWidths[c], rowH);
+        }
+        doc.text("TOTAL", colX[1] + colClassW / 2, ty + rowH / 2 + 0.3, { align: "center", baseline: "middle" });
+        totVals.forEach((v, idx) => {
+          doc.text(fmt2(v), colX[idx + 2] + colNumW / 2, ty + rowH / 2 + 0.3, { align: "center", baseline: "middle" });
+        });
+
+        doc.setLineWidth(0.5);
+        doc.line(marginX, startY, marginX + tableW, startY);
+        doc.line(marginX, startY + blockH, marginX + tableW, startY + blockH);
+
+        return startY + blockH;
+      }
+
+      function calcSchoolRow(schoolId, r) {
+        const rv = state.schools[schoolId][r];
+        const b = rv[0] + rv[2] + rv[4] + rv[6];
+        const g = rv[1] + rv[3] + rv[5] + rv[7];
+        return [...rv, b, g, b + g];
+      }
+
+      function calcSchoolTotal(schoolId) {
+        const tot = Array(11).fill(0);
+        visibleClassIndices.forEach(r => {
+          const rv = calcSchoolRow(schoolId, r);
+          for (let i = 0; i < 11; i++) tot[i] += rv[i];
+        });
+        return tot;
+      }
+
+      function calcGrandRow(r) {
+        const tot = Array(11).fill(0);
+        ALL_SCHOOLS.forEach(s => {
+          const rv = calcSchoolRow(s.id, r);
+          for (let i = 0; i < 11; i++) tot[i] += rv[i];
+        });
+        return tot;
+      }
+
+      function calcGrandTotal() {
+        const tot = Array(11).fill(0);
+        visibleClassIndices.forEach(r => {
+          const rv = calcGrandRow(r);
+          for (let i = 0; i < 11; i++) tot[i] += rv[i];
+        });
+        return tot;
+      }
+
+      function drawPage(blocks, pageNum, bottomMargin) {
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(14);
+        doc.setTextColor(0, 0, 0);
+        doc.text(titleText, pageW / 2, marginTop + 3, { align: "center" });
+
+        const tableTop = marginTop + 8;
+        const footerSpace = 6;
+        const availH = pageH - tableTop - bottomMargin - footerSpace;
+        const totalRows = 2 + blocks.length * rowsPerBlock;
+        const rowH = availH / totalRows;
+
+        let y = drawHeader(tableTop, rowH);
+        blocks.forEach(b => {
+          y = drawBlock(y, rowH, b.labelLines, b.isGrandTotal, b.getRow, b.getTotal);
+        });
+
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.6);
+        doc.rect(marginX, tableTop, tableW, totalRows * rowH);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(34, 34, 34);
+        doc.text(`${pageNum}/2`, pageW / 2, pageH - bottomMargin + 1, { align: "center" });
+      }
+
+      // PAGE 1
+      drawPage([
+        { labelLines: ["GPS Pathiar"], isGrandTotal: false, getRow: r => calcSchoolRow("gps_pathiar", r), getTotal: () => calcSchoolTotal("gps_pathiar") },
+        { labelLines: ["GPS Kasba", "Pathiar"], isGrandTotal: false, getRow: r => calcSchoolRow("gps_kasba_pathiar", r), getTotal: () => calcSchoolTotal("gps_kasba_pathiar") },
+        { labelLines: ["GPS Lakha", "Mandal"], isGrandTotal: false, getRow: r => calcSchoolRow("gps_lakha_mandal", r), getTotal: () => calcSchoolTotal("gps_lakha_mandal") }
+      ], 1, 15);
+
+      // PAGE 2
+      doc.addPage("a4", "portrait");
+      drawPage([
+        { labelLines: ["GPS Sukrehar"], isGrandTotal: false, getRow: r => calcSchoolRow("gps_sukrehar", r), getTotal: () => calcSchoolTotal("gps_sukrehar") },
+        { labelLines: ["GPS Tamberhar"], isGrandTotal: false, getRow: r => calcSchoolRow("gps_tamberhar", r), getTotal: () => calcSchoolTotal("gps_tamberhar") },
+        { labelLines: ["Grand Total", "All Schools"], isGrandTotal: true, getRow: r => calcGrandRow(r), getTotal: () => calcGrandTotal() }
+      ], 2, 30);
+
+      doc.save(`${fileTitle}.pdf`);
+    }
+
     document.getElementById("reportDate").addEventListener("change", e => {
       const nextDate = e.target.value || getTodayISO();
       if (nextDate !== state.date) {
@@ -1433,6 +1717,7 @@
       document.querySelectorAll(".date-label").forEach(el => {
         el.textContent = formatDisplayDate(state.date);
       });
+      syncDocumentTitleToReport();
       updateLastEditedDisplay();
       persistLocalAndScheduleSave();
     });
@@ -1473,7 +1758,10 @@
     });
 
     window.addEventListener("resize", syncUniformRowHeights);
-    window.addEventListener("beforeprint", syncUniformRowHeights);
+    window.addEventListener("beforeprint", () => {
+      syncDocumentTitleToReport();
+      syncUniformRowHeights();
+    });
 
     buildTables();
     populateInputsFromState(true);
