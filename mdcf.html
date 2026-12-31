@@ -93,6 +93,7 @@
         justify-content: flex-start;
         overflow: visible;
         line-height: 1.3;
+        position: relative;
     }
 
     .page.register-page {
@@ -105,6 +106,10 @@
         display: flex;
         flex-direction: column;
         line-height: 1.3;
+    }
+
+    .print-page-footer {
+        display: none;
     }
 
     h1 {
@@ -517,6 +522,17 @@
             overflow: hidden;
             line-height: 1.3;
         }
+        .page:not(.register-page) .print-page-footer {
+            display: block;
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 8mm;
+            text-align: center;
+            font-size: 10.5pt;
+            color: #000;
+            line-height: 1.2;
+        }
         .page.register-page {
             height: 12.8cm !important;
             min-height: 12.8cm !important;
@@ -793,6 +809,7 @@
             </table>
         </div>
     </div>
+    <div class="print-page-footer">1/2</div>
 </div>
 
 <!-- PAGE 2 -->
@@ -984,6 +1001,7 @@
             </div>
         </div>
     </div>
+    <div class="print-page-footer">2/2</div>
 </div>
 
 <!-- PAGE 3 (Register Summary Page) -->
@@ -2220,6 +2238,7 @@
             }
             y += 9.0;
         });
+        pdf.text('1/2', 105, 289, { size: 10.5, align: 'center' });
 
         // PAGE 2
         pdf.addPage();
@@ -2361,6 +2380,7 @@
         pdf.text('Signature of SMC Chairperson/ Gram Pradhan', L + (W * 0.45) / 2, sigY + 6.0, { size: 10.0 + fontBoost, bold: true, align: 'center' });
         pdf.line(L + W * 0.55, sigY, L + W, sigY, true);
         pdf.text('Signature of Head Teacher/ MDM Incharge', L + W * 0.55 + (W * 0.45) / 2, sigY + 6.0, { size: 10.0 + fontBoost, bold: true, align: 'center' });
+        pdf.text('2/2', 105, 289, { size: 10.5, align: 'center' });
 
         // PAGE 3
         pdf.addPage();
